@@ -1,0 +1,19 @@
+# rahasia dan data lokal (JANGAN di-push)
+config.json
+*.db
+*.sqlite
+instance/
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

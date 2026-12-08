@@ -1,0 +1,556 @@
+{
+  "paket": [
+    {
+      "paket_id": "PLAN-FREE",
+      "nama": "Free",
+      "harga": 0,
+      "maks_akun": 1
+    },
+    {
+      "paket_id": "PLAN-STU",
+      "nama": "Premium Student",
+      "harga": 27990,
+      "maks_akun": 1
+    },
+    {
+      "paket_id": "PLAN-IND",
+      "nama": "Premium Individu",
+      "harga": 54990,
+      "maks_akun": 1
+    },
+    {
+      "paket_id": "PLAN-DUO",
+      "nama": "Premium Duo",
+      "harga": 71990,
+      "maks_akun": 2
+    },
+    {
+      "paket_id": "PLAN-FAM",
+      "nama": "Premium Family",
+      "harga": 86990,
+      "maks_akun": 6
+    }
+  ],
+  "pelanggan": [
+    {
+      "pelanggan_id": "CUST-0001",
+      "nama": "Andi Wijaya",
+      "email": "andi1@contoh.id",
+      "kota": "Semarang",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-18",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0002",
+      "nama": "Budi Kusuma",
+      "email": "budi2@contoh.id",
+      "kota": "Semarang",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-05",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0003",
+      "nama": "Citra Saputra",
+      "email": "citra3@contoh.id",
+      "kota": "Makassar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-06-12",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0004",
+      "nama": "Dina Rahma",
+      "email": "dina4@contoh.id",
+      "kota": "Denpasar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-02-13",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0005",
+      "nama": "Eka Santoso",
+      "email": "eka5@contoh.id",
+      "kota": "Denpasar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-02-14",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0006",
+      "nama": "Fajar Nugroho",
+      "email": "fajar6@contoh.id",
+      "kota": "Denpasar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-13",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0007",
+      "nama": "Gilang Kusuma",
+      "email": "gilang7@contoh.id",
+      "kota": "Makassar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-07-19",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0008",
+      "nama": "Hana Utami",
+      "email": "hana8@contoh.id",
+      "kota": "Jakarta",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-26",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0009",
+      "nama": "Indra Nugroho",
+      "email": "indra9@contoh.id",
+      "kota": "Bandung",
+      "negara": "ID",
+      "tanggal_daftar": "2026-04-25",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0010",
+      "nama": "Joko Saputra",
+      "email": "joko10@contoh.id",
+      "kota": "Surabaya",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-22",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0011",
+      "nama": "Kevin Nugroho",
+      "email": "kevin11@contoh.id",
+      "kota": "Bandung",
+      "negara": "ID",
+      "tanggal_daftar": "2026-07-16",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0012",
+      "nama": "Lina Santoso",
+      "email": "lina12@contoh.id",
+      "kota": "Surabaya",
+      "negara": "ID",
+      "tanggal_daftar": "2026-04-28",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0013",
+      "nama": "Maya Santoso",
+      "email": "maya13@contoh.id",
+      "kota": "Denpasar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-23",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0014",
+      "nama": "Nanda Kusuma",
+      "email": "nanda14@contoh.id",
+      "kota": "Semarang",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-13",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0015",
+      "nama": "Oki Utami",
+      "email": "oki15@contoh.id",
+      "kota": "Makassar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-23",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0016",
+      "nama": "Putri Rahma",
+      "email": "putri16@contoh.id",
+      "kota": "Semarang",
+      "negara": "ID",
+      "tanggal_daftar": "2026-07-07",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0017",
+      "nama": "Rizky Kusuma",
+      "email": "rizky17@contoh.id",
+      "kota": "Bandung",
+      "negara": "ID",
+      "tanggal_daftar": "2026-01-02",
+      "status": "nonaktif"
+    },
+    {
+      "pelanggan_id": "CUST-0018",
+      "nama": "Sinta Nugroho",
+      "email": "sinta18@contoh.id",
+      "kota": "Denpasar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-26",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0019",
+      "nama": "Tono Santoso",
+      "email": "tono19@contoh.id",
+      "kota": "Semarang",
+      "negara": "ID",
+      "tanggal_daftar": "2026-06-07",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0020",
+      "nama": "Umi Santoso",
+      "email": "umi20@contoh.id",
+      "kota": "Makassar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-17",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0021",
+      "nama": "Vina Rahma",
+      "email": "vina21@contoh.id",
+      "kota": "Jakarta",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-22",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0022",
+      "nama": "Wahyu Kusuma",
+      "email": "wahyu22@contoh.id",
+      "kota": "Surabaya",
+      "negara": "ID",
+      "tanggal_daftar": "2026-06-15",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0023",
+      "nama": "Yoga Santoso",
+      "email": "yoga23@contoh.id",
+      "kota": "Makassar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-09-09",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0024",
+      "nama": "Zahra Lestari",
+      "email": "zahra24@contoh.id",
+      "kota": "Makassar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-07-27",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0025",
+      "nama": "Aldo Wijaya",
+      "email": "aldo25@contoh.id",
+      "kota": "Malang",
+      "negara": "ID",
+      "tanggal_daftar": "2026-05-16",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0026",
+      "nama": "Bella Wijaya",
+      "email": "bella26@contoh.id",
+      "kota": "Medan",
+      "negara": "ID",
+      "tanggal_daftar": "2026-04-24",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0027",
+      "nama": "Cahya Lestari",
+      "email": "cahya27@contoh.id",
+      "kota": "Surabaya",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-01",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0028",
+      "nama": "Dimas Saputra",
+      "email": "dimas28@contoh.id",
+      "kota": "Denpasar",
+      "negara": "ID",
+      "tanggal_daftar": "2026-08-19",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0029",
+      "nama": "Elsa Wijaya",
+      "email": "elsa29@contoh.id",
+      "kota": "Yogyakarta",
+      "negara": "ID",
+      "tanggal_daftar": "2026-10-26",
+      "status": "aktif"
+    },
+    {
+      "pelanggan_id": "CUST-0030",
+      "nama": "Feri Pratama",
+      "email": "feri30@contoh.id",
+      "kota": "Jakarta",
+      "negara": "ID",
+      "tanggal_daftar": "2026-02-20",
+      "status": "aktif"
+    }
+  ],
+  "langganan": [
+    {
+      "langganan_id": "SUB-0001",
+      "pelanggan_id": "CUST-0001",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-09-18",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0002",
+      "pelanggan_id": "CUST-0002",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-08-05",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0003",
+      "pelanggan_id": "CUST-0003",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-06-12",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0004",
+      "pelanggan_id": "CUST-0004",
+      "paket_id": "PLAN-FAM",
+      "mulai": "2026-02-13",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0005",
+      "pelanggan_id": "CUST-0005",
+      "paket_id": "PLAN-DUO",
+      "mulai": "2026-02-14",
+      "status": "ditangguhkan"
+    },
+    {
+      "langganan_id": "SUB-0006",
+      "pelanggan_id": "CUST-0006",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-08-13",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0007",
+      "pelanggan_id": "CUST-0007",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-07-19",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0008",
+      "pelanggan_id": "CUST-0008",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-09-26",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0009",
+      "pelanggan_id": "CUST-0009",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-04-25",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0010",
+      "pelanggan_id": "CUST-0010",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-09-22",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0011",
+      "pelanggan_id": "CUST-0011",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-07-16",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0012",
+      "pelanggan_id": "CUST-0012",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-04-28",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0013",
+      "pelanggan_id": "CUST-0013",
+      "paket_id": "PLAN-DUO",
+      "mulai": "2026-08-23",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0014",
+      "pelanggan_id": "CUST-0014",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-09-13",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0015",
+      "pelanggan_id": "CUST-0015",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-09-23",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0016",
+      "pelanggan_id": "CUST-0016",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-07-07",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0017",
+      "pelanggan_id": "CUST-0017",
+      "paket_id": "PLAN-FAM",
+      "mulai": "2026-01-02",
+      "status": "berhenti"
+    },
+    {
+      "langganan_id": "SUB-0018",
+      "pelanggan_id": "CUST-0018",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-08-26",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0019",
+      "pelanggan_id": "CUST-0019",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-06-07",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0020",
+      "pelanggan_id": "CUST-0020",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-08-17",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0021",
+      "pelanggan_id": "CUST-0021",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-09-22",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0022",
+      "pelanggan_id": "CUST-0022",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-06-15",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0023",
+      "pelanggan_id": "CUST-0023",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-09-09",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0024",
+      "pelanggan_id": "CUST-0024",
+      "paket_id": "PLAN-FREE",
+      "mulai": "2026-07-27",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0025",
+      "pelanggan_id": "CUST-0025",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-05-16",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0026",
+      "pelanggan_id": "CUST-0026",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-04-24",
+      "status": "ditangguhkan"
+    },
+    {
+      "langganan_id": "SUB-0027",
+      "pelanggan_id": "CUST-0027",
+      "paket_id": "PLAN-FAM",
+      "mulai": "2026-08-01",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0028",
+      "pelanggan_id": "CUST-0028",
+      "paket_id": "PLAN-FAM",
+      "mulai": "2026-08-19",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0029",
+      "pelanggan_id": "CUST-0029",
+      "paket_id": "PLAN-IND",
+      "mulai": "2026-10-26",
+      "status": "aktif"
+    },
+    {
+      "langganan_id": "SUB-0030",
+      "pelanggan_id": "CUST-0030",
+      "paket_id": "PLAN-DUO",
+      "mulai": "2026-02-20",
+      "status": "aktif"
+    }
+  ],
+  "tiket": [
+    {
+      "tiket_id": "TIK-0001",
+      "pelanggan_id": "CUST-0003",
+      "judul": "Tidak bisa login di aplikasi TV",
+      "status": "selesai"
+    },
+    {
+      "tiket_id": "TIK-0002",
+      "pelanggan_id": "CUST-0010",
+      "judul": "Tagihan terpotong dua kali",
+      "status": "terbuka"
+    },
+    {
+      "tiket_id": "TIK-0003",
+      "pelanggan_id": "CUST-0021",
+      "judul": "Playlist hilang setelah update",
+      "status": "terbuka"
+    }
+  ],
+  "kampanye": [
+    {
+      "kampanye_id": "CMP-001",
+      "nama": "Diskon Student 3 bulan",
+      "paket_id": "PLAN-STU",
+      "mulai": "2026-12-01",
+      "berakhir": "2026-12-31"
+    }
+  ],
+  "aturan_generator_pemutaran": {
+    "keterangan": "Tombol 'Generate pemutaran dummy' di CRM membuat riwayat putar untuk pelanggan aktif periode demo.",
+    "putar_per_pelanggan": [
+      20,
+      80
+    ],
+    "pelanggan": "hanya pelanggan dengan langganan berstatus aktif",
+    "hanya_lagu_tersedia": "ambil katalog SEKALI lewat GET /v1/konten?negara=ID, lalu acak dari lagu yang tersedia=true (jangan cek ketersediaan per putar: ribuan panggilan lewat ngrok lambat dan bisa kena batas)"
+  }
+}

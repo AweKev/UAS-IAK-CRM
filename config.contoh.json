@@ -1,0 +1,19 @@
+{
+  "_catatan": "Salin menjadi config.json lalu isi secret asli. config.json ada di .gitignore, jangan di-push. Secret dibagikan lewat chat pribadi, bukan lewat repo.",
+  "port": 5101,
+  "client_id_sendiri": "crm",
+  "periode_demo": "2026-12",
+
+  "klien_masuk": {
+    "_catatan": "Secret yang KITA buat untuk kelompok lain saat memanggil CRM (disimpan sebagai hash di tabel mitra).",
+    "keuangan": "ganti-secret-keuangan",
+    "demo": "ganti-secret-demo"
+  },
+
+  "mitra": {
+    "_catatan": "Alamat server kelompok lain + secret yang MEREKA berikan untuk client_id 'crm'. Ganti base_url dengan URL ngrok saat integrasi.",
+    "keuangan": { "base_url": "http://127.0.0.1:5104", "client_secret": "isi-dari-keuangan" },
+    "hrm":      { "base_url": "http://127.0.0.1:5003", "client_secret": "isi-dari-hrm" },
+    "scm":      { "base_url": "http://127.0.0.1:5000", "api_token": "isi-dari-scm" }
+  }
+}
