@@ -20,7 +20,7 @@ crm/templates/      halaman Jinja
 seed/crm.json       data awal demo (30 pelanggan, periode 2026-12)
 tests/              pytest
 docs/KONTRAK_MITRA.md  ringkasan API kelompok lain
-JOBDESK.md          pembagian kerja
+JOBDESK.md          pembagian kerja + jadwal (Kevin, Darryl, Romy, Arif)
 ```
 
 ## Alur kerja Git
