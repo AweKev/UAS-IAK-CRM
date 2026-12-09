@@ -1,0 +1,833 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log API — CRM Musik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-subtle': '#1E293B',
+        'on-primary-subtle': '#60A5FA',
+        'radiant': '#DB2777',
+        'on-radiant': '#FFFFFF',
+        'surface': '#12100E',
+        'on-surface': '#FAF8F5',
+        'surface-card': '#221F1C',
+        'on-surface-card': '#FAF8F5',
+        'surface-subtle': '#2E2A26',
+        'on-surface-subtle': '#E7E5E4',
+        'on-surface-muted': '#A8A29E',
+        'border': '#38332E',
+        'border-strong': '#4A443E',
+        'status-active-bg': '#052E16',
+        'status-active-text': '#4ADE80',
+        'status-active-dot': '#22C55E',
+        'status-pending-bg': '#451A03',
+        'status-pending-text': '#FBBF24',
+        'status-pending-dot': '#F59E0B',
+        'status-pending-row': '#261E14',
+        'status-error-bg': '#450A0A',
+        'status-error-text': '#FCA5A5',
+        'status-error-dot': '#EF4444',
+        'status-stopped-bg': '#2E2A26',
+        'status-stopped-text': '#D6D3D1',
+        'status-stopped-dot': '#A8A29E',
+        'terminal-bg': '#1A1715',
+        'terminal-header': '#26221E',
+        'terminal-text': '#F5F5F4',
+        'terminal-muted': '#A8A29E',
+        'terminal-success': '#4ADE80',
+        'terminal-error': '#F87171',
+        'terminal-border': '#38332E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'metric': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  @keyframes waterFlowDiag { 0% { transform: translate3d(-30%, -30%, 0); opacity: 0; } 15% { opacity: 0.9; } 85% { opacity: 0.9; } 100% { transform: translate3d(110%, 110%, 0); opacity: 0; } }
+  .ambient-flow-1 { animation: waterFlowDiag 48s linear infinite; will-change: transform, opacity; }
+  .ambient-flow-2 { animation: waterFlowDiag 56s linear infinite; animation-delay: -20s; will-change: transform, opacity; }
+  .ambient-flow-3 { animation: waterFlowDiag 64s linear infinite; animation-delay: -42s; will-change: transform, opacity; }
+  @media (prefers-reduced-motion: reduce) { .ambient-flow-1, .ambient-flow-2, .ambient-flow-3 { animation: none !important; opacity: 0.7; transform: none; } }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] bg-surface text-on-surface p-gutter-xl pb-28 flex items-start justify-center relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="ambient-flow-1 absolute top-0 left-0 w-[55vw] h-[320px] rounded-full bg-primary/15 blur-3xl"></div>
+      <div class="ambient-flow-2 absolute top-0 left-0 w-[50vw] h-[300px] rounded-full bg-radiant/10 blur-3xl"></div>
+      <div class="ambient-flow-3 absolute top-0 left-0 w-[60vw] h-[340px] rounded-full bg-primary-subtle/35 blur-3xl"></div>
+    </div>
+    <div class="relative z-10 w-full max-w-[1392px] flex gap-gutter-lg items-start">
+
+      <!-- Left Column: Navigation + Mitra & Sistem -->
+      <aside class="w-[232px] shrink-0 flex flex-col gap-gutter-lg" aria-label="Navigasi dan status mitra">
+        <!-- Card 1: Brand & Vertical Navigation -->
+        <div class="bg-surface-card/75 backdrop-blur-xl border border-border/70 ring-1 ring-inset ring-on-surface/10 rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+          <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm pb-gutter-sm border-b border-border">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+              </div>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">CRM</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2026-12</span>
+          </div>
+
+          <nav aria-label="Navigasi utama" class="flex flex-col gap-gutter-xs">
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Ringkasan</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-md">Pelanggan</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">library_music</span>
+              <span data-design-text-token="label-md">Katalog</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
+              <span data-design-text-token="label-md">Tutup bulan</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">confirmation_number</span>
+              <span data-design-text-token="label-md">Tiket</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">donut_large</span>
+              <span data-design-text-token="label-md">Segmentasi</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-surface-subtle text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">terminal</span>
+              <span data-design-text-token="label-md">Log API</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Card 2: Mitra & Sistem -->
+        <div class="bg-surface-card/75 backdrop-blur-xl border border-border/70 ring-1 ring-inset ring-on-surface/10 rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Mitra &amp; Sistem</h2>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">dns</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-subtle text-on-surface font-label text-label-sm">Semua</span>
+            <span class="px-gutter-sm py-0.5 rounded-full text-on-surface-muted font-label text-label-sm">Online</span>
+            <span class="px-gutter-sm py-0.5 rounded-full text-on-surface-muted font-label text-label-sm">Offline</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md p-gutter-xs rounded-md hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+              <div class="w-9 h-9 rounded-md bg-status-active-bg text-status-active-text flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">library_music</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">SCM</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-active-text">Online</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-md p-gutter-xs rounded-md hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+              <div class="w-9 h-9 rounded-md bg-status-active-bg text-status-active-text flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">HRM</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-active-text">Online</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-md p-gutter-xs rounded-md hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+              <div class="w-9 h-9 rounded-md bg-status-error-bg text-status-error-text flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Keuangan</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-error-text">Offline</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-md p-gutter-xs rounded-md hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+              <div class="w-9 h-9 rounded-md bg-primary-subtle text-on-primary-subtle flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Demo</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-subtle">Aktif</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-reset-demo" data-component-id="button-secondary-compact" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-subtle text-on-surface border border-border-strong font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-md">Reset data demo</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Column: Main Workspace Card -->
+      <main class="flex-1 min-w-0 bg-surface-card/75 backdrop-blur-xl border border-border/70 ring-1 ring-inset ring-on-surface/10 rounded-xl p-gutter-xl flex flex-col gap-gutter-xl shadow-2xl">
+
+        <!-- Top Search & Status Header -->
+        <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="relative flex-1 min-w-[240px] max-w-[380px]">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Cari pelanggan, lagu, atau log..." aria-label="Cari di CRM" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded-full bg-surface-subtle border border-border text-on-surface placeholder:text-on-surface-muted font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+
+          <div class="flex items-center gap-gutter-sm" aria-label="Status koneksi sistem mitra">
+            <div class="relative group">
+              <span tabindex="0" aria-describedby="tooltip-scm" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-active-bg text-status-active-text border border-border font-label text-label-sm cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="w-2 h-2 rounded-full bg-status-active-dot" aria-hidden="true"></span>
+                <span class="material-symbols-outlined text-[15px] leading-none" aria-hidden="true">music_note</span>
+                <span data-design-text-token="label-sm">Konten</span>
+              </span>
+              <span id="tooltip-scm" role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-1/2 -translate-x-1/2 top-full mt-gutter-xs z-30 whitespace-nowrap px-gutter-md py-gutter-xs rounded-sm bg-terminal-bg/95 backdrop-blur-md border border-border-strong text-on-surface font-mono text-mono-sm shadow-lg">
+                SCM · online · 120 ms
+              </span>
+            </div>
+            <div class="relative group">
+              <span tabindex="0" aria-describedby="tooltip-hrm" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-active-bg text-status-active-text border border-border font-label text-label-sm cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="w-2 h-2 rounded-full bg-status-active-dot" aria-hidden="true"></span>
+                <span class="material-symbols-outlined text-[15px] leading-none" aria-hidden="true">group</span>
+                <span data-design-text-token="label-sm">Tim</span>
+              </span>
+              <span id="tooltip-hrm" role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-1/2 -translate-x-1/2 top-full mt-gutter-xs z-30 whitespace-nowrap px-gutter-md py-gutter-xs rounded-sm bg-terminal-bg/95 backdrop-blur-md border border-border-strong text-on-surface font-mono text-mono-sm shadow-lg">
+                HRM · online · 85 ms
+              </span>
+            </div>
+            <div class="relative group">
+              <span id="keuangan-status-pill" tabindex="0" aria-describedby="tooltip-keuangan" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-error-bg text-status-error-text border border-border font-label text-label-sm cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="w-2 h-2 rounded-full bg-status-error-dot" aria-hidden="true"></span>
+                <span class="material-symbols-outlined text-[15px] leading-none" aria-hidden="true">account_balance_wallet</span>
+                <span data-design-text-token="label-sm">Keuangan</span>
+              </span>
+              <span id="tooltip-keuangan" role="tooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-state-change ease-state-change absolute right-0 top-full mt-gutter-xs z-30 whitespace-nowrap px-gutter-md py-gutter-xs rounded-sm bg-terminal-bg/95 backdrop-blur-md border border-border-strong text-on-surface font-mono text-mono-sm shadow-lg">
+                Keuangan · offline · timeout
+              </span>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-primary-subtle text-on-primary-subtle border border-border flex items-center justify-center font-label text-label-sm">
+              <span>CRM</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Log API</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Pemantauan lalu lintas integrasi API antara CRM dan sistem mitra (SCM, HRM, Keuangan, dan demo).</p>
+          </div>
+          <span id="log-visible-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted px-gutter-md py-gutter-xs rounded-full bg-surface border border-border tabular-nums">Menampilkan 8 dari 8 entri</span>
+        </div>
+
+        <section aria-label="Arti pesan error" class="bg-surface/65 border border-border/60 rounded-lg p-gutter-md flex flex-col gap-gutter-sm"><h2 class="font-label text-label-md text-on-surface">Arti pesan error</h2><ul class="flex flex-col gap-gutter-xs"><li class="flex gap-gutter-md items-start"><span class="shrink-0 px-gutter-sm py-0.5 rounded font-mono text-mono-sm bg-status-error-bg text-status-error-text">401</span><span class="font-body text-body-sm text-on-surface-subtle"><strong class="text-on-surface">Token ditolak atau kedaluwarsa.</strong> CRM meminta token baru lewat POST /oauth/token lalu mengulang sekali; bila tetap 401, periksa client_id dan secret mitra.</span></li><li class="flex gap-gutter-md items-start"><span class="shrink-0 px-gutter-sm py-0.5 rounded font-mono text-mono-sm bg-status-error-bg text-status-error-text">502</span><span class="font-body text-body-sm text-on-surface-subtle"><strong class="text-on-surface">Sistem mitra tidak dapat dihubungi.</strong> Data CRM tetap tersimpan dan panggilan masuk antrean Kirim ulang.</span></li><li class="flex gap-gutter-md items-start"><span class="shrink-0 px-gutter-sm py-0.5 rounded font-mono text-mono-sm bg-status-pending-bg text-status-pending-text">timeout</span><span class="font-body text-body-sm text-on-surface-subtle"><strong class="text-on-surface">Mitra tidak menjawab dalam 5 detik.</strong> Diperlakukan seperti 502; gunakan tombol Kirim ulang setelah mitra aktif.</span></li></ul></section>
+
+        <!-- Top Filter Bar -->
+        <section aria-label="Filter log API" class="bg-surface/65 backdrop-blur-md border border-border/60 ring-1 ring-inset ring-on-surface/5 rounded-lg p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <!-- Filter: Arah -->
+            <div class="flex items-center gap-gutter-sm">
+              <label for="filter-arah" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Arah</label>
+              <select id="filter-arah" class="rounded bg-surface-subtle border border-border-strong text-on-surface font-mono text-mono-sm px-gutter-sm py-gutter-xs focus:border-primary focus:ring-1 focus:ring-primary">
+                <option value="ALL">Semua arah</option>
+                <option value="MASUK">MASUK</option>
+                <option value="KELUAR">KELUAR</option>
+              </select>
+            </div>
+
+            <!-- Filter: Mitra -->
+            <div class="flex items-center gap-gutter-sm">
+              <label for="filter-mitra" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Mitra</label>
+              <select id="filter-mitra" class="rounded bg-surface-subtle border border-border-strong text-on-surface font-mono text-mono-sm px-gutter-sm py-gutter-xs focus:border-primary focus:ring-1 focus:ring-primary">
+                <option value="ALL">Semua mitra</option>
+                <option value="SCM">SCM</option>
+                <option value="HRM">HRM</option>
+                <option value="Keuangan">Keuangan</option>
+                <option value="demo">demo</option>
+              </select>
+            </div>
+
+            <!-- Filter: Status -->
+            <div class="flex items-center gap-gutter-sm">
+              <label for="filter-status" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Status</label>
+              <select id="filter-status" class="rounded bg-surface-subtle border border-border-strong text-on-surface font-mono text-mono-sm px-gutter-sm py-gutter-xs focus:border-primary focus:ring-1 focus:ring-primary">
+                <option value="ALL">Semua status</option>
+                <option value="2xx">2xx (Sukses)</option>
+                <option value="4xx">4xx (Konflik)</option>
+                <option value="5xx">5xx / Timeout</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-reset-filters" data-component-id="button-secondary-compact" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-subtle text-on-surface border border-border-strong font-label text-label-md hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Reset filter</span>
+          </button>
+        </section>
+
+        <!-- Full Dark Terminal-style Monospace Table -->
+        <section aria-label="Tabel log API" class="w-full">
+          <div class="w-full bg-terminal-bg/80 backdrop-blur-xl text-terminal-text border border-terminal-border/70 ring-1 ring-inset ring-on-surface/10 rounded-lg overflow-hidden shadow-lg">
+            <div class="bg-terminal-header/80 px-gutter-lg py-gutter-sm border-b border-terminal-border/70 flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[16px] text-terminal-muted" aria-hidden="true">terminal</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-terminal-text">stream://crm-api-gateway/logs</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">Periode 2026-12</span>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse font-mono">
+                <thead class="bg-terminal-header/80 border-b border-terminal-border/70">
+                  <tr>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide">
+                      <span data-design-text-token="mono-sm">Waktu</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide">
+                      <span data-design-text-token="mono-sm">Arah</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide">
+                      <span data-design-text-token="mono-sm">Mitra</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide">
+                      <span data-design-text-token="mono-sm">Metode</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide">
+                      <span data-design-text-token="mono-sm">Endpoint</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide">
+                      <span data-design-text-token="mono-sm">Status code</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-terminal-muted uppercase tracking-wide text-right">
+                      <span data-design-text-token="mono-sm">Durasi (ms)</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm min-w-[104px] font-mono text-mono-sm text-terminal-muted uppercase tracking-wide text-right">
+                      <span data-design-text-token="mono-sm">Aksi</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="full-log-table-body" class="divide-y divide-terminal-border">
+                  <!-- Row 1: POST /v1/tugas 502 timeout (red, failed) -->
+                  <tr data-arah="KELUAR" data-mitra="HRM" data-status="5xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:04:18</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">KELUAR</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">HRM</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">POST</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/v1/tugas</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-error-bg text-status-error-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">502 timeout</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-error text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">5.012 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <button type="button" class="btn-retry-api inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-terminal-header text-terminal-text border border-terminal-border font-label text-label-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <span data-design-text-token="label-sm">Kirim ulang</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2: POST /v1/invoice 409 "Sudah tercatat di Keuangan" (amber) -->
+                  <tr data-arah="KELUAR" data-mitra="Keuangan" data-status="4xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:03:45</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">KELUAR</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">Keuangan</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">POST</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/v1/invoice</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-pending-bg text-status-pending-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">409 Sudah tercatat di Keuangan</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-status-pending-text text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">142 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">—</span>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3: GET /v1/konten/TRK-0017/ketersediaan 200 tersedia=false (green) -->
+                  <tr data-arah="MASUK" data-mitra="SCM" data-status="2xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:03:12</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">MASUK</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">SCM</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">GET</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <div class="flex flex-col gap-0.5">
+                        <span data-design-text-token="mono-sm">/v1/konten/TRK-0017/ketersediaan</span>
+                        <span data-design-text-token="mono-sm" class="text-mono-sm text-terminal-muted">tersedia=false</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-active-bg text-status-active-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">200</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-success text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">64 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">—</span>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4: PUT /v1/langganan/SUB-0031/status 200 (green) -->
+                  <tr data-arah="MASUK" data-mitra="demo" data-status="2xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:02:51</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">MASUK</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">demo</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">PUT</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/v1/langganan/SUB-0031/status</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-active-bg text-status-active-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">200</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-success text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">38 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">—</span>
+                    </td>
+                  </tr>
+
+                  <!-- Row 5: POST /v1/invoice 502 timeout (red, failed) -->
+                  <tr data-arah="KELUAR" data-mitra="Keuangan" data-status="5xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:02:14</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">KELUAR</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">Keuangan</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">POST</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/v1/invoice</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-error-bg text-status-error-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">502 timeout</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-error text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">5.004 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <button type="button" class="btn-retry-api inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-terminal-header text-terminal-text border border-terminal-border font-label text-label-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <span data-design-text-token="label-sm">Kirim ulang</span>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Row 6: POST /v1/invoice 201 (green) -->
+                  <tr data-arah="KELUAR" data-mitra="Keuangan" data-status="2xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:01:58</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">KELUAR</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">Keuangan</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">POST</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/v1/invoice</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-active-bg text-status-active-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">201</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-success text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">189 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">—</span>
+                    </td>
+                  </tr>
+
+                  <!-- Row 7: POST /oauth/token 200 (green) -->
+                  <tr data-arah="MASUK" data-mitra="SCM" data-status="2xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:01:42</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">MASUK</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">SCM</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">POST</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/oauth/token</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-active-bg text-status-active-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">200</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-success text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">52 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">—</span>
+                    </td>
+                  </tr>
+
+                  <!-- Row 8: GET /v1/karyawan/EMP-013 200 (green) -->
+                  <tr data-arah="MASUK" data-mitra="HRM" data-status="2xx" class="hover:bg-terminal-header transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-muted tabular-nums">
+                      <span data-design-text-token="mono-sm">10:01:15</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">MASUK</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">HRM</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">GET</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-text">
+                      <span data-design-text-token="mono-sm">/v1/karyawan/EMP-013</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-active-bg text-status-active-text font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">200</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-mono-sm text-terminal-success text-right tabular-nums">
+                      <span data-design-text-token="mono-sm">81 ms</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm text-right">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">—</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+
+    <!-- Floating Bottom-Right API Widget -->
+    <div id="api-floating-widget" class="fixed bottom-5 right-6 z-40 flex flex-col items-end gap-gutter-sm">
+      <!-- Expanded State: Compact Dark Monospace Card (360px) -->
+      <section id="api-widget-panel" aria-label="Log API Terbaru" class="hidden w-[360px] max-w-[calc(100vw-32px)] bg-terminal-bg/95 backdrop-blur-xl text-terminal-text border border-terminal-border/80 ring-1 ring-inset ring-on-surface/10 rounded-xl shadow-2xl overflow-hidden font-mono">
+        <header class="px-gutter-lg py-gutter-sm bg-terminal-header/90 border-b border-terminal-border/80 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[16px] text-terminal-muted" aria-hidden="true">terminal</span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-terminal-text">Log API Terbaru</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <a href="../log-api/LogApi.html" data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-subtle hover:underline">Lihat semua</a>
+            <button id="btn-close-api-widget" type="button" aria-label="Tutup panel Log API" class="inline-flex items-center justify-center w-6 h-6 rounded text-terminal-muted hover:text-terminal-text hover:bg-terminal-bg transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="api-widget-rows" class="divide-y divide-terminal-border/70 text-mono-sm">
+          <div data-failed="true" class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="text-terminal-muted tabular-nums shrink-0">10:04:18</span>
+              <span class="text-terminal-error shrink-0" aria-label="Keluar">→</span>
+              <span class="text-terminal-text shrink-0">Keuangan</span>
+              <span class="text-terminal-muted truncate">POST /v1/invoice</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="api-row-status text-terminal-error">502</span>
+              <button type="button" class="btn-widget-retry px-gutter-sm py-0.5 rounded bg-terminal-header text-terminal-text border border-terminal-border font-label text-label-sm hover:opacity-90">Kirim ulang</button>
+            </div>
+          </div>
+
+          <div data-failed="true" class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="text-terminal-muted tabular-nums shrink-0">10:03:52</span>
+              <span class="text-terminal-error shrink-0" aria-label="Keluar">→</span>
+              <span class="text-terminal-text shrink-0">HRM</span>
+              <span class="text-terminal-muted truncate">POST /v1/tugas</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="api-row-status text-terminal-error">502</span>
+              <button type="button" class="btn-widget-retry px-gutter-sm py-0.5 rounded bg-terminal-header text-terminal-text border border-terminal-border font-label text-label-sm hover:opacity-90">Kirim ulang</button>
+            </div>
+          </div>
+
+          <div data-failed="false" class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="text-terminal-muted tabular-nums shrink-0">10:03:12</span>
+              <span class="text-terminal-success shrink-0" aria-label="Masuk">←</span>
+              <span class="text-terminal-text shrink-0">SCM</span>
+              <span class="text-terminal-muted truncate">GET /v1/konten</span>
+            </div>
+            <span class="api-row-status text-terminal-success shrink-0">200</span>
+          </div>
+
+          <div data-failed="false" class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="text-terminal-muted tabular-nums shrink-0">10:02:51</span>
+              <span class="text-terminal-success shrink-0" aria-label="Masuk">←</span>
+              <span class="text-terminal-text shrink-0">demo</span>
+              <span class="text-terminal-muted truncate">PUT /v1/langganan</span>
+            </div>
+            <span class="api-row-status text-terminal-success shrink-0">200</span>
+          </div>
+
+          <div data-failed="false" class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="text-terminal-muted tabular-nums shrink-0">10:01:58</span>
+              <span class="text-terminal-success shrink-0" aria-label="Keluar">→</span>
+              <span class="text-terminal-text shrink-0">Keuangan</span>
+              <span class="text-terminal-muted truncate">POST /v1/invoice</span>
+            </div>
+            <span class="api-row-status text-terminal-success shrink-0">201</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsed State: Pill-Shaped Chip -->
+      <button id="api-widget-chip" type="button" aria-expanded="false" aria-controls="api-widget-panel" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-status-error-bg/95 text-status-error-text border border-status-error-dot/50 backdrop-blur-xl shadow-2xl font-mono text-mono-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">terminal</span>
+        <span id="api-chip-label" data-design-text-token="mono-sm">502 Keuangan</span>
+        <span id="api-chip-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-status-error-dot text-surface font-label text-label-sm tabular-nums">2</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const chip = document.getElementById('api-widget-chip');
+      const panel = document.getElementById('api-widget-panel');
+      const btnClose = document.getElementById('btn-close-api-widget');
+      const chipLabel = document.getElementById('api-chip-label');
+      const chipBadge = document.getElementById('api-chip-badge');
+
+      if (chip && panel) {
+        chip.addEventListener('click', function () {
+          const isHidden = panel.classList.toggle('hidden');
+          chip.setAttribute('aria-expanded', String(!isHidden));
+        });
+      }
+      if (btnClose && panel && chip) {
+        btnClose.addEventListener('click', function () {
+          panel.classList.add('hidden');
+          chip.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      document.querySelectorAll('.btn-widget-retry').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const row = btn.closest('[data-failed]');
+          if (!row) return;
+          row.setAttribute('data-failed', 'false');
+          const statusEl = row.querySelector('.api-row-status');
+          if (statusEl) {
+            statusEl.className = 'api-row-status text-terminal-success';
+            statusEl.textContent = '200';
+          }
+          btn.remove();
+
+          const remaining = document.querySelectorAll('#api-widget-rows [data-failed="true"]').length;
+          if (chipBadge) {
+            if (remaining > 0) {
+              chipBadge.textContent = String(remaining);
+            } else {
+              chipBadge.classList.add('hidden');
+              if (chipLabel) chipLabel.textContent = 'API · 200';
+              if (chip) {
+                chip.classList.remove('bg-status-error-bg/95', 'text-status-error-text', 'border-status-error-dot/50');
+                chip.classList.add('bg-status-active-bg/95', 'text-status-active-text', 'border-status-active-dot/50');
+              }
+            }
+          }
+        });
+      });
+
+      const filterArah = document.getElementById('filter-arah');
+      const filterMitra = document.getElementById('filter-mitra');
+      const filterStatus = document.getElementById('filter-status');
+      const btnResetFilters = document.getElementById('btn-reset-filters');
+      const tableBody = document.getElementById('full-log-table-body');
+      const visibleCount = document.getElementById('log-visible-count');
+
+      function applyFilters() {
+        if (!tableBody) return;
+        const arahVal = filterArah ? filterArah.value : 'ALL';
+        const mitraVal = filterMitra ? filterMitra.value : 'ALL';
+        const statusVal = filterStatus ? filterStatus.value : 'ALL';
+        const rows = tableBody.querySelectorAll('tr');
+        let shown = 0;
+
+        rows.forEach(function (row) {
+          const matchArah = arahVal === 'ALL' || row.getAttribute('data-arah') === arahVal;
+          const matchMitra = mitraVal === 'ALL' || row.getAttribute('data-mitra') === mitraVal;
+          const matchStatus = statusVal === 'ALL' || row.getAttribute('data-status') === statusVal;
+          const show = matchArah && matchMitra && matchStatus;
+          row.classList.toggle('hidden', !show);
+          if (show) shown++;
+        });
+
+        if (visibleCount) {
+          visibleCount.textContent = 'Menampilkan ' + shown + ' dari ' + rows.length + ' entri';
+        }
+      }
+
+      if (filterArah) filterArah.addEventListener('change', applyFilters);
+      if (filterMitra) filterMitra.addEventListener('change', applyFilters);
+      if (filterStatus) filterStatus.addEventListener('change', applyFilters);
+      if (btnResetFilters) {
+        btnResetFilters.addEventListener('click', function () {
+          if (filterArah) filterArah.value = 'ALL';
+          if (filterMitra) filterMitra.value = 'ALL';
+          if (filterStatus) filterStatus.value = 'ALL';
+          applyFilters();
+        });
+      }
+
+      document.querySelectorAll('.btn-retry-api').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const row = btn.closest('tr');
+          if (!row) return;
+          row.setAttribute('data-status', '2xx');
+          const statusCell = row.children[5];
+          const durationCell = row.children[6];
+          const actionCell = row.children[7];
+          if (statusCell) {
+            statusCell.innerHTML =
+              '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-status-active-bg text-status-active-text font-mono text-mono-sm">' +
+                '<span data-design-text-token="mono-sm">200</span>' +
+              '</span>';
+          }
+          if (durationCell) {
+            durationCell.className = 'px-gutter-lg py-gutter-md text-mono-sm text-terminal-success text-right tabular-nums';
+            durationCell.innerHTML = '<span data-design-text-token="mono-sm">96 ms</span>';
+          }
+          if (actionCell) {
+            actionCell.innerHTML = '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-terminal-muted">Terkirim</span>';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
