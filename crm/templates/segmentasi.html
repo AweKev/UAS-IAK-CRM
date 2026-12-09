@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block judul %}Segmentasi{% endblock %}
+{% block h1 %}Segmentasi pelanggan dan kampanye{% endblock %}
+{% block isi %}
+<div class="grid grid-cols-5 gap-3">
+  {% for segmen, jumlah in ringkas.items() %}
+  <div class="kartu"><div class="text-sm text-on-surface-muted">{{ segmen }}</div><div class="text-3xl font-bold mt-1">{{ jumlah }}</div></div>
+  {% endfor %}
+</div>
+<section class="kartu">
+  <h2 class="font-semibold mb-3">Kampanye</h2>
+  {% for k in kampanye %}
+  <div class="flex items-center justify-between gap-4 py-2 text-sm">
+    <div><span class="font-mono text-xs">{{ k.kampanye_id }}</span> · {{ k.nama }}
+      <div class="text-xs text-on-surface-muted">{{ k.mulai }} s/d {{ k.berakhir }} · sasaran: {{ k.jumlah_sasaran if k.jumlah_sasaran is not none else 'belum dihitung' }}
+        {% if k.tugas_id %}· tugas HRM <span class="font-mono">{{ k.tugas_id }}</span>{% endif %}</div></div>
+    <div class="flex gap-2">
+      <form method="post" action="{{ url_for('web.hitung_sasaran', kampanye_id=k.kampanye_id) }}"><button class="tombol tombol-pelan">Hitung sasaran</button></form>
+      <form method="post" action="{{ url_for('web.kirim_kampanye', kampanye_id=k.kampanye_id) }}"><button id="btn-kirim-kampanye" class="tombol" {{ 'disabled' if k.tugas_id }}>Kirim kampanye ke HRM</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+<div class="kartu overflow-x-auto"><table class="tabel">
+  <thead><tr><th>Pelanggan</th><th>Paket</th><th>Hari</th><th>Tiket</th><th>Skor (lama/keluhan/nilai)</th><th>Total</th><th>Segmen</th><th>Tindakan</th></tr></thead>
+  <tbody>
+  {% for r in baris %}
+  <tr><td>{{ r.nama }}<div class="font-mono text-xs text-on-surface-muted">{{ r.pelanggan_id }}</div></td><td>{{ r.paket_id }}</td>
+      <td>{{ r.hari_langganan }}</td><td>{{ r.jumlah_tiket }}</td>
+      <td class="font-mono">{{ r.skor_lama }}/{{ r.skor_keluhan }}/{{ r.skor_nilai }}</td><td class="font-bold">{{ r.skor_total }}</td>
+      <td>{{ lencana(r.segmen, {'Baru': 'tunggu', 'Berisiko berhenti': 'gagal', 'Setia': 'ok'}.get(r.segmen, 'mati')) }}</td>
+      <td class="text-on-surface-muted">{{ r.tindakan }}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block judul %}Ringkasan{% endblock %}
+{% block h1 %}Ringkasan{% endblock %}
+{% block isi %}
+<div class="grid grid-cols-3 gap-4">
+  {% for label, nilai in [('Pelanggan aktif', kartu.pelanggan_aktif), ('Langganan aktif', kartu.langganan_aktif),
+      ('Menunggu bayar', kartu.menunggu_bayar), ('Ditangguhkan', kartu.ditangguhkan),
+      ('Tiket belum selesai', kartu.tiket_terbuka), ('Antrean Kirim ulang', kartu.antrean_gagal)] %}
+  <div class="kartu"><div class="text-sm text-on-surface-muted">{{ label }}</div><div class="text-3xl font-bold mt-1">{{ nilai }}</div></div>
+  {% endfor %}
+</div>
+<div class="grid grid-cols-2 gap-4">
+  <section class="kartu">
+    <h2 class="font-semibold mb-3">Koneksi mitra</h2>
+    {% for k in koneksi %}
+    <div class="flex items-center justify-between py-1.5 text-sm">
+      <span>{{ k.nama }}</span>
+      <span>{{ lencana(('online · ' ~ k.ms ~ ' ms') if k.online else k.pesan, 'ok' if k.online else 'gagal') }}</span>
+    </div>
+    {% endfor %}
+  </section>
+  <section class="kartu">
+    <h2 class="font-semibold mb-3">Perlu perhatian</h2>
+    {% for t in terlambat %}<div class="text-sm py-1">{{ lencana('Terlambat', 'gagal') }} {{ t.tiket_id }} · {{ t.judul }}</div>{% endfor %}
+    {% for k in kampanye %}<div class="text-sm py-1">{{ lencana('Berjalan', 'ok') }} {{ k.kampanye_id }} · {{ k.nama }}</div>{% endfor %}
+    {% if not terlambat and not kampanye %}<div class="text-sm text-on-surface-muted">Tidak ada.</div>{% endif %}
+  </section>
+</div>
+<form method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data ke kondisi awal?')">
+  <button class="tombol tombol-pelan" type="submit">Reset data demo</button>
+</form>
+{% endblock %}

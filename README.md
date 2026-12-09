@@ -6,17 +6,38 @@ Ini modul CRM untuk simulasi platform streaming musik (ala Spotify), tugas UAS I
 
 ## Sudah sampai mana
 Sudah ada:
-- Kerangka server Flask dengan `GET /v1/health`
-- Data demo (30 pelanggan, periode 2026-12) di `seed/crm.json`
-- Kontrak API dengan kelompok lain (`docs/KONTRAK_MITRA.md`)
-- Klien keluar dan layanan integrasi (`crm/klien_keluar.py`, `crm/layanan/`), plus mock SCM di `mock/` (bagian Darryl)
-- Desain ERD (`docs/gambar/gambar2_erd_crm.png`)
-- Desain tampilan web dari Romy (`docs/ui-romy/`), masih mockup statis
+- Server Flask: token 15 menit, `PUT /v1/langganan/{id}/status` (dari Keuangan), `GET /v1/pelanggan/{id}`, `POST /v1/demo/reset`, `GET /v1/health`, dan log panggilan masuk
+- Database SQLite yang terisi otomatis dari `seed/crm.json` (30 pelanggan, periode 2026-12)
+- Klien keluar ke Keuangan, HRM, SCM, antrean Kirim ulang, dan mock SCM (bagian Darryl)
+- Fitur A segmentasi pelanggan dan sasaran kampanye, fitur B tanda SLA tiket
+- Tampilan web `/ui/` (Ringkasan, Pelanggan, Katalog, Tutup bulan, Tiket, Segmentasi, Log API), bergaya desain Romy
+- Kontrak API kelompok lain (`docs/KONTRAK_MITRA.md`) dan ERD (`docs/gambar/`)
 
 Belum ada:
-- Endpoint API CRM sendiri (`/oauth/token`, langganan, pelanggan, demo reset)
-- Tampilan web yang nyambung ke server (nanti jadi template Flask)
-- Fitur A (segmentasi) dan fitur B (SLA tiket)
+- Uji sambungan sungguhan dengan server Keuangan, HRM, dan SCM (baru lewat mock)
+- Gagal-lalu-kirim-ulang belum dicoba lewat ngrok
+
+## Peran CRM di antara empat sistem
+Spotify tiruan ini dipecah jadi empat sistem yang dibuat empat kelompok, dan semuanya cuma ngobrol lewat REST API.
+
+| Sistem | CRM kirim / minta | Mereka kirim balik ke CRM |
+|---|---|---|
+| Keuangan | `POST /v1/invoice` (tagihan langganan) | `PUT /v1/langganan/{id}/status` kalau sudah lunas atau telat bayar |
+| HRM | `POST /v1/tugas` (eskalasi tiket, kampanye), `GET /v1/karyawan/{id}` | status tugas (CRM yang nanya) |
+| SCM | `GET /v1/konten`, cek ketersediaan lagu | belum ada (cara catat pemutaran masih dibahas) |
+
+## Alur singkat
+1. **Berlangganan**: pelanggan daftar, CRM kirim invoice ke Keuangan. Setelah dibayar, Keuangan panggil CRM dan status jadi `aktif`.
+2. **Tiket**: tiket dibuat di CRM, tombol Eskalasi kirim tugas ke HRM, nama karyawan yang ditunjuk muncul di tiket.
+3. **Sistem lain mati**: data CRM tetap tersimpan, panggilannya masuk antrean, lalu dikirim ulang lewat tombol Kirim ulang.
+
+## Tim
+| Bagian | Orang | GitHub |
+|---|---|---|
+| A. Inti server dan fitur | Kevin | @AweKev |
+| B. Integrasi keluar | Darryl Sitia | @darryll08 |
+| C. Tampilan web | Romy | (belum diisi) |
+| D. Laporan | Arif | @ariff378 |
 
 ## Cara jalanin
 ```powershell
@@ -24,16 +45,16 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy config.contoh.json config.json   # isi secret asli, file ini tidak ikut di-push
-python app.py                          # http://127.0.0.1:5101/v1/health
+python app.py                          # http://127.0.0.1:5101/ui/  (cek: /v1/health)
 pytest -q
 ```
-Mau lihat desain web aja: `python docs/ui-romy/serve.py`, buka http://localhost:5000.
+Di Windows bisa klik dua kali `Nyalakan.bat`. Desain asli Romy (HTML statis) masih bisa dilihat: `python docs/ui-romy/serve.py`, buka http://localhost:5000.
 
 ## Isi folder
 ```
 app.py                   server
 crm/                     kode CRM
-crm/templates/           halaman Jinja (nanti dari docs/ui-romy)
+crm/web.py, templates/   tampilan web /ui (Jinja + Tailwind CDN)
 mock/                    mock SCM buat tes
 seed/crm.json            data demo
 tests/                   pytest

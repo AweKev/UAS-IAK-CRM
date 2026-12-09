@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block judul %}Tutup bulan{% endblock %}
+{% block h1 %}Tutup bulan {{ periode }}{% endblock %}
+{% block isi %}
+<div class="kartu flex items-center justify-between">
+  <div><div class="text-sm text-on-surface-muted">{{ berbayar|length }} langganan berbayar aktif</div>
+    <div class="text-2xl font-bold">Rp{{ '{:,}'.format(total).replace(',', '.') }}</div></div>
+  <form method="post" action="{{ url_for('web.kirim_tagihan') }}"><button class="tombol" type="submit">Kirim tagihan ke Keuangan</button></form>
+</div>
+<div class="kartu overflow-x-auto"><table class="tabel">
+  <thead><tr><th>Langganan</th><th>Pelanggan</th><th>Paket</th><th>Jumlah</th><th>Invoice terakhir</th></tr></thead>
+  <tbody>
+  {% for r in berbayar %}
+  <tr><td class="font-mono text-xs">{{ r.langganan_id }}</td><td>{{ r.nama }}</td><td>{{ r.nama_paket }}</td>
+      <td>Rp{{ '{:,}'.format(r.harga).replace(',', '.') }}</td><td class="font-mono text-xs">{{ r.invoice_id or '-' }}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endblock %}

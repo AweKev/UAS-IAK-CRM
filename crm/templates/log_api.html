@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block judul %}Log API{% endblock %}
+{% block h1 %}Log API dan antrean Kirim ulang{% endblock %}
+{% block isi %}
+<div class="grid grid-cols-3 gap-4">
+  {% for k in koneksi %}
+  <div class="kartu flex items-center justify-between"><span>{{ k.nama }}</span>{{ lencana(('online · ' ~ k.ms ~ ' ms') if k.online else k.pesan, 'ok' if k.online else 'gagal') }}</div>
+  {% endfor %}
+</div>
+{% if antre %}
+<section class="kartu">
+  <h2 class="font-semibold mb-3">Panggilan gagal (bisa dikirim ulang)</h2>
+  {% for a in antre %}
+  <div class="flex items-center justify-between py-1.5 text-sm">
+    <div><span class="font-mono text-xs">{{ a.mitra }} {{ a.metode }} {{ a.endpoint }}</span> · {{ a.ref }}
+      <div class="text-xs text-status-error-text">{{ a.alasan_error }} · percobaan {{ a.percobaan }}</div></div>
+    <form method="post" action="{{ url_for('web.kirim_ulang', antre_id=a.id) }}"><button class="tombol">Kirim ulang</button></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+<div class="kartu overflow-x-auto"><table class="tabel">
+  <thead><tr><th>Waktu</th><th>Arah</th><th>Mitra</th><th>Endpoint</th><th>Kode</th><th>Hasil</th><th>Alasan</th><th>ms</th></tr></thead>
+  <tbody>
+  {% for l in log %}
+  <tr><td class="font-mono text-xs">{{ l.waktu }}</td><td>{{ l.arah }}</td><td>{{ l.mitra }}</td><td class="font-mono text-xs">{{ l.endpoint }}</td>
+      <td>{{ l.status_code }}</td><td>{{ lencana(l.hasil, 'ok' if l.hasil == 'sukses' else 'gagal') }}</td>
+      <td class="text-xs text-on-surface-muted">{{ l.alasan_error or '' }}</td><td>{{ l.durasi_ms }}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-on-surface-muted">Belum ada panggilan.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

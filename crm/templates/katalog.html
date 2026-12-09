@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block judul %}Katalog{% endblock %}
+{% block h1 %}Katalog lagu (dari SCM){% endblock %}
+{% block isi %}
+{% if galat %}
+  <div class="kartu border-status-error-dot/50 text-status-error-text">{{ galat }}</div>
+{% else %}
+  <div class="text-sm text-on-surface-muted">{{ ringkas }}</div>
+{% endif %}
+<div class="kartu overflow-x-auto"><table class="tabel">
+  <thead><tr><th>ID</th><th>Judul</th><th>Artis</th><th>Pemasok</th><th>Ketersediaan</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lagu %}
+  <tr>
+    <td class="font-mono text-xs">{{ l.konten_id }}</td><td>{{ l.judul }}</td><td>{{ l.artis }}</td><td>{{ l.nama_pemasok }}</td>
+    <td>{% if l.tersedia %}{{ lencana('Tersedia', 'ok') }}{% else %}{{ lencana('Tidak tersedia', 'gagal') }}<div class="text-xs text-on-surface-muted">{{ l.alasan }}</div>{% endif %}</td>
+    <td><form method="post" action="{{ url_for('web.putar', konten_id=l.konten_id) }}"><button class="tombol tombol-pelan" type="submit">Putar</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endblock %}
