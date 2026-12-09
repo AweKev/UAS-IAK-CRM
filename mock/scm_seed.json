@@ -1,0 +1,324 @@
+{
+  "pemasok": [
+    {
+      "pemasok_id": "LBL-001",
+      "nama": "Nada Records",
+      "jenis": "label",
+      "kota": "Jakarta",
+      "bank": "Bank Simulasi",
+      "no_rekening": "1100000001",
+      "email": "royalti@nadarecords.contoh.id",
+      "status": "aktif"
+    },
+    {
+      "pemasok_id": "LBL-002",
+      "nama": "Suara Nusantara",
+      "jenis": "label",
+      "kota": "Bandung",
+      "bank": "Bank Simulasi",
+      "no_rekening": "1100000002",
+      "email": "keuangan@suaranusantara.contoh.id",
+      "status": "aktif"
+    },
+    {
+      "pemasok_id": "LBL-003",
+      "nama": "Kolektif Indie",
+      "jenis": "distributor",
+      "kota": "Yogyakarta",
+      "bank": "Bank Simulasi",
+      "no_rekening": "1100000003",
+      "email": "admin@kolektifindie.contoh.id",
+      "status": "aktif"
+    },
+    {
+      "pemasok_id": "LBL-004",
+      "nama": "Global Sound Dist.",
+      "jenis": "distributor",
+      "kota": "Singapura",
+      "bank": "Bank Simulasi",
+      "no_rekening": "1100000004",
+      "email": "billing@globalsound.contoh.id",
+      "status": "aktif"
+    },
+    {
+      "pemasok_id": "LBL-005",
+      "nama": "Ruang Kreator",
+      "jenis": "kreator",
+      "kota": "Surabaya",
+      "bank": "Bank Simulasi",
+      "no_rekening": "1100000005",
+      "email": "halo@ruangkreator.contoh.id",
+      "status": "aktif"
+    }
+  ],
+  "kontrak_lisensi": [
+    {
+      "lisensi_id": "LIC-001",
+      "pemasok_id": "LBL-001",
+      "mulai": "2025-01-01",
+      "berakhir": "2027-12-31",
+      "wilayah": [
+        "ID",
+        "MY",
+        "SG"
+      ],
+      "tarif_per_putar": 60,
+      "status": "aktif"
+    },
+    {
+      "lisensi_id": "LIC-002",
+      "pemasok_id": "LBL-002",
+      "mulai": "2025-06-01",
+      "berakhir": "2027-05-31",
+      "wilayah": [
+        "ID"
+      ],
+      "tarif_per_putar": 50,
+      "status": "aktif"
+    },
+    {
+      "lisensi_id": "LIC-003",
+      "pemasok_id": "LBL-003",
+      "mulai": "2025-12-21",
+      "berakhir": "2026-12-20",
+      "wilayah": [
+        "ID"
+      ],
+      "tarif_per_putar": 70,
+      "status": "hampir_habis",
+      "berakhir_relatif_hari": 15
+    },
+    {
+      "lisensi_id": "LIC-004",
+      "pemasok_id": "LBL-004",
+      "mulai": "2026-01-01",
+      "berakhir": "2028-12-31",
+      "wilayah": [
+        "ID",
+        "MY",
+        "SG"
+      ],
+      "tarif_per_putar": 80,
+      "status": "aktif"
+    },
+    {
+      "lisensi_id": "LIC-005",
+      "pemasok_id": "LBL-005",
+      "mulai": "2025-12-01",
+      "berakhir": "2026-11-30",
+      "wilayah": [
+        "ID"
+      ],
+      "tarif_per_putar": 40,
+      "status": "habis",
+      "berakhir_relatif_hari": -10
+    },
+    {
+      "lisensi_id": "LIC-006",
+      "pemasok_id": "LBL-002",
+      "mulai": "2026-03-01",
+      "berakhir": "2028-02-29",
+      "wilayah": [
+        "MY",
+        "SG"
+      ],
+      "tarif_per_putar": 45,
+      "status": "aktif"
+    }
+  ],
+  "konten": [
+    {
+      "konten_id": "TRK-0001",
+      "judul": "Senja di Kota",
+      "artis": "Raka Mahendra",
+      "genre": "Pop",
+      "durasi_detik": 185,
+      "pemasok_id": "LBL-001",
+      "lisensi_id": "LIC-001"
+    },
+    {
+      "konten_id": "TRK-0002",
+      "judul": "Hujan Bulan Juni",
+      "artis": "Laras Kirana",
+      "genre": "Pop",
+      "durasi_detik": 210,
+      "pemasok_id": "LBL-001",
+      "lisensi_id": "LIC-001"
+    },
+    {
+      "konten_id": "TRK-0003",
+      "judul": "Jalan Pulang",
+      "artis": "Raka Mahendra",
+      "genre": "Pop",
+      "durasi_detik": 234,
+      "pemasok_id": "LBL-001",
+      "lisensi_id": "LIC-001"
+    },
+    {
+      "konten_id": "TRK-0004",
+      "judul": "Langit Biru",
+      "artis": "The Pelangi",
+      "genre": "Rock",
+      "durasi_detik": 235,
+      "pemasok_id": "LBL-001",
+      "lisensi_id": "LIC-001"
+    },
+    {
+      "konten_id": "TRK-0005",
+      "judul": "Tanah Air Kita",
+      "artis": "Gita Swara",
+      "genre": "Folk",
+      "durasi_detik": 252,
+      "pemasok_id": "LBL-002",
+      "lisensi_id": "LIC-002"
+    },
+    {
+      "konten_id": "TRK-0006",
+      "judul": "Kopi Pagi",
+      "artis": "Bima & Sari",
+      "genre": "Akustik",
+      "durasi_detik": 280,
+      "pemasok_id": "LBL-002",
+      "lisensi_id": "LIC-002"
+    },
+    {
+      "konten_id": "TRK-0007",
+      "judul": "Rindu Kampung",
+      "artis": "Gita Swara",
+      "genre": "Folk",
+      "durasi_detik": 183,
+      "pemasok_id": "LBL-002",
+      "lisensi_id": "LIC-002"
+    },
+    {
+      "konten_id": "TRK-0008",
+      "judul": "Malam Minggu",
+      "artis": "Bima & Sari",
+      "genre": "Pop",
+      "durasi_detik": 283,
+      "pemasok_id": "LBL-002",
+      "lisensi_id": "LIC-002"
+    },
+    {
+      "konten_id": "TRK-0009",
+      "judul": "Kamar Sempit",
+      "artis": "Teras Belakang",
+      "genre": "Indie",
+      "durasi_detik": 198,
+      "pemasok_id": "LBL-003",
+      "lisensi_id": "LIC-003"
+    },
+    {
+      "konten_id": "TRK-0010",
+      "judul": "Bising Kota",
+      "artis": "Teras Belakang",
+      "genre": "Indie",
+      "durasi_detik": 284,
+      "pemasok_id": "LBL-003",
+      "lisensi_id": "LIC-003"
+    },
+    {
+      "konten_id": "TRK-0011",
+      "judul": "Sore di Malioboro",
+      "artis": "Dewi Lestari Band",
+      "genre": "Indie",
+      "durasi_detik": 246,
+      "pemasok_id": "LBL-003",
+      "lisensi_id": "LIC-003"
+    },
+    {
+      "konten_id": "TRK-0012",
+      "judul": "Lampu Jalan",
+      "artis": "Nara",
+      "genre": "Indie",
+      "durasi_detik": 249,
+      "pemasok_id": "LBL-003",
+      "lisensi_id": "LIC-003"
+    },
+    {
+      "konten_id": "TRK-0013",
+      "judul": "Midnight Drive",
+      "artis": "Neon Avenue",
+      "genre": "Electronic",
+      "durasi_detik": 241,
+      "pemasok_id": "LBL-004",
+      "lisensi_id": "LIC-004"
+    },
+    {
+      "konten_id": "TRK-0014",
+      "judul": "Ocean Light",
+      "artis": "Mira Tan",
+      "genre": "Pop",
+      "durasi_detik": 223,
+      "pemasok_id": "LBL-004",
+      "lisensi_id": "LIC-004"
+    },
+    {
+      "konten_id": "TRK-0015",
+      "judul": "Paper Planes",
+      "artis": "Neon Avenue",
+      "genre": "Electronic",
+      "durasi_detik": 270,
+      "pemasok_id": "LBL-004",
+      "lisensi_id": "LIC-004"
+    },
+    {
+      "konten_id": "TRK-0016",
+      "judul": "Golden Hour",
+      "artis": "Mira Tan",
+      "genre": "Pop",
+      "durasi_detik": 243,
+      "pemasok_id": "LBL-004",
+      "lisensi_id": "LIC-004"
+    },
+    {
+      "konten_id": "TRK-0017",
+      "judul": "Cerita Kosan",
+      "artis": "Ardi Kreatif",
+      "genre": "Akustik",
+      "durasi_detik": 240,
+      "pemasok_id": "LBL-005",
+      "lisensi_id": "LIC-005"
+    },
+    {
+      "konten_id": "TRK-0018",
+      "judul": "Lagu Tugas Akhir",
+      "artis": "Ardi Kreatif",
+      "genre": "Akustik",
+      "durasi_detik": 277,
+      "pemasok_id": "LBL-005",
+      "lisensi_id": "LIC-005"
+    },
+    {
+      "konten_id": "TRK-0019",
+      "judul": "Kuala Nights",
+      "artis": "Aiman Rahim",
+      "genre": "Pop",
+      "durasi_detik": 263,
+      "pemasok_id": "LBL-002",
+      "lisensi_id": "LIC-006"
+    },
+    {
+      "konten_id": "TRK-0020",
+      "judul": "Merlion Sunrise",
+      "artis": "Aiman Rahim",
+      "genre": "Pop",
+      "durasi_detik": 269,
+      "pemasok_id": "LBL-002",
+      "lisensi_id": "LIC-006"
+    }
+  ],
+  "catatan_demo": {
+    "ditolak_karena_lisensi_habis": [
+      "TRK-0017",
+      "TRK-0018"
+    ],
+    "ditolak_di_ID_karena_wilayah": [
+      "TRK-0019",
+      "TRK-0020"
+    ],
+    "kontrak_hampir_habis": "LIC-003",
+    "rumus_royalti": "royalti = jumlah_putar x tarif_per_putar kontrak lagu tersebut",
+    "aturan_tanggal": "status kontrak dihitung dari tanggal hari ini; berakhir_relatif_hari menimpa berakhir saat reset"
+  }
+}
