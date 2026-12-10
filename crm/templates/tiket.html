@@ -21,7 +21,7 @@
 </section>
 <section class="kartu tabel jarak muncul">
   <div class="judul-kartu"><h3>Semua tiket</h3><span class="kecil">{{ baris|selectattr('status', 'ne', 'selesai')|list|length }} belum selesai</span></div>
-  <div class="tabel-gulir"><table data-saring="Prioritas:1,Status:3">
+  <div class="tabel-gulir"><table data-saring="Prioritas:1:Rendah|Normal|Tinggi,Status:3:Terbuka|Ditangani|Selesai">
     <thead><tr><th>Tiket</th><th>Prioritas</th><th>Tenggat SLA</th><th>Status</th><th>Ditangani</th><th class="kanan">Aksi</th></tr></thead>
     <tbody>
     {% for t in baris %}

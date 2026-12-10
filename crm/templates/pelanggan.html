@@ -20,7 +20,7 @@
 </section>
 <section class="kartu tabel jarak muncul">
   <div class="judul-kartu"><h3>Semua pelanggan</h3><span class="kecil">{{ baris|selectattr('status', 'equalto', 'aktif')|list|length }} aktif, {{ baris|selectattr('status', 'equalto', 'menunggu_bayar')|list|length }} menunggu bayar</span></div>
-  <div class="tabel-gulir"><table data-saring="Paket:2,Status:4">
+  <div class="tabel-gulir"><table data-saring="Paket:2:Free|Premium Student|Premium Individu|Premium Duo|Premium Family,Status:4:Aktif|Menunggu bayar|Ditangguhkan|Berhenti|Tanpa langganan">
     <thead><tr><th>Pelanggan</th><th>Kota</th><th>Paket</th><th>Mulai</th><th>Status</th><th>Invoice</th><th class="kanan">Aksi</th></tr></thead>
     <tbody>
     {% for r in baris %}

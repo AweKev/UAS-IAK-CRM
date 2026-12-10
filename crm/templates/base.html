@@ -139,10 +139,10 @@
     cari.appendChild(inp); bar.appendChild(cari);
     var pilih = [];
     (tb.dataset.saring || '').split(',').filter(Boolean).forEach(function (d) {
-      var p = d.split(':'), kolom = +p[1], nilai = {};
+      var p = d.split(':'), kolom = +p[1], nilai = {}, tetap = p[2] ? p[2].split('|') : null;
       baris.forEach(function (r) { var v = nilaiSel(r.cells[kolom] || r); if (v) nilai[v] = 1; });
       var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Saring ' + p[0]);
-      sel.innerHTML = '<option value="">Semua ' + p[0].toLowerCase() + '</option>' + Object.keys(nilai).sort().map(function (v) {
+      sel.innerHTML = '<option value="">Semua ' + p[0].toLowerCase() + '</option>' + (tetap ? tetap.concat(Object.keys(nilai).filter(function (v) { return tetap.indexOf(v) < 0; })) : Object.keys(nilai).sort()).map(function (v) {
         return '<option>' + v.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }).join('');
       bar.appendChild(sel); pilih.push({ sel: sel, kolom: kolom });
     });
