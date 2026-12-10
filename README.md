@@ -7,7 +7,7 @@ Ini modul CRM untuk simulasi platform streaming musik (ala Spotify), tugas UAS I
 ## Sudah sampai mana
 Sudah ada:
 - Server Flask: token 15 menit, `PUT /v1/langganan/{id}/status` (dari Keuangan), `GET /v1/pelanggan/{id}`, `POST /v1/demo/reset`, `GET /v1/health`, dan log panggilan masuk
-- Database SQLite yang terisi otomatis dari `seed/crm.json` (30 pelanggan, periode 2026-12)
+- Database SQLite yang terisi otomatis dari `seed/crm.json` (27 pelanggan aktif, periode 2026-12)
 - Klien keluar ke Keuangan, HRM, SCM, antrean Kirim ulang, dan mock SCM (bagian Darryl)
 - Fitur A segmentasi pelanggan dan sasaran kampanye, fitur B tanda SLA tiket
 - Tampilan web `/ui/` (Ringkasan, Pelanggan, Katalog, Tutup bulan, Tiket, Segmentasi, Log API), bergaya desain Romy

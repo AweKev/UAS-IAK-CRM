@@ -160,7 +160,8 @@ def test_putar_tersedia_dan_ditolak_lalu_rekap(conn, monkeypatch):
     assert katalog.putar(conn, CFG, "TRK-0001")["ok"]
     tolak = katalog.putar(conn, CFG, "TRK-0017")
     assert not tolak["ok"] and "habis" in tolak["pesan"]
-    assert not katalog.putar(conn, CFG, "TRK-0001", "CUST-0017")["ok"]  # langganan berhenti
+    conn.execute("UPDATE langganan SET status='berhenti' WHERE pelanggan_id='CUST-0002'")
+    assert not katalog.putar(conn, CFG, "TRK-0001", "CUST-0002")["ok"]  # langganan berhenti
     assert "tidak ditemukan" in katalog.putar(conn, CFG, "TRK-0099")["pesan"]
     rk = katalog.rekap_putar(conn, CFG)["data"]
     assert rk["status"] == "draf" and rk["items"] == [{"konten_id": "TRK-0001", "jumlah_putar": 2}]

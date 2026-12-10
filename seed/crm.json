@@ -69,15 +69,6 @@
       "status": "aktif"
     },
     {
-      "pelanggan_id": "CUST-0005",
-      "nama": "Eka Santoso",
-      "email": "eka5@contoh.id",
-      "kota": "Denpasar",
-      "negara": "ID",
-      "tanggal_daftar": "2026-02-14",
-      "status": "aktif"
-    },
-    {
       "pelanggan_id": "CUST-0006",
       "nama": "Fajar Nugroho",
       "email": "fajar6@contoh.id",
@@ -177,15 +168,6 @@
       "status": "aktif"
     },
     {
-      "pelanggan_id": "CUST-0017",
-      "nama": "Rizky Kusuma",
-      "email": "rizky17@contoh.id",
-      "kota": "Bandung",
-      "negara": "ID",
-      "tanggal_daftar": "2026-01-02",
-      "status": "nonaktif"
-    },
-    {
       "pelanggan_id": "CUST-0018",
       "nama": "Sinta Nugroho",
       "email": "sinta18@contoh.id",
@@ -258,15 +240,6 @@
       "status": "aktif"
     },
     {
-      "pelanggan_id": "CUST-0026",
-      "nama": "Bella Wijaya",
-      "email": "bella26@contoh.id",
-      "kota": "Medan",
-      "negara": "ID",
-      "tanggal_daftar": "2026-04-24",
-      "status": "aktif"
-    },
-    {
       "pelanggan_id": "CUST-0027",
       "nama": "Cahya Lestari",
       "email": "cahya27@contoh.id",
@@ -331,13 +304,6 @@
       "paket_id": "PLAN-FAM",
       "mulai": "2026-02-13",
       "status": "aktif"
-    },
-    {
-      "langganan_id": "SUB-0005",
-      "pelanggan_id": "CUST-0005",
-      "paket_id": "PLAN-DUO",
-      "mulai": "2026-02-14",
-      "status": "ditangguhkan"
     },
     {
       "langganan_id": "SUB-0006",
@@ -417,13 +383,6 @@
       "status": "aktif"
     },
     {
-      "langganan_id": "SUB-0017",
-      "pelanggan_id": "CUST-0017",
-      "paket_id": "PLAN-FAM",
-      "mulai": "2026-01-02",
-      "status": "berhenti"
-    },
-    {
       "langganan_id": "SUB-0018",
       "pelanggan_id": "CUST-0018",
       "paket_id": "PLAN-IND",
@@ -478,13 +437,6 @@
       "paket_id": "PLAN-IND",
       "mulai": "2026-05-16",
       "status": "aktif"
-    },
-    {
-      "langganan_id": "SUB-0026",
-      "pelanggan_id": "CUST-0026",
-      "paket_id": "PLAN-IND",
-      "mulai": "2026-04-24",
-      "status": "ditangguhkan"
     },
     {
       "langganan_id": "SUB-0027",

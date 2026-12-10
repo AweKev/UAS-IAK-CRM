@@ -68,21 +68,21 @@ def test_token_kedaluwarsa_ditolak(app, klien):
 def test_status_aktif_idempoten(app, klien):
     h = auth(klien)
     isi = {"status": "aktif", "invoice_id": "INV-2026-0001", "dibayar_pada": "2026-12-10"}
-    r1 = klien.put("/v1/langganan/SUB-0005/status", json=isi, headers=h)
-    r2 = klien.put("/v1/langganan/SUB-0005/status", json=isi, headers=h)
+    r1 = klien.put("/v1/langganan/SUB-0001/status", json=isi, headers=h)
+    r2 = klien.put("/v1/langganan/SUB-0001/status", json=isi, headers=h)
     assert r1.status_code == r2.status_code == 200
-    assert r1.get_json() == r2.get_json() == {"langganan_id": "SUB-0005", "status": "aktif", "invoice_id": "INV-2026-0001"}
-    row = conn_app(app).execute("SELECT status, invoice_id FROM langganan WHERE langganan_id='SUB-0005'").fetchone()
+    assert r1.get_json() == r2.get_json() == {"langganan_id": "SUB-0001", "status": "aktif", "invoice_id": "INV-2026-0001"}
+    row = conn_app(app).execute("SELECT status, invoice_id FROM langganan WHERE langganan_id='SUB-0001'").fetchone()
     assert tuple(row) == ("aktif", "INV-2026-0001")
 
 
 def test_dibayar_pada_dan_alasan_tersimpan(app, klien):
     h = auth(klien)
-    klien.put("/v1/langganan/SUB-0005/status", json={"status": "aktif", "invoice_id": "INV-1", "dibayar_pada": "2026-12-10"}, headers=h)
+    klien.put("/v1/langganan/SUB-0001/status", json={"status": "aktif", "invoice_id": "INV-1", "dibayar_pada": "2026-12-10"}, headers=h)
     c = conn_app(app)
-    assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()) == ("2026-12-10", None)
-    klien.put("/v1/langganan/SUB-0005/status", json={"status": "ditangguhkan", "alasan": "invoice lewat jatuh tempo"}, headers=h)
-    assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()) == ("2026-12-10", "invoice lewat jatuh tempo")
+    assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0001'").fetchone()) == ("2026-12-10", None)
+    klien.put("/v1/langganan/SUB-0001/status", json={"status": "ditangguhkan", "alasan": "invoice lewat jatuh tempo"}, headers=h)
+    assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0001'").fetchone()) == ("2026-12-10", "invoice lewat jatuh tempo")
     with klien.session_transaction() as s:  # halaman /ui butuh login staf
         s["staf"] = "staf"
     assert b"invoice lewat jatuh tempo" in klien.get("/ui/pelanggan").data
@@ -95,7 +95,7 @@ def test_database_lama_dimigrasi(tmp_path):
         c.execute(f"ALTER TABLE langganan DROP COLUMN {kolom}")
     db.init_db(c, CFG)
     assert {"dibayar_pada", "alasan_status"} <= {r[1] for r in c.execute("PRAGMA table_info(langganan)")}
-    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 30
+    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 27
 
 
 def test_status_ditangguhkan(klien):
@@ -105,18 +105,21 @@ def test_status_ditangguhkan(klien):
 
 
 def test_status_hanya_untuk_keuangan(app, klien):
-    r = klien.put("/v1/langganan/SUB-0005/status", json={"status": "aktif"}, headers=auth(klien, "demo", "s-demo"))
+    r = klien.put("/v1/langganan/SUB-0001/status", json={"status": "aktif"}, headers=auth(klien, "demo", "s-demo"))
     assert r.status_code == 401 and "keuangan" in r.get_json()["error"]
-    row = conn_app(app).execute("SELECT status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()
-    assert row[0] == "ditangguhkan"  # tidak berubah
+    row = conn_app(app).execute("SELECT status FROM langganan WHERE langganan_id='SUB-0001'").fetchone()
+    assert row[0] == "aktif"  # tidak berubah
 
 
-def test_status_error(klien):
+def test_status_error(app, klien):
     h = auth(klien)
+    c = conn_app(app)
+    c.execute("UPDATE langganan SET status='berhenti' WHERE langganan_id='SUB-0002'")
+    c.commit()
     assert klien.put("/v1/langganan/SUB-0001/status", json={"status": "bebas"}, headers=h).status_code == 400
     assert klien.put("/v1/langganan/SUB-0001/status", data="bukan json", headers=h).status_code == 400
     assert klien.put("/v1/langganan/SUB-9999/status", json={"status": "aktif"}, headers=h).status_code == 404
-    assert klien.put("/v1/langganan/SUB-0017/status", json={"status": "aktif"}, headers=h).status_code == 400  # berhenti
+    assert klien.put("/v1/langganan/SUB-0002/status", json={"status": "aktif"}, headers=h).status_code == 400  # berhenti
 
 
 # ---- pelanggan, reset, log ----
@@ -128,12 +131,13 @@ def test_ambil_pelanggan(klien):
 
 
 def test_reset_hanya_demo_dan_mengembalikan_data(app, klien):
-    klien.put("/v1/langganan/SUB-0005/status", json={"status": "aktif", "invoice_id": "INV-X"}, headers=auth(klien))
+    klien.put("/v1/langganan/SUB-0001/status", json={"status": "ditangguhkan", "invoice_id": "INV-X"},
+              headers=auth(klien))
     assert klien.post("/v1/demo/reset", headers=auth(klien)).status_code == 401
     r = klien.post("/v1/demo/reset", headers=auth(klien, "demo", "s-demo"))
     assert r.status_code == 200
-    row = conn_app(app).execute("SELECT status, invoice_id FROM langganan WHERE langganan_id='SUB-0005'").fetchone()
-    assert tuple(row) == ("ditangguhkan", None)
+    row = conn_app(app).execute("SELECT status, invoice_id FROM langganan WHERE langganan_id='SUB-0001'").fetchone()
+    assert tuple(row) == ("aktif", None)
     # token lama hangus setelah reset, tapi client masih terdaftar
     assert klien.get("/v1/pelanggan/CUST-0001", headers=auth(klien)).status_code == 200
 
@@ -150,11 +154,11 @@ def test_panggilan_masuk_tercatat_di_log(app, klien):
 
 def test_data_awal_sesuai_seed(app):
     c = conn_app(app)
-    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 30
-    assert c.execute("SELECT COUNT(*) FROM langganan").fetchone()[0] == 30
+    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 27
+    assert c.execute("SELECT COUNT(*) FROM langganan").fetchone()[0] == 27
     assert c.execute("SELECT prioritas FROM tiket WHERE tiket_id='TIK-0002'").fetchone()[0] == "tinggi"
     db.init_db(c, CFG)  # kedua kali tidak menggandakan
-    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 30
+    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 27
 
 
 # ---- fitur A ----
@@ -178,16 +182,18 @@ def test_segmentasi_data_seed(app):
     c = conn_app(app)
     data = seg.hitung_segmentasi(c, ACUAN)["data"]
     ids = {d["pelanggan_id"] for d in data}
-    assert len(data) == 29 and "CUST-0017" not in ids  # pelanggan nonaktif tidak ikut
+    assert len(data) == 27 and not ids & {"CUST-0005", "CUST-0017", "CUST-0026"}  # berhenti/nonaktif tidak ikut
     assert all(3 <= d["skor_total"] <= 9 and d["segmen"] in seg.URUTAN_SEGMEN for d in data)
     per = {d["pelanggan_id"]: d for d in data}
     assert seg.ringkasan_segmen(c, "2026-11-20")["data"]["Baru"] == 1  # CUST-0029 daftar 2026-10-26
     assert per["CUST-0029"]["segmen"] != "Baru"                        # per 9 Des sudah lewat 30 hari
-    assert per["CUST-0005"]["segmen"] == "Berisiko berhenti"   # langganan ditangguhkan
     assert per["CUST-0010"]["segmen"] == "Berisiko berhenti"   # punya tiket keluhan
     ring = seg.ringkasan_segmen(c, ACUAN)["data"]
-    assert sum(ring.values()) == 29 and list(ring) == list(seg.URUTAN_SEGMEN)
-    assert ring == {"Baru": 0, "Berisiko berhenti": 5, "Berpotensi naik paket": 2, "Setia": 10, "Reguler": 12}
+    assert sum(ring.values()) == 27 and list(ring) == list(seg.URUTAN_SEGMEN)
+    assert ring == {"Baru": 0, "Berisiko berhenti": 3, "Berpotensi naik paket": 2, "Setia": 10, "Reguler": 12}
+    c.execute("UPDATE langganan SET status='ditangguhkan' WHERE langganan_id='SUB-0001'")
+    per = {d["pelanggan_id"]: d for d in seg.hitung_segmentasi(c, ACUAN)["data"]}
+    assert per["CUST-0001"]["segmen"] == "Berisiko berhenti"  # ditangguhkan Keuangan
 
 
 def test_sasaran_dan_simpan_jumlah(app):
