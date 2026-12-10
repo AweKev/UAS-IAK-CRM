@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="{{ url_for('static', filename='app.css') }}" rel="stylesheet">
-  <script>try { if (localStorage.getItem('crm-lipat') === '1') document.documentElement.classList.add('dilipat'); } catch (e) {}</script>
 </head>
 <body>
 {% macro status(teks, jenis) -%}<span class="titik {{ jenis }}">{{ teks }}</span>{%- endmacro %}
@@ -44,79 +43,59 @@
 <svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{{ p[nama]|safe }}</svg>
 {%- endmacro %}
 <div class="rangka">
-  <aside class="sisi" aria-label="Navigasi">
-    <div class="merek">
-      <span class="logo">{{ ikon('katalog') }}</span>
-      <div><b>CRM Musik</b><small>Kelompok 9</small></div>
-      <button class="lipat" type="button" id="lipat" aria-label="Lipat atau buka bilah samping" title="Lipat bilah samping">{{ ikon('lipat') }}</button>
-    </div>
-    <div class="nav" id="nav">
-      <span class="rel" id="rel" aria-hidden="true"></span>
-      {% for grup, isi in menu %}
-      <nav class="grup" aria-label="{{ grup }}">
-        <p>{{ grup }}</p>
-        {% for kunci, label, endpoint in isi %}
-        <a href="{{ url_for(endpoint) }}" title="{{ label }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>
-          {{ ikon(kunci) }}<span>{{ label }}</span>
-          {% if lencana_nav.get(kunci) %}<em class="hitung {{ 'gagal' if kunci == 'log' }}">{{ lencana_nav[kunci] }}</em>{% endif %}
-        </a>
-        {% endfor %}
-      </nav>
+ <div class="bingkai">
+  <header class="atas">
+    <a class="merek-pil" href="{{ url_for('web.ringkasan') }}" aria-label="CRM Musik, Kelompok 9">
+      <span class="logo">{{ ikon('katalog') }}</span><b>CRM Musik</b>
+    </a>
+    <h1 class="sr">{% block h1 %}{% endblock %}</h1>
+    {% for grup, isi in menu[:1] %}
+    <nav class="tab-pil" id="nav" aria-label="{{ grup }}">
+      {% for kunci, label, endpoint in isi %}
+      <a href="{{ url_for(endpoint) }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>{{ label }}{% if lencana_nav.get(kunci) %}<em class="hitung">{{ lencana_nav[kunci] }}</em>{% endif %}</a>
       {% endfor %}
-    </div>
-  </aside>
-
-  <div class="kolom">
-    <header class="atas">
-      <h1>{% block h1 %}{% endblock %}</h1>
+    </nav>
+    {% endfor %}
+    <div class="kanan-pil">
       <span class="periode" title="Periode berjalan">{{ periode }}</span>
       <div class="mitra-pil" id="sinyal" aria-live="polite" aria-label="Status koneksi mitra">
         {% for m in ['SCM', 'HRM', 'Keuangan'] %}
         <a href="{{ url_for('web.halaman_mitra') }}" data-mitra="{{ m }}" title="Koneksi ke {{ m }}"><span class="titik">{{ m }}</span><small>memeriksa</small></a>
         {% endfor %}
       </div>
-      <div class="aksi-atas">
+    </div>
+  </header>
+  <div class="badan">
+    <aside class="rel-ikon" aria-label="Integrasi dan akun">
+      {% for grup, isi in menu[1:] %}
+      <nav class="grup" aria-label="{{ grup }}">
+        {% for kunci, label, endpoint in isi %}
+        <a href="{{ url_for(endpoint) }}" title="{{ label }}" aria-label="{{ label }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>
+          {{ ikon(kunci) }}{% if lencana_nav.get(kunci) %}<em class="hitung {{ 'gagal' if kunci == 'log' }}">{{ lencana_nav[kunci] }}</em>{% endif %}
+        </a>
+        {% endfor %}
+      </nav>
+      {% endfor %}
+      <div class="bawah">
         <form class="sebaris" method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
-          <button class="tombol kedua kecil" type="submit" title="Reset data demo">{{ ikon('reset') }}<span class="label">Reset data demo</span></button>
+          <button class="ik-btn" type="submit" title="Reset data demo" aria-label="Reset data demo">{{ ikon('reset') }}</button>
         </form>
         <form class="sebaris" method="post" action="{{ url_for('masuk.keluar') }}">
-          <button class="tombol hantu kecil" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}" aria-label="Keluar">{{ ikon('keluar') }}<span class="label">Keluar</span></button>
+          <button class="ik-btn" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}" aria-label="Keluar">{{ ikon('keluar') }}</button>
         </form>
       </div>
-    </header>
+    </aside>
     <main class="utama">
       {% block isi %}{% endblock %}
     </main>
   </div>
+ </div>
 </div>
 {% for kategori, pesan in get_flashed_messages(with_categories=true) %}
 <p class="toast {{ kategori }}" role="status">{{ pesan }}</p>
 {% endfor %}
 <script>
 (function () {
-  var akar = document.documentElement;
-  // Bilah samping: rel aktif bergeser dari menu sebelumnya ke menu sekarang
-  var nav = document.getElementById('nav'), rel = document.getElementById('rel');
-  function posisi(el) { return el.offsetTop + (el.offsetHeight - 40) / 2; }
-  var aktif = nav.querySelector('a[aria-current="page"]');
-  if (aktif) {
-    var lalu = null;
-    try { lalu = sessionStorage.getItem('crm-rel'); } catch (e) {}
-    var asal = lalu && nav.querySelector('a[data-kunci="' + lalu + '"]');
-    rel.style.transition = 'none';
-    rel.style.setProperty('--y', posisi(asal || aktif) + 'px');
-    rel.classList.add('siap');
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
-      rel.style.transition = '';
-      rel.style.setProperty('--y', posisi(aktif) + 'px');
-    }); });
-    try { sessionStorage.setItem('crm-rel', aktif.dataset.kunci); } catch (e) {}
-  }
-  document.getElementById('lipat').addEventListener('click', function () {
-    var lipat = akar.classList.toggle('dilipat');
-    try { localStorage.setItem('crm-lipat', lipat ? '1' : '0'); } catch (e) {}
-    if (aktif) setTimeout(function () { rel.style.setProperty('--y', posisi(aktif) + 'px'); }, 460);
-  });
   // Pesan hasil aksi hilang sendiri
   document.querySelectorAll('.toast').forEach(function (t) {
     setTimeout(function () { t.classList.add('pergi'); setTimeout(function () { t.remove(); }, 320); }, 4200);

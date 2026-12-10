@@ -1,8 +1,9 @@
 """Tampilan web CRM untuk staf (/ui/...), tanpa token. Semua data dan aksi lewat crm/layanan/* dan fitur A/B;
 halaman tidak memanggil mitra langsung."""
 import io
+from datetime import datetime
 
-from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, send_file, session, url_for
 
 from crm import db, fitur_segmentasi, fitur_sla, klien_keluar, masuk
 from crm.api import ambil_db
@@ -243,7 +244,7 @@ def segmentasi():
     c = ambil_db()
     return tampil("segmentasi.html", "segmentasi", ringkas=fitur_segmentasi.ringkasan_segmen(c)["data"],
                   baris=fitur_segmentasi.hitung_segmentasi(c)["data"], kampanye=kampanye.daftar_kampanye(c)["data"],
-                  warna=WARNA_SEGMEN)
+                  warna=WARNA_SEGMEN, status_cek=session.get("status_kampanye") or {})
 
 
 @bp.post("/kampanye/<kampanye_id>/hitung")
@@ -260,7 +261,12 @@ def kirim_kampanye(kampanye_id):
 
 @bp.post("/kampanye/<kampanye_id>/status")
 def status_kampanye(kampanye_id):
-    kabari(kampanye.cek_status(ambil_db(), cfg(), kampanye_id))
+    # Hasil tampil di dalam kartu kampanye (bukan toast), disimpan di sesi sampai dicek lagi
+    h = kampanye.cek_status(ambil_db(), cfg(), kampanye_id)
+    cek = dict(session.get("status_kampanye") or {})
+    cek[kampanye_id] = {"ok": h["ok"], "pesan": h["pesan"], "data": h.get("data") or {},
+                        "waktu": datetime.now().strftime("%H:%M:%S")}
+    session["status_kampanye"] = cek
     return kembali("web.segmentasi")
 
 

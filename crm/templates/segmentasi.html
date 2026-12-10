@@ -35,6 +35,22 @@
           <form class="sebaris" method="post" action="{{ url_for('web.kirim_kampanye', kampanye_id=k.kampanye_id) }}"><button id="btn-kirim-kampanye" class="tombol kecil" type="submit" {{ 'disabled' if k.tugas_id or k.jumlah_sasaran is none }}>{{ ikon('centang' if k.tugas_id else 'kirim') }}{{ 'Sudah dikirim ke HRM' if k.tugas_id else 'Kirim ke HRM' }}</button></form>
           {% if k.tugas_id %}<form class="sebaris" method="post" action="{{ url_for('web.status_kampanye', kampanye_id=k.kampanye_id) }}"><button class="tombol kedua kecil" type="submit">{{ ikon('segar') }}Cek status</button></form>{% endif %}
         </div>
+        {% set st = status_cek.get(k.kampanye_id) %}
+        {% if st and k.tugas_id %}
+        <div class="status-tugas {{ 'ok' if st.ok else 'gagal' }}" role="status">
+          {% if st.ok %}
+          {% set urut = ['baru', 'dikerjakan', 'selesai'] %}{% set pos = urut.index(st.data.status) if st.data.status in urut else -1 %}
+          <div class="status-kepala"><b>Tugas {{ st.data.tugas_id or k.tugas_id }} di HRM</b><span class="kecil">Dicek {{ st.waktu }}</span></div>
+          <ol class="langkah" aria-label="Status tugas: {{ st.data.status }}">
+            {% for u in urut %}<li class="{{ 'lewat' if loop.index0 < pos }}{{ ' kini' if loop.index0 == pos }}"><i>{% if loop.index0 <= pos %}{{ ikon('centang') }}{% endif %}</i><span>{{ u|capitalize }}</span></li>{% endfor %}
+          </ol>
+          <p class="kecil">{{ st.pesan }}{% if st.data.tenggat %}, tenggat {{ st.data.tenggat }}{% endif %}</p>
+          {% else %}
+          <div class="status-kepala"><b>Status tidak bisa dicek</b><span class="kecil">{{ st.waktu }}</span></div>
+          <p class="kecil">{{ st.pesan }}</p>
+          {% endif %}
+        </div>
+        {% endif %}
       </article>
       {% else %}<p class="kosong"><b>Belum ada kampanye</b>Kampanye yang dibuat akan muncul di sini</p>
       {% endfor %}
