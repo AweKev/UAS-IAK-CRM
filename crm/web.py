@@ -83,10 +83,15 @@ def ringkasan():
                       if (k["mulai"] or "") <= acuan <= (k["berakhir"] or "9999")]
     berbayar = [r for r in pelanggan.daftar_pelanggan(c)["data"] if r["status"] == "aktif" and (r["harga"] or 0) > 0]
     tagihan = {"total": len(berbayar), "tertagih": sum(1 for r in berbayar if r["invoice_id"]),
-               "jumlah": sum(r["harga"] for r in berbayar if r["invoice_id"])}
+               "jumlah": sum(r["harga"] for r in berbayar if r["invoice_id"]),
+               "nilai": sum(r["harga"] for r in berbayar)}
+    paket_tiles = [dict(r) for r in c.execute(
+        "SELECT p.paket_id, p.nama, p.harga, COUNT(l.langganan_id) AS n FROM paket p "
+        "LEFT JOIN langganan l ON l.paket_id = p.paket_id AND l.status = 'aktif' GROUP BY p.paket_id ORDER BY p.harga DESC")]
+    segmen = fitur_segmentasi.ringkasan_segmen(c)["data"]
     jam = datetime.now().hour
     sapaan = "Selamat pagi" if jam < 11 else "Selamat siang" if jam < 15 else "Selamat sore" if jam < 18 else "Selamat malam"
-    return tampil("ringkasan.html", "ringkasan", sapaan=sapaan, kartu=kartu, kampanye=kampanye_jalan,
+    return tampil("ringkasan.html", "ringkasan", sapaan=sapaan, paket_tiles=paket_tiles, segmen=segmen, warna=WARNA_SEGMEN, kartu=kartu, kampanye=kampanye_jalan,
                   log=antrean.daftar_log(c, 5)["data"], tagihan=tagihan,
                   terlambat=[t for t in fitur_sla.tiket_dengan_sla(c)["data"] if t["tanda_sla"] == "terlambat"])
 

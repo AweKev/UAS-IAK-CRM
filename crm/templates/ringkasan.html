@@ -10,63 +10,84 @@
   </div>
 </div>
 
-<section class="kartu strip muncul" aria-label="Angka utama">
-  {% for judul, nilai, ket, url, gaya, ik in [
-      ('Langganan aktif', kartu.langganan_aktif, kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'utama-angka', 'pelanggan'),
-      ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'perlu' if kartu.menunggu_bayar else '', 'keuangan'),
-      ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), '', 'tiket'),
-      ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'perlu' if kartu.antrean_gagal else '', 'kirim')] %}
-  <article class="angka {{ gaya }}">
-    <span class="chip">{{ ikon(ik) }}</span>
-    <h3>{{ judul }}</h3>
-    <a class="buka" href="{{ url }}" aria-label="Buka {{ judul|lower }}">{{ ikon('buka') }}</a>
-    <b data-hitung="{{ nilai }}">{{ nilai }}</b>
-    <small>{{ ket }}</small>
-  </article>
-  {% endfor %}
-</section>
+{% set sisa_tagih = tagihan.total - tagihan.tertagih %}
+{% set persen = (tagihan.tertagih / tagihan.total * 100) if tagihan.total else 0 %}
+<div class="bento muncul">
+  <section class="kartu b-saldo">
+    <div class="judul-kartu"><span class="kecil">Tagihan periode {{ periode }}</span><span class="pil-kecil">{{ tagihan.total }} langganan berbayar</span></div>
+    <b class="besar">{{ rupiah(tagihan.nilai) }}</b>
+    <p class="ket-baris">{{ lencana((persen|round|int) ~ '% tertagih', 'ok' if persen >= 100 else 'tunggu') }}<span class="kecil">{{ rupiah(tagihan.jumlah) }} sudah ditagih ke Keuangan</span></p>
+    <div class="aksi-besar">
+      <a class="tombol gelap besar" href="{{ url_for('web.tutup_bulan') }}">{{ ikon('kirim') }}Tagih ke Keuangan</a>
+      <a class="tombol abu besar" href="{{ url_for('web.halaman_pelanggan') }}">{{ ikon('pelanggan') }}Pelanggan</a>
+    </div>
+    <div class="dompet">
+      <p class="kecil"><b>Paket</b> &middot; {{ paket_tiles|length }} total</p>
+      <div class="dompet-grid">
+        {% for pk in paket_tiles %}
+        <div><span class="kecil">{{ pk.nama }}</span><b>{{ pk.n }} aktif</b><small>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</small></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
 
-<div class="grid g3 muncul jarak">
-  <section class="kartu">
-    <h3>Tagihan periode ini</h3>
-    <p class="ket">Langganan berbayar aktif yang sudah punya invoice di Keuangan</p>
-    {% set persen = (tagihan.tertagih / tagihan.total * 100) if tagihan.total else 0 %}
-    <div class="gauge" role="img" aria-label="{{ tagihan.tertagih }} dari {{ tagihan.total }} langganan sudah ditagih">
-      <svg viewBox="0 0 260 142" aria-hidden="true">
-        <path d="M32 120a98 98 0 0 1 196 0" pathLength="100" fill="none" style="stroke:var(--aksen-lembut)" stroke-width="40" stroke-linecap="round"/>
-        <path class="gauge-isi" d="M32 120a98 98 0 0 1 196 0" pathLength="100" fill="none" stroke-width="40" stroke-linecap="round"
-              stroke-dasharray="{{ persen|round(1) }} 100" style="stroke:var(--aksen);{{ 'display:none' if not persen }}"/>
-      </svg>
-      <div class="isi-g"><b>{{ tagihan.tertagih }}<span class="kecil">/{{ tagihan.total }}</span></b><small>{{ rupiah(tagihan.jumlah) }} tertagih</small></div>
-    </div>
-    <div class="legenda-g"><span><i style="background:var(--aksen)"></i>Sudah ditagih</span><span><i style="background:var(--aksen-lembut)"></i>Belum</span></div>
-    <div class="dua-stat">
-      <div><small>Belum ditagih</small><b>{{ tagihan.total - tagihan.tertagih }} langganan</b></div>
-      <div><small>Nilai tertagih</small><b>{{ rupiah(tagihan.jumlah) }}</b></div>
-    </div>
-    <a class="tombol kedua kecil blok" href="{{ url_for('web.tutup_bulan') }}">{{ ikon('tutup') }}Buka Tutup bulan</a>
+  <section class="kartu b-kpi" aria-label="Angka utama">
+    {% for judul, nilai, ket, url, gaya, ik in [
+        ('Langganan aktif', kartu.langganan_aktif, kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'utama-angka', 'pelanggan'),
+        ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'perlu' if kartu.menunggu_bayar else '', 'keuangan'),
+        ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), '', 'tiket'),
+        ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'perlu' if kartu.antrean_gagal else '', 'kirim')] %}
+    <article class="kpi {{ gaya }}">
+      <h3>{{ judul }}</h3>
+      <a class="buka" href="{{ url }}" aria-label="Buka {{ judul|lower }}">{{ ikon(ik) }}</a>
+      <b data-hitung="{{ nilai }}">{{ nilai }}</b>
+      <small>{{ ket }}</small>
+    </article>
+    {% endfor %}
   </section>
-  <section class="kartu">
-    <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">{{ ikon('log') }}Log API</a></div>
-    <ul class="baris-list">
-      {% for l in log %}
-      <li>
-        <span class="tumbuh"><span><code class="ep">{{ l.endpoint }}</code></span><span class="kecil">{{ l.arah|capitalize }}, {{ {'scm': 'SCM', 'hrm': 'HRM', 'keuangan': 'Keuangan'}.get(l.mitra, l.mitra) or 'tanpa klien' }}, pukul {{ l.waktu[11:16] }}</span></span>
-        {{ lencana(l.status_code, ('ok' if l.hasil in ('sukses', 'berhasil') else 'gagal') ~ ' kode-http') }}
-      </li>
+
+  <section class="kartu b-grafik">
+    <h3>Pembagian pelanggan</h3>
+    <p class="ket">Segmen dari {{ kartu.pelanggan_aktif }} pelanggan aktif</p>
+    {% set maks = segmen.values()|max or 1 %}
+    <div class="grafik" role="img" aria-label="Jumlah pelanggan per segmen">
+      {% for sg, n in segmen.items() %}
+      <div class="kolom-g"><span class="nilai-g">{{ n }}</span><span class="tiang-g"><i style="height: {{ (n / maks * 100)|round|int if n else 2 }}%; background: {{ warna[sg] }}"></i></span><span class="nama-g">{{ sg|replace('Berpotensi naik paket', 'Naik paket')|replace('Berisiko berhenti', 'Berisiko') }}</span></div>
       {% endfor %}
-    </ul>
-    {% if not log %}<p class="kosong"><b>Belum ada panggilan</b>Panggilan ke dan dari SCM, HRM, dan Keuangan akan tercatat di sini</p>{% endif %}
+    </div>
   </section>
-  <section class="kartu">
-    <h3>Perlu perhatian</h3>
-    <ul class="baris-list">
-      {% if kartu.antrean_gagal %}<li><span class="tumbuh"><a class="tautan-baris" href="{{ url_for('web.log_api') }}">{{ kartu.antrean_gagal }} panggilan gagal terkirim</a><span class="kecil">Kirim ulang dari Log API</span></span>{{ lencana('Kirim ulang', 'gagal') }}</li>{% endif %}
-      {% if tagihan.total - tagihan.tertagih > 0 %}<li><span class="tumbuh"><a class="tautan-baris" href="{{ url_for('web.tutup_bulan') }}">{{ tagihan.total - tagihan.tertagih }} langganan belum ditagih</a><span class="kecil">Kirim invoice ke Keuangan</span></span>{{ lencana('Tutup bulan', 'tunggu') }}</li>{% endif %}
-      {% for t in terlambat %}<li><span class="tumbuh"><span>{{ t.judul }}</span><span class="kecil">{{ t.tiket_id }}, tenggat {{ t.tenggat_sla }}</span></span>{{ lencana('Lewat tenggat', 'gagal') }}</li>{% endfor %}
-      {% for k in kampanye %}<li><span class="tumbuh"><span>{{ k.nama }}</span><span class="kecil">{{ k.kampanye_id }}, berjalan sampai {{ k.berakhir }}</span></span>{{ lencana('Kampanye', 'ok') }}</li>{% endfor %}
-    </ul>
-    {% if not terlambat and not kampanye and not kartu.antrean_gagal and tagihan.total == tagihan.tertagih %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua tiket masih dalam tenggat SLA</p>{% endif %}
+
+  <div class="b-kiri">
+    <section class="kartu">
+      <h3>Progres penagihan</h3>
+      <div class="batang-garis" role="img" aria-label="{{ tagihan.tertagih }} dari {{ tagihan.total }} langganan sudah ditagih"><i style="width: {{ persen|round(1) }}%"></i></div>
+      <p class="dua-ujung"><span><b>{{ tagihan.tertagih }}</b> dari {{ tagihan.total }} langganan</span><span><b>{{ rupiah(tagihan.jumlah) }}</b> dari {{ rupiah(tagihan.nilai) }}</span></p>
+    </section>
+    <section class="kartu tumbuh-v">
+      <h3>Perlu perhatian</h3>
+      <ul class="baris-list">
+        {% if kartu.antrean_gagal %}<li><span class="tumbuh"><a class="tautan-baris" href="{{ url_for('web.log_api') }}">{{ kartu.antrean_gagal }} panggilan gagal terkirim</a><span class="kecil">Kirim ulang dari Log API</span></span>{{ lencana('Kirim ulang', 'gagal') }}</li>{% endif %}
+        {% if sisa_tagih > 0 %}<li><span class="tumbuh"><a class="tautan-baris" href="{{ url_for('web.tutup_bulan') }}">{{ sisa_tagih }} langganan belum ditagih</a><span class="kecil">Kirim invoice ke Keuangan</span></span>{{ lencana('Tutup bulan', 'tunggu') }}</li>{% endif %}
+        {% for t in terlambat %}<li><span class="tumbuh"><span>{{ t.judul }}</span><span class="kecil">{{ t.tiket_id }}, tenggat {{ t.tenggat_sla }}</span></span>{{ lencana('Lewat tenggat', 'gagal') }}</li>{% endfor %}
+        {% for k in kampanye %}<li><span class="tumbuh"><span>{{ k.nama }}</span><span class="kecil">{{ k.kampanye_id }}, berjalan sampai {{ k.berakhir }}</span></span>{{ lencana('Kampanye', 'ok') }}</li>{% endfor %}
+      </ul>
+      {% if not terlambat and not kampanye and not kartu.antrean_gagal and sisa_tagih <= 0 %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua tiket masih dalam tenggat SLA</p>{% endif %}
+    </section>
+  </div>
+
+  <section class="kartu b-tabel">
+    <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">{{ ikon('log') }}Log API</a></div>
+    <div class="tabel-gulir bingkai-tabel"><table>
+      <thead><tr><th>Waktu</th><th>Arah</th><th>Sistem</th><th>Endpoint</th><th class="kanan">Kode</th></tr></thead>
+      <tbody>
+      {% for l in log %}
+      <tr><td class="kode">{{ l.waktu[11:19] }}</td><td>{{ l.arah|capitalize }}</td>
+          <td>{{ {'scm': 'SCM', 'hrm': 'HRM', 'keuangan': 'Keuangan'}.get(l.mitra, l.mitra) or '-' }}</td>
+          <td><code class="ep">{{ l.endpoint }}</code></td>
+          <td class="kanan">{{ lencana(l.status_code, ('ok' if l.hasil in ('sukses', 'berhasil') else 'gagal') ~ ' kode-http') }}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% if not log %}<p class="kosong"><b>Belum ada panggilan</b>Panggilan ke dan dari SCM, HRM, dan Keuangan akan tercatat di sini</p>{% endif %}
   </section>
 </div>
 {% endblock %}

@@ -118,6 +118,73 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
 .rel-ikon .hitung { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; font-size: 10.5px; box-shadow: 0 0 0 2px var(--kartu); }
 .rel-ikon a:focus-visible, .ik-btn:focus-visible, .tab-pil a:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
 
+/* ---- Ringkasan: tata letak bento ---- */
+.bento { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 1.1fr); gap: 18px; }
+.bento > .kartu { padding: 22px; }
+.b-saldo { grid-column: 1; grid-row: 1; }
+.b-kpi { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px !important; }
+.b-grafik { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; }
+.b-kiri { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 18px; }
+.b-tabel { grid-column: 2 / 4; grid-row: 2; }
+.tumbuh-v { flex: 1; }
+.pil-kecil { padding: 4px 10px; border-radius: 999px; background: var(--panel); color: var(--teks-2); font-size: 12px; font-weight: 600; }
+.besar { display: block; margin-top: 8px; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; }
+.ket-baris { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.aksi-besar { display: flex; gap: 10px; margin-top: 20px; }
+.rangka .tombol.besar { flex: 1; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 999px; justify-content: center; font-size: 14px; }
+.rangka .tombol.gelap { background: var(--aksen-tua); color: #f7faf4; box-shadow: none; }
+.rangka .tombol.gelap:hover { background: #12301f; }
+.rangka .tombol.abu { background: var(--panel); color: var(--teks); box-shadow: none; }
+.rangka .tombol.abu:hover { background: var(--garis); }
+.dompet { margin-top: 20px; padding: 14px; border-radius: 20px; background: var(--panel); }
+.dompet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.dompet-grid > div { padding: 10px 12px; border-radius: 14px; background: var(--kartu); }
+.dompet-grid span { display: block; }
+.dompet-grid b { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+.dompet-grid small { color: var(--teks-3); font-size: 11.5px; }
+.kpi { position: relative; display: flex; flex-direction: column; min-height: 150px; padding: 16px 18px; border-radius: 20px; background: var(--panel); }
+.kpi h3 { font-size: 13.5px; font-weight: 500; color: var(--teks-2); padding-right: 40px; }
+.kpi .buka {
+  position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--kartu); color: var(--teks-2); text-decoration: none; transition: background-color 0.2s, color 0.2s;
+}
+.kpi .buka:hover { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.kpi .buka svg { width: 15px; height: 15px; }
+.kpi b { margin-top: auto; padding-top: 14px; font-size: 38px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+.kpi small { margin-top: 6px; color: var(--teks-2); font-size: 12.5px; }
+.kpi.utama-angka { background: var(--aksen-tua); color: #f1f8f3; }
+.kpi.utama-angka h3 { color: #cfe6d8; }
+.kpi.utama-angka small { color: #b9e6cb; }
+.kpi.utama-angka .buka { background: rgb(255 255 255 / 0.14); color: #f1f8f3; }
+.kpi.perlu { background: var(--tunggu-lembut); }
+.kpi.perlu b { color: var(--tunggu); }
+.grafik { flex: 1; display: flex; align-items: stretch; gap: 10px; margin-top: 14px; padding: 16px 14px 12px; min-height: 230px; border-radius: 20px; background: var(--panel); }
+.kolom-g { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.nilai-g { font-size: 12.5px; font-weight: 700; }
+.tiang-g { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.tiang-g i { display: block; width: min(34px, 80%); border-radius: 10px; min-height: 4px; transform-origin: bottom; animation: tumbuh-tiang 0.9s var(--kurva) both; }
+@keyframes tumbuh-tiang { from { transform: scaleY(0); } }
+.nama-g { font-size: 11px; color: var(--teks-3); text-align: center; line-height: 1.2; }
+.batang-garis { height: 14px; margin-top: 16px; border-radius: 999px; overflow: hidden; background: repeating-linear-gradient(-45deg, var(--garis) 0 5px, var(--panel) 5px 10px); }
+.batang-garis i { display: block; height: 100%; border-radius: 999px; background: var(--aksen); transition: width 1s var(--kurva); }
+.dua-ujung { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--teks-2); font-size: 12.5px; }
+.dua-ujung b { color: var(--teks); }
+.bingkai-tabel { margin-top: 10px; border-radius: 16px; background: var(--panel); padding: 4px 8px 8px; }
+@media (max-width: 1200px) {
+  .bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .b-saldo { grid-column: 1; grid-row: 1; } .b-kpi { grid-column: 2; grid-row: 1; }
+  .b-grafik, .b-kiri, .b-tabel { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 900px) {
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .b-saldo, .b-kpi { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 640px) {
+  .dompet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aksi-besar { flex-direction: column; }
+  .besar { font-size: 32px; }
+}
+
 /* ---- area utama ---- */
 .utama { flex: 1; min-width: 0; padding: 4px 0 0; }
 .kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
