@@ -1,19 +1,33 @@
 {
-  "_catatan": "Salin menjadi config.json lalu isi secret asli. config.json ada di .gitignore, jangan di-push. Secret dibagikan lewat chat pribadi, bukan lewat repo.",
+  "_catatan": "Salin file ini menjadi config.json lalu ganti semua secret (atau jalankan Nyalakan.bat, ia menanyakannya). config.json tidak ikut di-push (ada di .gitignore).",
   "port": 5101,
-  "client_id_sendiri": "crm",
   "periode_demo": "2026-12",
-
+  "client_id_sendiri": "crm",
+  "_setup": {
+    "ngrok_domain": "twisting-contort-deniable.ngrok-free.dev"
+  },
   "klien_masuk": {
-    "_catatan": "Secret yang KITA buat untuk kelompok lain saat memanggil CRM (disimpan sebagai hash di tabel mitra).",
+    "_catatan": "Secret yang KITA buat untuk kelompok lain (client_id keuangan, scm, hrm, demo). Bisa ditukar token lewat POST /oauth/token. Bagikan secara pribadi, jangan lewat repo.",
     "keuangan": "ganti-secret-keuangan",
+    "scm": "ganti-secret-scm",
+    "hrm": "ganti-secret-hrm",
     "demo": "ganti-secret-demo"
   },
-
   "mitra": {
-    "_catatan": "Alamat server kelompok lain + secret yang MEREKA berikan untuk client_id 'crm'. Ganti base_url dengan URL ngrok saat integrasi.",
-    "keuangan": { "base_url": "https://remedy-popcorn-glorify.ngrok-free.dev", "client_secret": "isi-dari-keuangan" },
-    "hrm":      { "base_url": "http://127.0.0.1:5003", "client_secret": "isi-dari-hrm" },
-    "scm":      { "base_url": "http://127.0.0.1:5000", "api_token": "isi-dari-scm" }
+    "_catatan": "Alamat server kelompok lain + secret yang MEREKA berikan untuk client_id 'crm'.",
+    "keuangan": {
+      "base_url": "https://remedy-popcorn-glorify.ngrok-free.dev",
+      "client_secret": "isi-dari-keuangan"
+    },
+    "hrm": {
+      "base_url": "http://127.0.0.1:5003",
+      "client_secret": "isi-dari-hrm"
+    },
+    "scm": {
+      "base_url": "http://127.0.0.1:5000",
+      "api_token": "isi-dari-scm",
+      "auth": "token",
+      "_catatan": "SCM tidak punya /oauth/token: api_token = SCM_API_TOKEN milik SCM, dikirim langsung sebagai Bearer."
+    }
   }
 }

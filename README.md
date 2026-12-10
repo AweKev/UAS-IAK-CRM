@@ -40,15 +40,17 @@ Spotify tiruan ini dipecah jadi empat sistem yang dibuat empat kelompok, dan sem
 | D. Laporan | Arif | @ariff378 |
 
 ## Cara jalanin
+Paling gampang di Windows: klik dua kali `Nyalakan.bat`. Pertama kali ia menanyakan domain ngrok serta URL dan secret kelompok lain (disimpan di `config.json`, tidak ikut di-push), lalu menyalakan server dan ngrok sekaligus.
+
+Manual:
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-copy config.contoh.json config.json   # isi secret asli, file ini tidak ikut di-push
-python app.py                          # http://127.0.0.1:5101/ui/  (cek: /v1/health)
-pytest -q
+copy config.contoh.json config.json   # isi secret asli
+python run.py                          # server http://127.0.0.1:5101/ui/ + ngrok
 ```
-Di Windows bisa klik dua kali `Nyalakan.bat`. Desain asli Romy (HTML statis) masih bisa dilihat: `python docs/ui-romy/serve.py`, buka http://localhost:5000.
+`$env:NGROK="0"; python run.py` untuk tanpa ngrok. ngrok perlu versi baru (`ngrok update`) dan authtoken sekali: `ngrok config add-authtoken <token>`. Tes: `pytest -q`. Desain asli Romy (HTML statis): `python docs/ui-romy/serve.py`, buka http://localhost:5000.
 
 ## Isi folder
 ```

@@ -75,7 +75,8 @@ def _ambil_token(cfg, mitra, paksa_baru=False):
 def _header(cfg, mitra, paksa_token_baru=False):
     h = dict(HEADER_NGROK)
     if mitra == "scm":
-        token = _mitra_cfg(cfg, "scm").get("api_token", "")
+        m = _mitra_cfg(cfg, "scm")
+        token = m.get("api_token") or m.get("client_secret", "")
         h.update({"Authorization": f"Bearer {token}", "X-API-Key": token, "X-Client-System": "CRM"})
     else:
         h["Authorization"] = f"Bearer {_ambil_token(cfg, mitra, paksa_token_baru)}"
