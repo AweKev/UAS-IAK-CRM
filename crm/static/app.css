@@ -304,6 +304,44 @@ tr[hidden] { display: none; }
   .b-saldo .besar { font-size: 34px; }
 }
 
+/* ---- kartu Tagihan: hero hijau di kiri, rincian di kanan ---- */
+.bento > .b-saldo { padding: 0; overflow: hidden; gap: 0; align-items: stretch; }
+.b-saldo .saldo-kiri {
+  position: relative; display: flex; flex-direction: column; justify-content: center; padding: 36px 38px; color: #f1f7f2; isolation: isolate;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.10) 0 22%, transparent 22.3%),
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.06) 0 38%, transparent 38.3%),
+    radial-gradient(circle at 8% 118%, rgb(111 190 140 / 0.30) 0 26%, transparent 26.4%),
+    linear-gradient(150deg, #1f6a43 0%, #153f2a 100%);
+}
+.b-saldo .saldo-kiri .kecil, .b-saldo .saldo-kiri .ket-baris .kecil { color: rgb(241 247 242 / 0.78); }
+.b-saldo .saldo-kiri .pil-kecil { background: rgb(255 255 255 / 0.16); color: #fff; }
+.b-saldo .saldo-kiri b.besar { color: #fff; font-size: 52px; margin-top: 18px; }
+.b-saldo .ket-baris { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.b-saldo .aksi-besar { margin-top: 30px; }
+.b-saldo .saldo-kiri .tombol.gelap { background: #fff; color: var(--aksen-tua); box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.5); }
+.b-saldo .saldo-kiri .tombol.gelap:hover { background: #f1f7f2; }
+.b-saldo .saldo-kiri .tombol.abu { background: rgb(255 255 255 / 0.14); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); }
+.b-saldo .saldo-kiri .tombol.abu:hover { background: rgb(255 255 255 / 0.22); }
+.b-saldo .saldo-kanan { padding: 32px 36px; justify-content: center; gap: 26px; }
+.judul-paket { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.judul-paket b { font-size: 14px; color: var(--teks); }
+.b-saldo .dompet { background: transparent; padding: 0; }
+.b-saldo .dompet-grid { margin-top: 14px; gap: 12px !important; }
+.b-saldo .dompet-grid > div { position: relative; padding: 14px 14px 18px !important; background: var(--panel); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--garis); transition: transform 0.2s var(--kurva), box-shadow 0.2s; }
+.b-saldo .dompet-grid > div:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--garis-kuat), 0 8px 18px -12px rgb(20 45 30 / 0.35); }
+.tr-p { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 4px; border-radius: 999px; background: var(--garis); overflow: hidden; }
+.tr-p em { display: block; height: 100%; border-radius: 999px; background: var(--aksen); }
+.dompet-grid > div:nth-child(1) .tr-p em { background: #153f2a; }
+.dompet-grid > div:nth-child(2) .tr-p em { background: #237a4b; }
+.dompet-grid > div:nth-child(3) .tr-p em { background: #4a9b6c; }
+.dompet-grid > div:nth-child(4) .tr-p em { background: #8cc3a2; }
+.dompet-grid > div:nth-child(5) .tr-p em { background: #b4bfae; }
+.b-saldo .progres-mini .batang-garis { height: 12px; }
+.b-saldo .progres-mini .dua-ujung { font-size: 13px; color: var(--teks-2); }
+@media (max-width: 1200px) { .b-saldo .saldo-kiri { padding: 28px; } .b-saldo .saldo-kanan { padding: 24px 28px 28px; } }
+@media (max-width: 640px) { .b-saldo .saldo-kiri .besar { font-size: 36px; } .b-saldo .dompet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
 /* ---- area utama ---- */
 .utama { flex: 1; min-width: 0; padding: 4px 0 0; }
 .kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
@@ -444,6 +482,7 @@ tr.redup td:first-child { color: var(--teks-2); }
 td.alasan { max-width: 320px; color: var(--teks-2); font-size: 12.5px; }
 td b { font-weight: 600; }
 td svg.ik { width: 16px; height: 16px; vertical-align: -3px; color: var(--teks-3); }
+td .tombol svg.ik, td .lencana svg.ik { color: inherit; vertical-align: 0; }
 th.cek, td.cek { width: 44px; padding-right: 0; text-align: center; }
 td.cek input, th.cek input { vertical-align: middle; }
 

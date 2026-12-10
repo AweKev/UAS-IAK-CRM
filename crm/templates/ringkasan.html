@@ -25,10 +25,11 @@
     </div>
     <div class="saldo-kanan">
       <div class="dompet">
-        <p class="kecil"><b>Langganan aktif per paket</b> &middot; {{ paket_tiles|length }} paket</p>
+        <p class="kecil judul-paket"><b>Langganan aktif per paket</b><span class="pil-kecil">{{ paket_tiles|length }} paket</span></p>
         <div class="dompet-grid">
+          {% set mk = (paket_tiles|map(attribute='n')|max) or 1 %}
           {% for pk in paket_tiles %}
-          <div class="klik" title="{{ pk.nama }}" data-href="{{ url_for('web.halaman_pelanggan') }}"><span class="kecil">{{ pk.nama|replace('Premium ', '') }}</span><b>{{ pk.n }}</b><small>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</small></div>
+          <div class="klik tile-p" title="{{ pk.nama }}" data-href="{{ url_for('web.halaman_pelanggan') }}"><span class="kecil">{{ pk.nama|replace('Premium ', '') }}</span><b>{{ pk.n }}</b><small>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</small><i class="tr-p"><em style="width: {{ (pk.n / mk * 100)|round }}%"></em></i></div>
           {% endfor %}
         </div>
       </div>
