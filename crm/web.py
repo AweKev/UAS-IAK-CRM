@@ -1,8 +1,10 @@
 """Tampilan web CRM untuk staf (/ui/...), tanpa token. Semua data dan aksi lewat crm/layanan/* dan fitur A/B;
 halaman tidak memanggil mitra langsung."""
-from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
+import io
 
-from crm import db, fitur_segmentasi, fitur_sla, masuk
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
+
+from crm import db, fitur_segmentasi, fitur_sla, klien_keluar, masuk
 from crm.api import ambil_db
 from crm.layanan import antrean, hari_ini, kampanye, katalog, pelanggan, periode_demo, tiket
 
@@ -28,7 +30,7 @@ SEED_TERAKHIR = "SUB-0030"  # langganan sesudah ini dibuat saat demo (Rina Ayu =
 # Peran tiap mitra bagi CRM (Grand Design bagian 5). Dipakai halaman Mitra terhubung.
 MITRA = [
     {"kunci": "keuangan", "nama": "Keuangan", "peran": "Invoice langganan dan konfirmasi bayar", "auth": "OAuth, token 15 menit",
-     "keluar": ["POST /v1/invoice"], "masuk": ["PUT /v1/langganan/{id}/status", "GET /v1/pelanggan/{id}"]},
+     "keluar": ["POST /v1/invoice", "GET /v1/invoice/{id}/pdf"], "masuk": ["PUT /v1/langganan/{id}/status", "GET /v1/pelanggan/{id}"]},
     {"kunci": "hrm", "nama": "HRM", "peran": "Karyawan support untuk tiket dan tugas kampanye", "auth": "OAuth, token 15 menit",
      "keluar": ["POST /v1/tugas", "GET /v1/tugas/{id}", "GET /v1/karyawan/{id}"], "masuk": []},
     {"kunci": "scm", "nama": "SCM", "peran": "Katalog lagu, cek lisensi, dan royalti dari rekap putar", "auth": "Token statis",
@@ -166,6 +168,22 @@ def daftar_langganan():
 def kirim_invoice(langganan_id):
     kabari(pelanggan.kirim_invoice(ambil_db(), cfg(), langganan_id))
     return kembali("web.halaman_pelanggan")
+
+
+@bp.get("/langganan/<langganan_id>/invoice.pdf")
+def unduh_invoice(langganan_id):
+    """PDF invoice dari Keuangan (GET /v1/invoice/{id}/pdf); setelah lunas memuat bukti bayar. ?lihat=1 buka di browser."""
+    row = ambil_db().execute("SELECT invoice_id FROM langganan WHERE langganan_id=?", (langganan_id,)).fetchone()
+    if row is None or not row["invoice_id"]:
+        flash(f"{langganan_id} belum punya invoice di Keuangan", "gagal")
+        return redirect(request.referrer or url_for("web.halaman_pelanggan"))
+    inv = row["invoice_id"]
+    isi, galat = klien_keluar.unduh(ambil_db(), cfg(), "keuangan", f"/v1/invoice/{inv}/pdf")
+    if galat:
+        flash(f"Invoice {inv} tidak bisa diunduh: {galat}", "gagal")
+        return redirect(request.referrer or url_for("web.halaman_pelanggan"))
+    return send_file(io.BytesIO(isi), mimetype="application/pdf", download_name=f"{inv}.pdf",
+                     as_attachment=not request.args.get("lihat"))
 
 
 # ---- Katalog ----

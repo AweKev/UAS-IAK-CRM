@@ -187,6 +187,38 @@ def panggil(conn, cfg, mitra, metode, path, body=None, ref=None, antre=True, ant
     return Hasil(False, s, data=data, error=alasan, body=mentah)
 
 
+def unduh(conn, cfg, mitra, path):
+    """GET file (mis. PDF invoice Keuangan) dari mitra, dengan token yang sama seperti panggil().
+    Dicatat ke log_api. Hasil: (bytes, None) atau (None, pesan_error); tidak pernah melempar exception."""
+    nama = NAMA_MITRA.get(mitra, mitra)
+    t0 = time.perf_counter()
+    r, alasan = None, ""
+    try:
+        url = _mitra_cfg(cfg, mitra)["base_url"].rstrip("/") + path
+        for percobaan in (1, 2):
+            r = requests.get(url, timeout=_timeout(cfg), headers=_header(cfg, mitra, paksa_token_baru=(percobaan == 2)))
+            if r.status_code != 401 or mitra not in MITRA_OAUTH or percobaan == 2:
+                break
+    except requests.Timeout:
+        alasan = f"{nama} tidak menjawab dalam {_timeout(cfg)} detik (timeout)"
+    except requests.ConnectionError:
+        alasan = f"{nama} tidak dapat dihubungi (koneksi ditolak)"
+    except (KeyError, PermissionError) as e:
+        alasan = str(e).strip("'\"")
+    except requests.RequestException as e:
+        alasan = f"{nama} gagal dipanggil: {e.__class__.__name__}"
+    durasi = int((time.perf_counter() - t0) * 1000)
+    if r is None:
+        catat_log(conn, mitra, f"GET {path}", 502, "gagal", alasan, durasi)
+        return None, alasan
+    if r.status_code != 200:
+        alasan = _pesan_error(_baca_body(r)[0], r.status_code)
+        catat_log(conn, mitra, f"GET {path}", r.status_code, "gagal", alasan, durasi)
+        return None, f"{nama} menjawab {r.status_code}: {alasan}"
+    catat_log(conn, mitra, f"GET {path}", 200, "sukses", None, durasi)
+    return r.content, None
+
+
 def cek_health(cfg, mitra, timeout=3):
     """GET /v1/health tanpa token, tidak dicatat ke log (sama seperti HRM). Hasil: dict online/ms/pesan."""
     t0 = time.perf_counter()

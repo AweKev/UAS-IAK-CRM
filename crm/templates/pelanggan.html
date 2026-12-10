@@ -34,7 +34,7 @@
         {% if e and e.dibayar_pada and r.status == 'aktif' %}<span class="sub">Dibayar {{ e.dibayar_pada }}</span>{% endif %}
         {% if e and e.alasan_status %}<span class="sub">{{ e.alasan_status }}</span>{% endif %}</td>
       <td class="kode">{{ r.invoice_id or '' }}</td>
-      <td class="kanan">{% if r.status == 'menunggu_bayar' %}
+      <td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}{% if r.status == 'menunggu_bayar' %}
         <form class="sebaris" method="post" action="{{ url_for('web.kirim_invoice', langganan_id=r.langganan_id) }}"><button class="tombol kedua kecil" type="submit">{{ 'Kirim ulang invoice' if r.invoice_id else 'Kirim invoice' }}</button></form>
       {% endif %}</td>
     </tr>

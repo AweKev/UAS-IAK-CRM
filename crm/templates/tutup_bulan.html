@@ -30,10 +30,10 @@
         <p class="ket">{{ berbayar|length }} langganan berbayar aktif, total {{ rupiah(total) }}</p></div>
     </div>
     <div class="tabel-gulir"><table>
-      <thead><tr><th>Pelanggan</th><th>Invoice</th><th class="kanan">Jumlah</th></tr></thead>
+      <thead><tr><th>Pelanggan</th><th>Invoice</th><th class="kanan">Jumlah</th><th class="kanan">PDF</th></tr></thead>
       <tbody>
       {% for r in berbayar %}
-      <tr><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td class="kode">{{ r.invoice_id or '' }}</td><td class="kanan">{{ rupiah(r.harga) }}</td></tr>
+      <tr><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td class="kode">{{ r.invoice_id or '' }}</td><td class="kanan">{{ rupiah(r.harga) }}</td><td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}</td></tr>
       {% endfor %}
       </tbody></table></div>
     <div class="aksi kaki-kartu">

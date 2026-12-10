@@ -208,3 +208,54 @@ def test_tombol_kirim_ulang_semua(tmp_path, monkeypatch):
     hidup["keu"] = True
     r = k.post("/ui/antrean/kirim-ulang-semua", follow_redirects=True)
     assert b"2 dari 2 berhasil" in r.data and b"Tidak ada panggilan yang gagal" in r.data
+
+
+# ---- Issue #2: unduh PDF invoice dari Keuangan ----
+def _pdf(status=200):
+    r = Resp(status, None if status == 200 else {"error": "invoice INV-X tidak ditemukan"})
+    r.content = b"%PDF-1.4 uji"
+    return r
+
+
+def test_unduh_pdf_invoice_klien(conn, monkeypatch):
+    from crm import klien_keluar
+    m = MitraPalsu(lambda metode, url, *a: _pdf() if url.endswith("/v1/invoice/INV-1/pdf") else _pdf(404))
+    m.pasang(monkeypatch)
+    assert klien_keluar.unduh(conn, CFG_B, "keuangan", "/v1/invoice/INV-1/pdf") == (b"%PDF-1.4 uji", None)
+    isi, galat = klien_keluar.unduh(conn, CFG_B, "keuangan", "/v1/invoice/INV-X/pdf")
+    assert isi is None and "404" in galat and "tidak ditemukan" in galat
+    assert conn.execute("SELECT COUNT(*) FROM log_api WHERE endpoint LIKE 'GET /v1/invoice/%/pdf'").fetchone()[0] == 2
+
+
+def test_unduh_pdf_keuangan_mati(conn, monkeypatch):
+    import requests
+    from crm import klien_keluar
+
+    def mati(*a):
+        raise requests.ConnectionError()
+    MitraPalsu(mati).pasang(monkeypatch)
+    isi, galat = klien_keluar.unduh(conn, CFG_B, "keuangan", "/v1/invoice/INV-1/pdf")
+    assert isi is None and "tidak dapat dihubungi" in galat
+
+
+def test_tombol_dan_rute_pdf_invoice(tmp_path, monkeypatch):
+    from werkzeug.security import generate_password_hash
+    cfg = {**CFG, "mitra": CFG_B["mitra"], "db_path": str(tmp_path / "crm.db"),
+           "akun_web": {"username": "staf", "password_hash": generate_password_hash("x")}}
+    MitraPalsu(lambda metode, url, *a: _pdf()).pasang(monkeypatch)
+    app = create_app(cfg)
+    c = db.koneksi(cfg["db_path"])
+    c.execute("UPDATE langganan SET invoice_id='INV-2026-0001' WHERE langganan_id='SUB-0001'")
+    c.commit()
+    k = app.test_client()
+    with k.session_transaction() as s:
+        s["staf"] = "staf"
+    url = "/ui/langganan/SUB-0001/invoice.pdf"
+    for hal in ("/ui/pelanggan", "/ui/tutup-bulan"):
+        assert url.encode() in k.get(hal).data
+    r = k.get(url)
+    assert r.status_code == 200 and r.mimetype == "application/pdf" and r.data.startswith(b"%PDF")
+    assert "INV-2026-0001.pdf" in r.headers["Content-Disposition"] and "attachment" in r.headers["Content-Disposition"]
+    assert "inline" in k.get(url + "?lihat=1").headers["Content-Disposition"]
+    r = k.get("/ui/langganan/SUB-0003/invoice.pdf", follow_redirects=True)
+    assert r.status_code == 200 and b"belum punya invoice" in r.data
