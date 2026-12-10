@@ -2,7 +2,7 @@
 
 POST /oauth/token                   token (200, 400, 401)
 GET  /v1/health                     di app.py, tanpa token
-PUT  /v1/langganan/{id}/status      dari Keuangan: aktif atau ditangguhkan, idempoten (200, 400, 401, 404)
+PUT  /v1/langganan/{id}/status      hanya client keuangan: aktif atau ditangguhkan, idempoten (200, 400, 401, 404)
 GET  /v1/pelanggan/{id}             nama dan kontak pelanggan (200, 401, 404)
 POST /v1/demo/reset                 hanya client 'demo' (200, 401)
 Setiap panggilan masuk dicatat ke log_api (arah 'masuk') untuk panel Log API.
@@ -81,6 +81,8 @@ def token():
 
 @bp.put("/v1/langganan/<langganan_id>/status")
 def ubah_status_langganan(langganan_id):
+    if g.mitra != "keuangan":
+        return galat(401, "Hanya client keuangan yang boleh mengubah status langganan")
     isi = request.get_json(silent=True)
     if not isinstance(isi, dict):
         return galat(400, "Isi harus berupa JSON")

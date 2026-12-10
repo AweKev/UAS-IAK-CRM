@@ -82,6 +82,13 @@ def test_status_ditangguhkan(klien):
     assert r.status_code == 200 and r.get_json()["status"] == "ditangguhkan"
 
 
+def test_status_hanya_untuk_keuangan(app, klien):
+    r = klien.put("/v1/langganan/SUB-0005/status", json={"status": "aktif"}, headers=auth(klien, "demo", "s-demo"))
+    assert r.status_code == 401 and "keuangan" in r.get_json()["error"]
+    row = conn_app(app).execute("SELECT status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()
+    assert row[0] == "ditangguhkan"  # tidak berubah
+
+
 def test_status_error(klien):
     h = auth(klien)
     assert klien.put("/v1/langganan/SUB-0001/status", json={"status": "bebas"}, headers=h).status_code == 400
