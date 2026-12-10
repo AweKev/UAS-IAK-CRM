@@ -10,20 +10,20 @@
   </div>
 </div>
 
-<div class="grid g4 muncul">
+<section class="kartu strip muncul" aria-label="Angka utama">
   {% for judul, nilai, ket, url, gaya in [
       ('Langganan aktif', kartu.langganan_aktif, kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'utama-angka'),
       ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'perlu' if kartu.menunggu_bayar else ''),
       ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), ''),
       ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'perlu' if kartu.antrean_gagal else '')] %}
-  <article class="kartu angka {{ gaya }}">
+  <article class="angka {{ gaya }}">
     <h3>{{ judul }}</h3>
     <a class="buka" href="{{ url }}" aria-label="Buka {{ judul|lower }}">{{ ikon('buka') }}</a>
     <b data-hitung="{{ nilai }}">{{ nilai }}</b>
     <small>{{ ket }}</small>
   </article>
   {% endfor %}
-</div>
+</section>
 
 <div class="grid g3 muncul jarak">
   <section class="kartu">

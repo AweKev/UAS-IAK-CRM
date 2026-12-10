@@ -155,13 +155,14 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
 .angka .buka:hover svg { transform: translate(1px, -1px); }
 .angka b { margin-top: auto; padding-top: 14px; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.035em; }
 .angka small { margin-top: 6px; color: var(--teks-2); font-size: 12.5px; }
-.angka.utama-angka { background: var(--aksen-tua); border-color: var(--aksen-tua); color: #f1f8f3; }
-.angka.utama-angka h3 { color: #cfe6d8; }
-.angka.utama-angka small { color: #b9e6cb; }
-.angka.utama-angka .buka { color: #f1f8f3; box-shadow: inset 0 0 0 1px rgb(241 248 243 / 0.3); }
-.angka.utama-angka .buka:hover { background: #f1f8f3; color: var(--aksen-tua); }
-.angka.perlu { border-color: #f0d9b0; background: linear-gradient(180deg, var(--tunggu-lembut), #fff 70%); }
+/* satu kartu panjang berisi empat angka, dipisah garis tipis */
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; overflow: hidden; }
+.strip .angka { position: relative; padding: 22px 26px; min-height: 132px; border-left: 1px solid var(--garis); }
+.strip .angka:first-child { border-left: 0; }
+.strip .angka .buka { position: absolute; top: 18px; right: 20px; }
+.angka.utama-angka b { color: var(--aksen); }
 .angka.perlu b { color: var(--tunggu); }
+.angka.perlu h3::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 999px; background: var(--tunggu); vertical-align: 1px; }
 
 /* ---- gauge ---- */
 .gauge { position: relative; max-width: 240px; margin: 14px auto 0; }
@@ -382,10 +383,13 @@ details[open] summary::before { transform: rotate(90deg); }
 details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--garis); color: var(--teks-2); font-size: 12px; font-weight: 400; line-height: 1.7; }
 
 /* ================= responsif ================= */
-@media (max-width: 1360px) {
+@media (max-width: 1640px) {
   .mitra-pil small { display: none; }
 }
 @media (max-width: 1200px) {
+  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip .angka:nth-child(odd) { border-left: 0; }
+  .strip .angka:nth-child(n+3) { border-top: 1px solid var(--garis); }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
