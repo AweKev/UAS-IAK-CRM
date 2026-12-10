@@ -8,13 +8,13 @@
 </div>
 <div class="grid g-lebar muncul">
   <section class="kartu">
-    <div class="judul-kartu"><h3>Pembagian pelanggan aktif</h3><span class="kecil">{{ total }} pelanggan</span></div>
+    <div class="judul-kartu"><h3>Pembagian pelanggan aktif</h3><span class="kecil" id="sg-info">{{ total }} pelanggan</span></div>
     <div class="batang" role="img" aria-label="Pembagian pelanggan per segmen">
-      {% for s, n in ringkas.items() %}{% if n %}<span style="flex: {{ n }}; background: {{ warna[s] }}" title="{{ s }}, {{ n }} pelanggan"></span>{% endif %}{% endfor %}
+      {% for s, n in ringkas.items() %}{% if n %}<span style="flex: {{ n }}; background: {{ warna[s] }}" title="{{ s }}, {{ n }} pelanggan" data-sg="{{ s }}" data-n="{{ n }}" data-p="{{ ((n / total * 100) if total else 0)|round|int }}"></span>{% endif %}{% endfor %}
     </div>
     <ul class="legenda">
       {% for s, n in ringkas.items() %}
-      <li><i style="background: {{ warna[s] }}"></i><span>{{ s }}</span><b>{{ n }}</b><em>{{ ((n / total * 100) if total else 0)|round|int }}%</em></li>
+      <li data-sg="{{ s }}" data-n="{{ n }}" data-p="{{ ((n / total * 100) if total else 0)|round|int }}"><i style="background: {{ warna[s] }}"></i><span>{{ s }}</span><b>{{ n }}</b><em>{{ ((n / total * 100) if total else 0)|round|int }}%</em></li>
       {% endfor %}
     </ul>
   </section>
@@ -75,4 +75,22 @@
     {% endfor %}
     </tbody></table></div>
 </section>
+{% endblock %}
+{% block skrip %}
+<script>
+// Pembagian pelanggan: sorot batang dan baris legenda yang sama
+(function () {
+  var kartu = document.querySelector('.batang'); if (!kartu) return;
+  var area = kartu.parentNode, info = document.getElementById('sg-info'), awal = info.textContent;
+  function sorot(el) {
+    area.classList.toggle('fokus', !!el);
+    area.querySelectorAll('[data-sg]').forEach(function (x) { x.classList.toggle('aktif', !!el && x.dataset.sg === el.dataset.sg); });
+    info.textContent = el ? el.dataset.sg + ': ' + el.dataset.n + ' pelanggan, ' + el.dataset.p + '%' : awal;
+  }
+  area.querySelectorAll('[data-sg]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { sorot(el); });
+    el.addEventListener('mouseleave', function () { sorot(null); });
+  });
+})();
+</script>
 {% endblock %}
