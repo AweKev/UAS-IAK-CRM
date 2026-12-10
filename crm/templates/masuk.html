@@ -14,8 +14,8 @@
   <div class="masuk-kartu">
     <figure class="foto" id="foto" aria-hidden="true">
       <picture>
-        <source srcset="{{ url_for('static', filename='img/pemain-recorder.webp') }}" type="image/webp">
-        <img src="{{ url_for('static', filename='img/pemain-recorder.jpg') }}" alt="" width="900" height="1350">
+        <source srcset="{{ url_for('static', filename='img/pemain-recorder.webp') }} 1800w, {{ url_for('static', filename='img/pemain-recorder-3600.webp') }} 3600w" sizes="(min-width: 900px) 50vw, 100vw" type="image/webp">
+        <img src="{{ url_for('static', filename='img/pemain-recorder.jpg') }}" alt="" width="1800" height="2700">
       </picture>
     </figure>
     <section class="masuk-kiri" aria-labelledby="judul-masuk">
