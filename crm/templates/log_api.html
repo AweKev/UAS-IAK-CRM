@@ -6,7 +6,8 @@
   <div><h2>Log API</h2><p>Setiap panggilan masuk dan keluar: kapan, ke siapa, hasilnya, dan alasan bila gagal</p></div>
 </div>
 <section class="kartu muncul">
-  <div class="judul-kartu"><h3>Gagal terkirim</h3>{% if antre %}{{ lencana(antre|length ~ ' menunggu', 'gagal') }}{% endif %}</div>
+  <div class="judul-kartu"><h3>Gagal terkirim</h3>{% if antre %}{{ lencana(antre|length ~ ' menunggu', 'gagal') }}
+    <form class="sebaris" method="post" action="{{ url_for('web.kirim_ulang_semua') }}"><button class="tombol kecil" type="submit">{{ ikon('kirim') }}Kirim ulang semua ({{ antre|length }})</button></form>{% endif %}</div>
   <p class="ket">Kirim ulang memakai ref dan isi yang sama, jadi sistem tujuan menjawab 409 bila data sebenarnya sudah sampai</p>
   <ul class="baris-list">
     {% for a in antre %}

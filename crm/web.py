@@ -289,6 +289,12 @@ def kirim_ulang(antre_id):
     return kembali("web.log_api")
 
 
+@bp.post("/antrean/kirim-ulang-semua")
+def kirim_ulang_semua():
+    kabari(antrean.kirim_ulang_semua(ambil_db(), cfg()))
+    return kembali("web.log_api")
+
+
 @bp.post("/reset")
 def reset():
     db.reset_demo(ambil_db(), cfg())

@@ -185,3 +185,26 @@ def test_tombol_cek_status_kampanye_di_halaman(tmp_path, monkeypatch):
     assert b"Cek status" in k.get("/ui/segmentasi").data
     r = k.post("/ui/kampanye/CMP-001/status", follow_redirects=True)
     assert r.status_code == 200 and b"TSK-0003: selesai" in r.data
+
+
+def test_tombol_kirim_ulang_semua(tmp_path, monkeypatch):
+    import requests
+    from werkzeug.security import generate_password_hash
+    cfg = {**CFG, "mitra": CFG_B["mitra"], "db_path": str(tmp_path / "crm.db"),
+           "akun_web": {"username": "staf", "password_hash": generate_password_hash("x")}}
+    hidup = {"keu": False}
+
+    def keuangan(metode, url, body, headers):
+        if not hidup["keu"]:
+            raise requests.ConnectionError()
+        return Resp(201, {"invoice_id": "INV-" + body["langganan_id"]})
+    MitraPalsu(keuangan).pasang(monkeypatch)
+    k = create_app(cfg).test_client()
+    with k.session_transaction() as s:
+        s["staf"] = "staf"
+    for lid in ("SUB-0001", "SUB-0003"):
+        k.post(f"/ui/pelanggan/{lid}/invoice")
+    assert b"Kirim ulang semua (2)" in k.get("/ui/log").data
+    hidup["keu"] = True
+    r = k.post("/ui/antrean/kirim-ulang-semua", follow_redirects=True)
+    assert b"2 dari 2 berhasil" in r.data and b"Tidak ada panggilan yang gagal" in r.data
