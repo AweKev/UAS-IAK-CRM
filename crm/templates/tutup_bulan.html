@@ -6,6 +6,7 @@
   <div><h2>Tutup bulan {{ periode }}</h2><p>Rekap putar dikirim ke SCM untuk hitung royalti, tagihan langganan dikirim ke Keuangan</p></div>
 </div>
 <div class="grid g2 muncul">
+  <div class="kolom-kiri">
   <section class="kartu tabel">
     <div class="judul-kartu">
       <div><h3>Rekap putar ke SCM</h3>
@@ -25,6 +26,20 @@
       <form class="sebaris" method="post" action="{{ url_for('web.kirim_rekap') }}"><button class="tombol" type="submit" {{ '' if rekap.status == 'draf' else 'disabled' }}>{{ ikon('kirim') }}Kirim rekap ke SCM</button></form>
     </div>
   </section>
+  {% set sudah = berbayar|selectattr('invoice_id')|list|length %}
+  {% set persen = (sudah / berbayar|length * 100) if berbayar else 0 %}
+  <section class="kartu">
+    <h3>Ringkasan penagihan</h3>
+    <p class="ket">Langganan berbayar aktif periode {{ periode }}</p>
+    <b class="besar">{{ rupiah(total) }}</b>
+    <div class="batang-garis" role="img" aria-label="{{ sudah }} dari {{ berbayar|length }} langganan sudah ditagih"><i style="width: {{ persen|round(1) }}%"></i></div>
+    <p class="dua-ujung"><span><b>{{ sudah }}</b> dari {{ berbayar|length }} langganan ditagih</span><span>{{ persen|round|int }}%</span></p>
+    <div class="dua-stat">
+      <div><small>Sudah ditagih</small><b>{{ sudah }} langganan</b></div>
+      <div><small>Belum ditagih</small><b>{{ berbayar|length - sudah }} langganan</b></div>
+    </div>
+  </section>
+  </div>
   <section class="kartu tabel">
     <div class="judul-kartu">
       <div><h3>Tagihan langganan ke Keuangan</h3>

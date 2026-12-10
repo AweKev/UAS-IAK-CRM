@@ -196,6 +196,67 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
   .besar { font-size: 32px; }
 }
 
+/* ---- jarak lebih lega dan batas blok lebih jelas ---- */
+.bingkai { padding: 24px 30px 36px; }
+.badan { margin-top: 30px; gap: 26px; }
+.kepala { margin-bottom: 30px; }
+.bento { gap: 26px; }
+.b-kiri { gap: 26px; }
+.bento > .kartu { padding: 28px; border: 1px solid var(--garis); }
+.b-kpi { gap: 14px; padding: 14px !important; }
+.kpi { padding: 20px 22px; min-height: 136px; }
+.kpi .buka { top: 16px; right: 16px; }
+.kpi { padding: 18px 20px; }
+.kpi h3 { padding-right: 30px; font-size: 12.5px; letter-spacing: -0.01em; }
+.aksi-besar { margin-top: 26px; gap: 12px; }
+.dompet { margin-top: 26px; padding: 14px; }
+.dompet-grid { margin-top: 12px; gap: 8px !important; }
+.dompet-grid > div { padding: 10px 7px !important; }
+.grafik { margin-top: 20px; padding: 20px 18px 16px; gap: 14px; }
+.ket-baris { margin-top: 12px; }
+.besar { margin-top: 12px; }
+.batang-garis { margin-top: 20px; }
+.dua-ujung { margin-top: 16px; }
+.baris-list { margin-top: 14px; }
+.baris-list > li { padding: 14px 0; }
+.bingkai-tabel { margin-top: 16px; padding: 6px 10px 10px; }
+@media (max-width: 900px) {
+  .bingkai { padding: 14px; }
+  .badan { margin-top: 18px; gap: 18px; }
+  .bento, .b-kiri { gap: 18px; }
+  .bento > .kartu { padding: 20px; }
+  .kepala { margin-bottom: 20px; }
+}
+
+/* ---- halaman dalam: serasi dengan Ringkasan (jarak lega, bingkai tipis, kartu sama tinggi) ---- */
+.utama .grid { gap: 26px; }
+.utama .jarak { margin-top: 26px; }
+.utama .kartu { border: 1px solid var(--garis); padding: 28px; }
+.utama .kartu.tabel { padding: 22px 22px 24px; }
+.utama .kartu.tabel > .judul-kartu, .utama .kartu.tabel > .ket { padding: 4px 6px 0; }
+.utama .kartu.tabel > .kosong { margin: 14px 6px 4px; }
+.utama .g2 { align-items: stretch; }
+.utama .g2 > .kartu { display: flex; flex-direction: column; min-width: 0; }
+.utama .g2 > .kartu > .kaki-kartu, .utama .g2 > .kartu form > .kaki-kartu { margin-top: auto; }
+#form-tagihan { flex: 1; display: flex; flex-direction: column; }
+#form-tagihan th:nth-child(3), #form-tagihan td:nth-child(3) { width: 24%; }
+.utama .tabel-gulir { margin-top: 18px; }
+.utama th { padding: 12px 16px; }
+.utama td { padding: 15px 16px; }
+.utama th.cek, .utama td.cek { padding-left: 14px; padding-right: 0; }
+.utama .kaki-kartu { padding: 20px 6px 0; margin-top: 8px; }
+/* Tutup bulan: kolom kiri berisi dua kartu, tabel tagihan digulir di dalam kartu */
+.kolom-kiri { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.kolom-kiri > .kartu { flex: 0 0 auto; }
+.kolom-kiri > .kartu:last-child { flex: 1; }
+#form-tagihan .tabel-gulir { max-height: 540px; overflow: auto; }
+#form-tagihan thead th { position: sticky; top: 0; z-index: 1; }
+@media (max-width: 900px) {
+  .utama .grid { gap: 18px; }
+  .utama .kartu { padding: 20px; }
+  .utama .kartu.tabel { padding: 16px; }
+}
+
 /* ---- area utama ---- */
 .utama { flex: 1; min-width: 0; padding: 4px 0 0; }
 .kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
