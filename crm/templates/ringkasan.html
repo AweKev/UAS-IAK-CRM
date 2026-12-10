@@ -3,7 +3,7 @@
 {% block h1 %}Ringkasan{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Ringkasan</h2><p>Kondisi pelanggan, tagihan, dan tiket periode {{ periode }}</p></div>
+  <div><h2>{{ sapaan }}, {{ (session.get('staf') or 'tim')|capitalize }}</h2><p>Ringkasan kondisi pelanggan, tagihan, dan tiket periode {{ periode }}</p></div>
   <div class="aksi">
     <a class="tombol" href="{{ url_for('web.halaman_pelanggan') }}">{{ ikon('tambah') }}Daftarkan langganan</a>
     <a class="tombol kedua" href="{{ url_for('web.halaman_tiket') }}">{{ ikon('tiket') }}Buat tiket</a>
@@ -11,12 +11,13 @@
 </div>
 
 <section class="kartu strip muncul" aria-label="Angka utama">
-  {% for judul, nilai, ket, url, gaya in [
-      ('Langganan aktif', kartu.langganan_aktif, kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'utama-angka'),
-      ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'perlu' if kartu.menunggu_bayar else ''),
-      ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), ''),
-      ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'perlu' if kartu.antrean_gagal else '')] %}
+  {% for judul, nilai, ket, url, gaya, ik in [
+      ('Langganan aktif', kartu.langganan_aktif, kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'utama-angka', 'pelanggan'),
+      ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'perlu' if kartu.menunggu_bayar else '', 'keuangan'),
+      ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), '', 'tiket'),
+      ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'perlu' if kartu.antrean_gagal else '', 'kirim')] %}
   <article class="angka {{ gaya }}">
+    <span class="chip">{{ ikon(ik) }}</span>
     <h3>{{ judul }}</h3>
     <a class="buka" href="{{ url }}" aria-label="Buka {{ judul|lower }}">{{ ikon('buka') }}</a>
     <b data-hitung="{{ nilai }}">{{ nilai }}</b>
@@ -39,6 +40,11 @@
       <div class="isi-g"><b>{{ tagihan.tertagih }}<span class="kecil">/{{ tagihan.total }}</span></b><small>{{ rupiah(tagihan.jumlah) }} tertagih</small></div>
     </div>
     <div class="legenda-g"><span><i style="background:var(--aksen)"></i>Sudah ditagih</span><span><i style="background:var(--aksen-lembut)"></i>Belum</span></div>
+    <div class="dua-stat">
+      <div><small>Belum ditagih</small><b>{{ tagihan.total - tagihan.tertagih }} langganan</b></div>
+      <div><small>Nilai tertagih</small><b>{{ rupiah(tagihan.jumlah) }}</b></div>
+    </div>
+    <a class="tombol kedua kecil blok" href="{{ url_for('web.tutup_bulan') }}">{{ ikon('tutup') }}Buka Tutup bulan</a>
   </section>
   <section class="kartu">
     <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">{{ ikon('log') }}Log API</a></div>
@@ -55,10 +61,12 @@
   <section class="kartu">
     <h3>Perlu perhatian</h3>
     <ul class="baris-list">
+      {% if kartu.antrean_gagal %}<li><span class="tumbuh"><a class="tautan-baris" href="{{ url_for('web.log_api') }}">{{ kartu.antrean_gagal }} panggilan gagal terkirim</a><span class="kecil">Kirim ulang dari Log API</span></span>{{ lencana('Kirim ulang', 'gagal') }}</li>{% endif %}
+      {% if tagihan.total - tagihan.tertagih > 0 %}<li><span class="tumbuh"><a class="tautan-baris" href="{{ url_for('web.tutup_bulan') }}">{{ tagihan.total - tagihan.tertagih }} langganan belum ditagih</a><span class="kecil">Kirim invoice ke Keuangan</span></span>{{ lencana('Tutup bulan', 'tunggu') }}</li>{% endif %}
       {% for t in terlambat %}<li><span class="tumbuh"><span>{{ t.judul }}</span><span class="kecil">{{ t.tiket_id }}, tenggat {{ t.tenggat_sla }}</span></span>{{ lencana('Lewat tenggat', 'gagal') }}</li>{% endfor %}
       {% for k in kampanye %}<li><span class="tumbuh"><span>{{ k.nama }}</span><span class="kecil">{{ k.kampanye_id }}, berjalan sampai {{ k.berakhir }}</span></span>{{ lencana('Kampanye', 'ok') }}</li>{% endfor %}
     </ul>
-    {% if not terlambat and not kampanye %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua tiket masih dalam tenggat SLA</p>{% endif %}
+    {% if not terlambat and not kampanye and not kartu.antrean_gagal and tagihan.total == tagihan.tertagih %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua tiket masih dalam tenggat SLA</p>{% endif %}
   </section>
 </div>
 {% endblock %}

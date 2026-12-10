@@ -84,7 +84,9 @@ def ringkasan():
     berbayar = [r for r in pelanggan.daftar_pelanggan(c)["data"] if r["status"] == "aktif" and (r["harga"] or 0) > 0]
     tagihan = {"total": len(berbayar), "tertagih": sum(1 for r in berbayar if r["invoice_id"]),
                "jumlah": sum(r["harga"] for r in berbayar if r["invoice_id"])}
-    return tampil("ringkasan.html", "ringkasan", kartu=kartu, kampanye=kampanye_jalan,
+    jam = datetime.now().hour
+    sapaan = "Selamat pagi" if jam < 11 else "Selamat siang" if jam < 15 else "Selamat sore" if jam < 18 else "Selamat malam"
+    return tampil("ringkasan.html", "ringkasan", sapaan=sapaan, kartu=kartu, kampanye=kampanye_jalan,
                   log=antrean.daftar_log(c, 5)["data"], tagihan=tagihan,
                   terlambat=[t for t in fitur_sla.tiket_dengan_sla(c)["data"] if t["tanda_sla"] == "terlambat"])
 

@@ -160,9 +160,24 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
 .strip .angka { position: relative; padding: 22px 26px; min-height: 132px; border-left: 1px solid var(--garis); }
 .strip .angka:first-child { border-left: 0; }
 .strip .angka .buka { position: absolute; top: 18px; right: 20px; }
+.strip .angka { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-content: start; }
+.strip .angka b, .strip .angka small { grid-column: 1 / -1; }
+.chip { grid-row: 1; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: var(--panel); color: var(--teks-2); }
+.chip svg { width: 19px; height: 19px; }
+.strip .angka h3 { align-self: center; padding-right: 44px; }
+.strip .angka b { font-size: 44px; padding-top: 18px; }
+.angka.utama-angka .chip { background: var(--aksen-tua); color: #f7faf4; }
+.angka.perlu .chip { background: var(--tunggu-lembut); color: var(--tunggu); }
+.angka.perlu h3::before { display: none; }
+.dua-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.dua-stat > div { padding: 12px 14px; border-radius: 14px; background: var(--panel); }
+.dua-stat small { display: block; color: var(--teks-3); font-size: 12px; }
+.dua-stat b { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; }
+.tombol.blok { display: flex; width: 100%; justify-content: center; margin-top: 12px; }
+.tautan-baris { color: var(--teks); text-decoration: none; font-weight: 500; }
+.tautan-baris:hover { color: var(--aksen); text-decoration: underline; }
 .angka.utama-angka b { color: var(--aksen); }
 .angka.perlu b { color: var(--tunggu); }
-.angka.perlu h3::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 999px; background: var(--tunggu); vertical-align: 1px; }
 
 /* ---- gauge ---- */
 .gauge { position: relative; max-width: 240px; margin: 14px auto 0; }
