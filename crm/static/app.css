@@ -1074,3 +1074,58 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 .brisk .rk-donat { gap: 14px; }
 .brisk .rk-donat ul { gap: 4px; }
 .brisk .rk-donat li { padding: 6px 8px; }
+
+/* ---- Aksen hijau sage dari palet awal, dipakai di seluruh halaman ---- */
+.rangka.brisk { --aksen: #237a4b; --aksen-tua: #153f2a; --aksen-lembut: #e2f1e6; --ok: #237a4b;
+  --tunggu: #a15c07; --tunggu-lembut: #fdf1d8; --gagal: #c4432f; --gagal-lembut: #fcebe6; --sage: #f3f6ef; }
+.brisk .sisi { background: #f8faf5; }
+.brisk .sisi-merek .logo { background: var(--aksen-tua); }
+.brisk .sisi-grup a:hover { background: #ecf1e7; color: var(--aksen-tua); }
+.brisk .sisi-grup a[aria-current="page"] { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.brisk .sisi-grup a[aria-current="page"] svg.ik { color: var(--aksen); }
+.brisk .sisi-grup a:hover svg.ik { color: var(--aksen); }
+.brisk .sisi-grup a[aria-current="page"]::before { background: var(--aksen); }
+.brisk .sisi-koneksi { background: #eef3e8; }
+.brisk .sisi-koneksi a:hover { background: #fff; }
+.brisk .sisi-aksi:hover, .brisk .sisi-tutup:hover, .brisk .sisi-akun .ik-btn:hover { background: #ecf1e7; color: var(--aksen-tua); }
+.brisk .sisi-akun .avatar { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.brisk .sisi .hitung { background: var(--aksen-tua); }
+.brisk .sisi .hitung.gagal { background: var(--gagal); }
+.brisk .atas2 .periode { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.brisk .segar { color: var(--aksen); }
+.brisk .jejak h1 { color: var(--aksen-tua); }
+.brisk :focus-visible { outline-color: var(--aksen); }
+/* tombol utama hijau tua */
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu), .brisk .tombol.gelap, .brisk .saring.aktif { background: var(--aksen-tua); }
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu):hover, .brisk .tombol.gelap:hover { background: var(--aksen); }
+.brisk .tombol.kedua:hover { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.brisk .rk-cek:hover, .brisk .rk-k:hover .rk-cek { background: var(--aksen-tua); color: #fff; }
+/* kartu angka berwarna lembut mengikuti arti: aktif, menunggu, netral, gagal */
+.brisk .rk-k.t1 { background: var(--aksen-lembut); border-color: #cfe6d8 !important; }
+.brisk .rk-k.t2 { background: var(--tunggu-lembut); border-color: #f1dcae !important; }
+.brisk .rk-k.t3 { background: #eef2e8; border-color: #dbe3d1 !important; }
+.brisk .rk-k.t4 { background: var(--gagal-lembut); border-color: #f4cfc7 !important; }
+.brisk .rk-k.t1 b { color: var(--aksen-tua); } .brisk .rk-k.t2 b { color: #6f3f05; } .brisk .rk-k.t4 b { color: #8c2d1e; }
+.brisk .rk-k .rk-cek { background: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+/* grafik: skala hijau awal */
+.brisk .rk-b:nth-child(1) .rk-tr i { background: #153f2a; } .brisk .rk-b:nth-child(2) .rk-tr i { background: #237a4b; }
+.brisk .rk-b:nth-child(3) .rk-tr i { background: #4a9b6c; } .brisk .rk-b:nth-child(4) .rk-tr i { background: #8cc3a2; }
+.brisk .rk-b:nth-child(5) .rk-tr i { background: #b4bfae; }
+.brisk .rk-tr { background: #eef2e8; }
+.brisk .rk-b:hover > b { color: var(--aksen); }
+.brisk .batang-garis i { background: var(--aksen); }
+.brisk .batang-garis { background: #e6ece0; }
+.brisk .rk-donat li.aktif { background: var(--aksen-lembut); }
+.brisk .rk-donat li.aktif span, .brisk .rk-donat li.aktif b { color: var(--aksen-tua); }
+/* tabel dan kartu */
+.brisk tbody tr:hover td { background: #f6f9f2; }
+.brisk tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--aksen); }
+.brisk thead th { background: #f1f5ec; }
+.brisk .kartu.klik:hover, .brisk .ringkas .kartu.klik:hover { border-color: #bdd4c4; }
+.brisk .pil-kecil { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.brisk .lencana.ok { color: var(--aksen); background: var(--aksen-lembut); }
+.brisk .alamat[data-salin]:hover { background: var(--aksen-lembut); }
+.brisk .alamat.tersalin::after { color: var(--aksen); }
+#tip { background: #153f2a; }
+.brisk .utama { background: linear-gradient(#fff, #fff); }
+.brisk .kolom { background: #fcfdfb; }
