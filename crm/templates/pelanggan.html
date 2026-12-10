@@ -18,7 +18,10 @@
   <tr>
     <td class="font-mono text-xs">{{ r.pelanggan_id }}</td><td>{{ r.nama }}<div class="text-xs text-on-surface-muted">{{ r.email }}</div></td>
     <td>{{ r.kota }}</td><td>{{ r.nama_paket }}</td><td>{{ r.mulai }}</td>
-    <td>{{ lencana(r.status or 'tanpa langganan', {'aktif': 'ok', 'menunggu_bayar': 'tunggu', 'ditangguhkan': 'gagal'}.get(r.status, 'mati')) }}</td>
+    <td>{{ lencana(r.status or 'tanpa langganan', {'aktif': 'ok', 'menunggu_bayar': 'tunggu', 'ditangguhkan': 'gagal'}.get(r.status, 'mati')) }}
+      {% set e = ekstra.get(r.langganan_id) %}
+      {% if e and e.dibayar_pada and r.status == 'aktif' %}<div class="text-xs text-on-surface-muted">dibayar {{ e.dibayar_pada }}</div>{% endif %}
+      {% if e and e.alasan_status %}<div class="text-xs text-status-error-text">{{ e.alasan_status }}</div>{% endif %}</td>
     <td class="font-mono text-xs">{{ r.invoice_id or '-' }}</td>
     <td>{% if r.status == 'menunggu_bayar' %}
       <form method="post" action="{{ url_for('web.kirim_invoice', langganan_id=r.langganan_id) }}"><button class="tombol tombol-pelan" type="submit">Kirim invoice</button></form>

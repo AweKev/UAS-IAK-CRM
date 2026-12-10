@@ -61,8 +61,10 @@ def ringkasan():
 @bp.get("/pelanggan")
 def halaman_pelanggan():
     c = ambil_db()
+    ekstra = {r["langganan_id"]: dict(r) for r in
+              c.execute("SELECT langganan_id, dibayar_pada, alasan_status FROM langganan")}
     return tampil("pelanggan.html", "pelanggan", baris=pelanggan.daftar_pelanggan(c)["data"],
-                  paket=pelanggan.daftar_paket(c)["data"])
+                  paket=pelanggan.daftar_paket(c)["data"], ekstra=ekstra)
 
 
 @bp.post("/pelanggan/daftar")

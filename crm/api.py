@@ -97,8 +97,11 @@ def ubah_status_langganan(langganan_id):
         return galat(400, f"Langganan {langganan_id} sudah berhenti, status tidak bisa diubah")
     invoice_id = isi.get("invoice_id") or row["invoice_id"]
     with conn:  # idempoten: kiriman ulang dengan isi sama menghasilkan keadaan yang sama
-        conn.execute("UPDATE langganan SET status=?, invoice_id=? WHERE langganan_id=?",
-                     (status, invoice_id, langganan_id))
+        conn.execute("UPDATE langganan SET status=?, invoice_id=?, dibayar_pada=?, alasan_status=? "
+                     "WHERE langganan_id=?",
+                     (status, invoice_id,
+                      (isi.get("dibayar_pada") or row["dibayar_pada"]) if status == "aktif" else row["dibayar_pada"],
+                      isi.get("alasan") if status == "ditangguhkan" else None, langganan_id))
     return jsonify({"langganan_id": langganan_id, "status": status, "invoice_id": invoice_id}), 200
 
 

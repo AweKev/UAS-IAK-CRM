@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS pelanggan (pelanggan_id TEXT PRIMARY KEY, nama TEXT, 
     tanggal_daftar TEXT, status TEXT CHECK (status IN ('aktif','nonaktif')));
 CREATE TABLE IF NOT EXISTS langganan (langganan_id TEXT PRIMARY KEY, pelanggan_id TEXT REFERENCES pelanggan,
     paket_id TEXT REFERENCES paket, mulai TEXT,
-    status TEXT CHECK (status IN ('menunggu_bayar','aktif','ditangguhkan','berhenti')), invoice_id TEXT);
+    status TEXT CHECK (status IN ('menunggu_bayar','aktif','ditangguhkan','berhenti')), invoice_id TEXT,
+    dibayar_pada TEXT, alasan_status TEXT);
 CREATE TABLE IF NOT EXISTS tiket (tiket_id TEXT PRIMARY KEY, pelanggan_id TEXT REFERENCES pelanggan, judul TEXT,
     status TEXT CHECK (status IN ('terbuka','ditangani','selesai')), prioritas TEXT, dibuat_pada TEXT,
     tugas_id TEXT, karyawan_id TEXT);
@@ -87,6 +88,10 @@ def muat_seed(conn, cfg=None):
 def init_db(conn, cfg=None):
     """Buat skema; isi data awal hanya bila database masih kosong (KF-02)."""
     conn.executescript(SKEMA)
+    ada = {r[1] for r in conn.execute("PRAGMA table_info(langganan)")}  # database lama: tambah kolom baru
+    for kolom in ("dibayar_pada", "alasan_status"):
+        if kolom not in ada:
+            conn.execute(f"ALTER TABLE langganan ADD COLUMN {kolom} TEXT")
     if conn.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 0:
         muat_seed(conn, cfg)
     return conn

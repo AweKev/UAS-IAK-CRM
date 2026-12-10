@@ -76,6 +76,26 @@ def test_status_aktif_idempoten(app, klien):
     assert tuple(row) == ("aktif", "INV-2026-0001")
 
 
+def test_dibayar_pada_dan_alasan_tersimpan(app, klien):
+    h = auth(klien)
+    klien.put("/v1/langganan/SUB-0005/status", json={"status": "aktif", "invoice_id": "INV-1", "dibayar_pada": "2026-12-10"}, headers=h)
+    c = conn_app(app)
+    assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()) == ("2026-12-10", None)
+    klien.put("/v1/langganan/SUB-0005/status", json={"status": "ditangguhkan", "alasan": "invoice lewat jatuh tempo"}, headers=h)
+    assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()) == ("2026-12-10", "invoice lewat jatuh tempo")
+    assert b"invoice lewat jatuh tempo" in klien.get("/ui/pelanggan").data
+
+
+def test_database_lama_dimigrasi(tmp_path):
+    c = db.koneksi(str(tmp_path / "lama.db"))
+    db.init_db(c, CFG)
+    for kolom in ("dibayar_pada", "alasan_status"):  # meniru database dari versi sebelum kolom ini ada
+        c.execute(f"ALTER TABLE langganan DROP COLUMN {kolom}")
+    db.init_db(c, CFG)
+    assert {"dibayar_pada", "alasan_status"} <= {r[1] for r in c.execute("PRAGMA table_info(langganan)")}
+    assert c.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 30
+
+
 def test_status_ditangguhkan(klien):
     r = klien.put("/v1/langganan/SUB-0001/status", headers=auth(klien),
                   json={"status": "ditangguhkan", "invoice_id": "INV-2026-0002", "alasan": "invoice lewat jatuh tempo"})
