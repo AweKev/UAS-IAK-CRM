@@ -830,18 +830,9 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 .rangka { --r-kartu: 8px; --r-kontrol: 6px; --bayang: none; --bayang-pop: 0 4px 16px rgb(20 40 28 / 0.10);
   background: var(--latar); padding: 0; word-spacing: normal; }
 .rangka .bingkai { max-width: none; min-height: 100vh; border-radius: 0; background: var(--latar); padding: 14px 32px 40px; }
-/* bilah atas: satu garis, tab bergaris bawah */
-.rangka .atas { padding-bottom: 12px; border-bottom: 1px solid var(--garis); gap: 20px; }
-.rangka .merek-pil, .rangka .tab-pil, .rangka .kanan-pil, .rangka .rel-ikon { background: none; box-shadow: none; }
-.rangka .merek-pil { height: 40px; padding: 0; border-radius: 0; }
-.rangka .merek-pil .logo { border-radius: 8px; width: 32px; height: 32px; }
-.rangka .tab-pil { padding: 0; gap: 4px; border-radius: 0; }
-.rangka .tab-pil a { height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; }
-.rangka .kanan-pil { height: 40px; padding: 0; border-radius: 0; }
+/* bilah atas: kembali ke pil seperti semula */
+.rangka .merek-pil, .rangka .tab-pil, .rangka .kanan-pil { box-shadow: 0 1px 2px rgb(20 45 30 / 0.04), 0 8px 24px -12px rgb(20 45 30 / 0.12); }
 .rangka .rel-ikon { border-radius: 8px; background: var(--kartu); box-shadow: inset 0 0 0 1px var(--garis); }
-.rangka .rel-ikon > * { border-radius: 6px; }
-.rangka .atas .periode { border-radius: 4px; }
-.rangka .mitra-pil a { border-radius: 6px; }
 /* judul halaman */
 .rangka .kepala h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
 .rangka .kepala p { font-size: 14px; }
