@@ -257,6 +257,44 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
   .utama .kartu.tabel { padding: 16px; }
 }
 
+/* ---- Ringkasan v3: tagihan lebar penuh, angka di bawahnya, diagram horizontal ---- */
+.bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.b-saldo { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
+.b-kpi { grid-column: 1 / -1; grid-row: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.b-grafik { grid-column: 1; grid-row: auto; display: block; }
+.b-perhatian { grid-column: 2; grid-row: auto; }
+.b-tabel { grid-column: 1 / -1; grid-row: auto; }
+.saldo-kanan { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.saldo-kanan .dompet { margin-top: 0; }
+.progres-mini .batang-garis { margin-top: 12px; }
+.progres-mini .dua-ujung { margin-top: 0; }
+.progres-mini .dua-ujung:last-child { margin-top: 12px; }
+.b-saldo .besar { font-size: 48px; }
+.kpi { min-height: 150px; }
+.bar-h { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.bar-h li { display: grid; grid-template-columns: 172px minmax(0, 1fr) 36px 44px; align-items: center; gap: 14px; font-size: 13.5px; }
+.nama-h { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nama-h i { flex: none; width: 10px; height: 10px; border-radius: 4px; }
+.trek-h { height: 12px; border-radius: 999px; background: var(--panel); overflow: hidden; }
+.trek-h i { display: block; height: 100%; min-width: 4px; border-radius: 999px; transform-origin: left; animation: tumbuh-bar 0.9s var(--kurva) both; }
+@keyframes tumbuh-bar { from { transform: scaleX(0); } }
+.bar-h b { text-align: right; font-size: 15px; }
+.bar-h em { text-align: right; font-style: normal; color: var(--teks-3); font-size: 12.5px; }
+@media (max-width: 1200px) {
+  .b-saldo { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .b-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-grafik, .b-perhatian { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .b-saldo, .b-kpi, .b-grafik, .b-perhatian, .b-tabel { grid-column: 1; }
+}
+@media (max-width: 640px) {
+  .b-kpi { grid-template-columns: minmax(0, 1fr); }
+  .bar-h li { grid-template-columns: 110px minmax(0, 1fr) 30px 40px; gap: 10px; }
+  .b-saldo .besar { font-size: 34px; }
+}
+
 /* ---- area utama ---- */
 .utama { flex: 1; min-width: 0; padding: 4px 0 0; }
 .kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
