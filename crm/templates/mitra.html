@@ -16,9 +16,9 @@
     <p class="status-m"><span class="titik"></span><small>memeriksa</small></p>
     <p class="ket">{{ m.peran }}</p>
     <dl>
-      <div><dt>Panggilan keluar</dt><dd>{{ m.n }}</dd></div>
+      <div><dt>Dikirim</dt><dd>{{ m.n }}</dd></div>
       <div><dt>Berhasil</dt><dd>{{ m.ok }}</dd></div>
-      <div><dt>Antrean gagal</dt><dd class="{{ 'gagal' if m.antre }}">{{ m.antre }}</dd></div>
+      <div><dt>Gagal</dt><dd class="{{ 'gagal' if m.antre }}">{{ m.antre }}</dd></div>
     </dl>
     <p class="alamat" {% if m.base_url %}data-salin="{{ m.base_url }}" data-tip="Klik untuk menyalin alamat" role="button" tabindex="0"{% endif %}>{{ m.base_url or 'Alamat belum diisi di config.json' }}</p>
     <ul class="endpoint-list">

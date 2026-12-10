@@ -45,8 +45,9 @@
 <div class="rangka brisk">
  <aside class="sisi" aria-label="Menu">
   <a class="sisi-merek" href="{{ url_for('web.ringkasan') }}" aria-label="CRM Musik, Kelompok 9">
-    <span class="logo">{{ ikon('katalog') }}</span><span><b>CRM Musik</b><small>Kelompok 9</small></span>
+    <span class="logo">{{ ikon('katalog') }}</span><span class="sisi-nama"><b>CRM Musik</b><small>Kelompok 9</small></span>
   </a>
+  <button class="sisi-tutup" type="button" id="sisi-tutup" aria-label="Ciutkan menu" aria-expanded="true" title="Ciutkan menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
   {% for grup, isi in menu %}
   <nav class="sisi-grup" {% if loop.first %}id="nav"{% endif %} aria-label="{{ grup }}">
     <p class="sisi-judul">{{ grup }}</p>
@@ -109,6 +110,19 @@
   }
   sinyal();
   setInterval(sinyal, 30000);
+
+  // Sidebar bisa diciutkan jadi deretan ikon; pilihan diingat di peramban
+  var rangka = document.querySelector('.rangka.brisk'), tutup = document.getElementById('sisi-tutup');
+  function ciut(nilai) {
+    rangka.classList.toggle('ciut', nilai);
+    tutup.setAttribute('aria-expanded', String(!nilai));
+    tutup.title = tutup.ariaLabel = nilai ? 'Bentangkan menu' : 'Ciutkan menu';
+    try { localStorage.setItem('crm-sisi-ciut', nilai ? '1' : '0'); } catch (e) {}
+  }
+  if (rangka && tutup) {
+    try { if (localStorage.getItem('crm-sisi-ciut') === '1') ciut(true); } catch (e) {}
+    tutup.addEventListener('click', function () { ciut(!rangka.classList.contains('ciut')); });
+  }
 
   // Jam halaman dimuat dan tombol Muat ulang
   var jam = document.getElementById('jam-muat');
