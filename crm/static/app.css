@@ -250,6 +250,14 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
 .kolom-kiri { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
 .kolom-kiri > .kartu { flex: 0 0 auto; }
 .kolom-kiri > .kartu:last-child { flex: 1; }
+.utama .tutup-grid { align-items: start; }
+.filter-paket { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 6px 0; }
+.saring { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--panel); color: var(--teks-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: inset 0 0 0 1px var(--garis); transition: background 0.15s, color 0.15s; }
+.saring span { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #fff; color: var(--teks-3); font-size: 11.5px; }
+.saring:hover { background: var(--aksen-lembut); color: var(--aksen-tua); }
+.saring.aktif { background: var(--aksen-tua); color: #fff; box-shadow: none; }
+.saring.aktif span { background: rgb(255 255 255 / 0.18); color: #fff; }
+tr[hidden] { display: none; }
 #form-tagihan .tabel-gulir { max-height: 540px; overflow: auto; }
 #form-tagihan thead th { position: sticky; top: 0; z-index: 1; }
 @media (max-width: 900px) {

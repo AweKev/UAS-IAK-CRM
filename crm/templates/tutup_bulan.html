@@ -5,8 +5,7 @@
 <div class="kepala">
   <div><h2>Tutup bulan {{ periode }}</h2><p>Rekap putar dikirim ke SCM untuk hitung royalti, tagihan langganan dikirim ke Keuangan</p></div>
 </div>
-<div class="grid g2 muncul">
-  <div class="kolom-kiri">
+<div class="grid g2 muncul tutup-grid">
   <section class="kartu tabel">
     <div class="judul-kartu">
       <div><h3>Rekap putar ke SCM</h3>
@@ -26,31 +25,22 @@
       <form class="sebaris" method="post" action="{{ url_for('web.kirim_rekap') }}"><button class="tombol" type="submit" {{ '' if rekap.status == 'draf' else 'disabled' }}>{{ ikon('kirim') }}Kirim rekap ke SCM</button></form>
     </div>
   </section>
-  {% set sudah = berbayar|selectattr('invoice_id')|list|length %}
-  {% set persen = (sudah / berbayar|length * 100) if berbayar else 0 %}
-  <section class="kartu">
-    <h3>Ringkasan penagihan</h3>
-    <p class="ket">Langganan berbayar aktif periode {{ periode }}</p>
-    <b class="besar">{{ rupiah(total) }}</b>
-    <div class="batang-garis" role="img" aria-label="{{ sudah }} dari {{ berbayar|length }} langganan sudah ditagih"><i style="width: {{ persen|round(1) }}%"></i></div>
-    <p class="dua-ujung"><span><b>{{ sudah }}</b> dari {{ berbayar|length }} langganan ditagih</span><span>{{ persen|round|int }}%</span></p>
-    <div class="dua-stat">
-      <div><small>Sudah ditagih</small><b>{{ sudah }} langganan</b></div>
-      <div><small>Belum ditagih</small><b>{{ berbayar|length - sudah }} langganan</b></div>
-    </div>
-  </section>
-  </div>
   <section class="kartu tabel">
     <div class="judul-kartu">
       <div><h3>Tagihan langganan ke Keuangan</h3>
         <p class="ket">{{ berbayar|length }} langganan berbayar aktif, total {{ rupiah(total) }}</p></div>
     </div>
     <form id="form-tagihan" method="post" action="{{ url_for('web.kirim_tagihan') }}"><input type="hidden" name="pilihan" value="1">
+    {% set daftar_paket = berbayar|map(attribute='nama_paket')|unique|list %}
+    <div class="filter-paket" role="group" aria-label="Saring menurut paket">
+      <button type="button" class="saring aktif" data-paket="">Semua <span>{{ berbayar|length }}</span></button>
+      {% for pk in daftar_paket %}<button type="button" class="saring" data-paket="{{ pk }}">{{ pk|replace('Premium ', '') }} <span>{{ berbayar|selectattr('nama_paket', 'equalto', pk)|list|length }}</span></button>{% endfor %}
+    </div>
     <div class="tabel-gulir"><table>
       <thead><tr><th class="cek"><input type="checkbox" id="pilih-semua" title="Pilih semua" aria-label="Pilih semua"></th><th>Pelanggan</th><th>Invoice</th><th class="kanan">Jumlah</th><th class="kanan">PDF</th></tr></thead>
       <tbody>
       {% for r in berbayar %}
-      <tr><td class="cek"><input type="checkbox" class="pilih-tagihan" name="pilih" value="{{ r.langganan_id }}" aria-label="Pilih {{ r.nama }}" {{ '' if r.invoice_id else 'checked' }}></td><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td>{% if r.invoice_id %}<span class="kode">{{ r.invoice_id }}</span>{% else %}{{ lencana('Belum ditagih', 'tunggu') }}{% endif %}</td><td class="angka-sel">{{ rupiah(r.harga) }}</td><td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}</td></tr>
+      <tr data-paket="{{ r.nama_paket }}"><td class="cek"><input type="checkbox" class="pilih-tagihan" name="pilih" value="{{ r.langganan_id }}" aria-label="Pilih {{ r.nama }}" {{ '' if r.invoice_id else 'checked' }}></td><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td>{% if r.invoice_id %}<span class="kode">{{ r.invoice_id }}</span>{% else %}{{ lencana('Belum ditagih', 'tunggu') }}{% endif %}</td><td class="angka-sel">{{ rupiah(r.harga) }}</td><td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}</td></tr>
       {% else %}<tr><td colspan="5"><p class="kosong"><b>Belum ada langganan berbayar aktif</b>Langganan berbayar muncul di sini setelah pembayarannya dikonfirmasi</p></td></tr>{% endfor %}
       </tbody></table></div>
     <div class="kaki-kartu">
@@ -64,16 +54,28 @@
 {% block skrip %}
 <script>
 (function () {
-  var semua = document.getElementById('pilih-semua'), kotak = document.querySelectorAll('.pilih-tagihan');
+  var semua = document.getElementById('pilih-semua'), kotak = Array.prototype.slice.call(document.querySelectorAll('.pilih-tagihan'));
   var n = document.getElementById('jumlah-pilih'), btn = document.getElementById('btn-kirim-tagihan');
   if (!semua) return;
+  function tampak() { return kotak.filter(function (k) { return !k.disabled; }); }
   function hitung() {
-    var c = 0; kotak.forEach(function (k) { if (k.checked) c++; });
+    var v = tampak(), c = v.filter(function (k) { return k.checked; }).length;
     n.textContent = c; btn.disabled = c === 0;
-    semua.checked = c === kotak.length && c > 0; semua.indeterminate = c > 0 && c < kotak.length;
+    semua.checked = v.length > 0 && c === v.length; semua.indeterminate = c > 0 && c < v.length;
   }
-  semua.addEventListener('change', function () { kotak.forEach(function (k) { k.checked = semua.checked; }); hitung(); });
+  semua.addEventListener('change', function () { tampak().forEach(function (k) { k.checked = semua.checked; }); hitung(); });
   kotak.forEach(function (k) { k.addEventListener('change', hitung); });
+  document.querySelectorAll('.filter-paket .saring').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var pk = chip.getAttribute('data-paket');
+      document.querySelectorAll('.filter-paket .saring').forEach(function (c) { c.classList.toggle('aktif', c === chip); });
+      kotak.forEach(function (k) {
+        var baris = k.closest('tr'), cocok = !pk || baris.getAttribute('data-paket') === pk;
+        baris.hidden = !cocok; k.disabled = !cocok;
+      });
+      hitung();
+    });
+  });
   hitung();
 })();
 </script>
