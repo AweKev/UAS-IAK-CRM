@@ -42,53 +42,41 @@
 } -%}
 <svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{{ p[nama]|safe }}</svg>
 {%- endmacro %}
-<div class="rangka">
- <div class="bingkai">
-  <header class="atas">
-    <a class="merek-pil" href="{{ url_for('web.ringkasan') }}" aria-label="CRM Musik, Kelompok 9">
-      <span class="logo">{{ ikon('katalog') }}</span><b>CRM Musik</b>
-    </a>
-    <h1 class="sr">{% block h1 %}{% endblock %}</h1>
-    {% for grup, isi in menu[:1] %}
-    <nav class="tab-pil" id="nav" aria-label="{{ grup }}">
-      {% for kunci, label, endpoint in isi %}
-      <a href="{{ url_for(endpoint) }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>{{ label }}{% if lencana_nav.get(kunci) %}<em class="hitung">{{ lencana_nav[kunci] }}</em>{% endif %}</a>
-      {% endfor %}
-    </nav>
+<div class="rangka brisk">
+ <aside class="sisi" aria-label="Menu">
+  <a class="sisi-merek" href="{{ url_for('web.ringkasan') }}" aria-label="CRM Musik, Kelompok 9">
+    <span class="logo">{{ ikon('katalog') }}</span><span><b>CRM Musik</b><small>Kelompok 9</small></span>
+  </a>
+  {% for grup, isi in menu %}
+  <nav class="sisi-grup" {% if loop.first %}id="nav"{% endif %} aria-label="{{ grup }}">
+    <p class="sisi-judul">{{ grup }}</p>
+    {% for kunci, label, endpoint in isi %}
+    <a href="{{ url_for(endpoint) }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>{{ ikon(kunci) }}<span>{{ label }}</span>{% if lencana_nav.get(kunci) %}<em class="hitung {{ 'gagal' if kunci == 'log' }}">{{ lencana_nav[kunci] }}</em>{% endif %}</a>
     {% endfor %}
-    <div class="kanan-pil">
-      <span class="periode" title="Periode berjalan">{{ periode }}</span>
-      <div class="mitra-pil" id="sinyal" aria-live="polite" aria-label="Status koneksi mitra">
-        {% for m in ['SCM', 'HRM', 'Keuangan'] %}
-        <a href="{{ url_for('web.halaman_mitra') }}" data-mitra="{{ m }}" title="Koneksi ke {{ m }}"><span class="titik">{{ m }}</span><small>memeriksa</small></a>
-        {% endfor %}
-      </div>
-    </div>
-  </header>
-  <div class="badan">
-    <aside class="rel-ikon" aria-label="Integrasi dan akun">
-      {% for grup, isi in menu[1:] %}
-      <nav class="grup" aria-label="{{ grup }}">
-        {% for kunci, label, endpoint in isi %}
-        <a href="{{ url_for(endpoint) }}" title="{{ label }}" aria-label="{{ label }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>
-          {{ ikon(kunci) }}{% if lencana_nav.get(kunci) %}<em class="hitung {{ 'gagal' if kunci == 'log' }}">{{ lencana_nav[kunci] }}</em>{% endif %}
-        </a>
-        {% endfor %}
-      </nav>
+  </nav>
+  {% endfor %}
+  <div class="sisi-bawah">
+    <div class="sisi-koneksi" id="sinyal" aria-live="polite" aria-label="Status koneksi mitra">
+      <p>Koneksi mitra</p>
+      {% for m in ['SCM', 'HRM', 'Keuangan'] %}
+      <a href="{{ url_for('web.halaman_mitra') }}" data-mitra="{{ m }}" title="Koneksi ke {{ m }}"><span class="titik">{{ m }}</span><small>memeriksa</small></a>
       {% endfor %}
-      <div class="bawah">
-        <form class="sebaris" method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
-          <button class="ik-btn" type="submit" title="Reset data demo" aria-label="Reset data demo">{{ ikon('reset') }}</button>
-        </form>
-        <form class="sebaris" method="post" action="{{ url_for('masuk.keluar') }}">
-          <button class="ik-btn" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}" aria-label="Keluar">{{ ikon('keluar') }}</button>
-        </form>
-      </div>
-    </aside>
-    <main class="utama">
-      {% block isi %}{% endblock %}
-    </main>
+    </div>
+    <form method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
+      <button class="sisi-aksi" type="submit">{{ ikon('reset') }}<span>Reset data demo</span></button>
+    </form>
+    <div class="sisi-akun">
+      <span class="avatar">{{ (session.get('staf') or 'T')[:1]|upper }}</span>
+      <span><b>{{ (session.get('staf') or 'tim')|capitalize }}</b><small>Periode {{ periode }}</small></span>
+      <form method="post" action="{{ url_for('masuk.keluar') }}"><button class="ik-btn" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}" aria-label="Keluar">{{ ikon('keluar') }}</button></form>
+    </div>
   </div>
+ </aside>
+ <div class="kolom">
+  <header class="atas2"><h1>{% block h1 %}{% endblock %}</h1><span class="periode" title="Periode berjalan">{{ periode }}</span></header>
+  <main class="utama">
+    {% block isi %}{% endblock %}
+  </main>
  </div>
 </div>
 {% for kategori, pesan in get_flashed_messages(with_categories=true) %}

@@ -900,3 +900,66 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 .rangka .rel-ikon a[aria-current="page"] { background: #fff; color: #26272b; }
 .rangka .rel-ikon .grup + .grup, .rangka .rel-ikon .bawah { border-top-color: #3a3b40; }
 .rangka .rel-ikon .hitung { box-shadow: 0 0 0 2px #26272b; }
+
+/* ---- Gaya Brisk: sidebar putih bertuliskan menu, header tipis, kartu putih bergaris ---- */
+.rangka.brisk { --latar: #fff; --panel: #f4f5f7; --kartu: #fff; --garis: #e6e8ec; --garis-kuat: #d5d8de;
+  --teks: #161a23; --teks-2: #4b5262; --teks-3: #7b8190; --aksen: #16181d; --aksen-tua: #16181d; --aksen-lembut: #eef0f4;
+  --r-kartu: 10px; --bayang: 0 1px 2px rgb(16 24 40 / 0.05);
+  display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; padding: 0; background: #fff; }
+.brisk .sisi { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 16px 14px; border-right: 1px solid var(--garis); background: #fff; }
+.brisk .sisi-merek { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; text-decoration: none; color: var(--teks); }
+.brisk .sisi-merek .logo { width: 34px; height: 34px; border-radius: 9px; background: #1c2d78; color: #fff; display: grid; place-items: center; flex: none; }
+.brisk .sisi-merek .logo svg { width: 18px; height: 18px; color: #fff; }
+.brisk .sisi-merek b { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.brisk .sisi-merek small { display: block; font-size: 12px; color: var(--teks-3); }
+.brisk .sisi-grup { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--garis); margin-bottom: 4px; }
+.brisk .sisi-grup:nth-of-type(2) { border-bottom: 0; }
+.brisk .sisi-judul { margin: 6px 8px 4px; font-size: 11.5px; font-weight: 500; color: var(--teks-3); }
+.brisk .sisi-grup a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 8px; color: var(--teks-2); text-decoration: none; font-size: 14px; font-weight: 500; transition: background-color 0.15s, color 0.15s; }
+.brisk .sisi-grup a:hover { background: var(--panel); color: var(--teks); }
+.brisk .sisi-grup a[aria-current="page"] { background: var(--panel); color: var(--teks); font-weight: 600; }
+.brisk .sisi-grup a svg.ik { width: 18px; height: 18px; flex: none; color: #70778a; }
+.brisk .sisi-grup a[aria-current="page"] svg.ik { color: var(--teks); }
+.brisk .sisi .hitung { position: static; margin-left: auto; min-width: 20px; height: 20px; box-shadow: none; font-size: 11px; }
+.brisk .sisi-bawah { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.brisk .sisi-koneksi { padding: 12px; border-radius: 10px; background: var(--panel); display: grid; gap: 8px; }
+.brisk .sisi-koneksi p { margin: 0; font-size: 12.5px; font-weight: 600; }
+.brisk .sisi-koneksi a { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-decoration: none; color: var(--teks); font-size: 13px; }
+.brisk .sisi-koneksi small { font-size: 11.5px; color: var(--teks-3); text-align: right; }
+.brisk .sisi-aksi { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--teks-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.brisk .sisi-aksi:hover { background: var(--panel); color: var(--teks); }
+.brisk .sisi-aksi svg.ik { width: 18px; height: 18px; color: #70778a; }
+.brisk .sisi-akun { display: flex; align-items: center; gap: 10px; padding: 12px 6px 0; border-top: 1px solid var(--garis); }
+.brisk .sisi-akun .avatar { width: 34px; height: 34px; border-radius: 50%; background: #e3e8f5; color: #1c2d78; display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
+.brisk .sisi-akun > span:nth-child(2) { flex: 1; min-width: 0; }
+.brisk .sisi-akun b { display: block; font-size: 13.5px; font-weight: 600; }
+.brisk .sisi-akun small { display: block; font-size: 12px; color: var(--teks-3); }
+.brisk .sisi-akun form { margin: 0; }
+.brisk .sisi-akun .ik-btn { width: 32px; height: 32px; border-radius: 8px; color: var(--teks-2); }
+.brisk .sisi-akun .ik-btn:hover { background: var(--panel); }
+.brisk .kolom { min-width: 0; display: flex; flex-direction: column; }
+.brisk .atas2 { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 32px; border-bottom: 1px solid var(--garis); }
+.brisk .atas2 h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.brisk .atas2 .periode { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; background: var(--panel); font-size: 12.5px; font-weight: 500; color: var(--teks-2); }
+.brisk .utama { padding: 28px 32px 48px; }
+/* kartu dan angka: putih, bergaris, tanpa warna pastel */
+.brisk .rk-k, .brisk .rk-k.t1, .brisk .rk-k.t2, .brisk .rk-k.t3, .brisk .rk-k.t4 { background: #fff; border: 1px solid var(--garis) !important; }
+.brisk .rk-k small, .brisk .rk-k em { color: var(--teks-2); }
+.brisk .rk-cek { background: #fff; box-shadow: inset 0 0 0 1px var(--garis-kuat); height: 28px; border-radius: 6px; padding: 0 12px; }
+.brisk .rk-cek:hover { background: var(--teks); color: #fff; box-shadow: none; }
+.brisk .lencana.ok { color: #1d7347; }
+.brisk .rk-b:nth-child(1) .rk-tr i, .brisk .rk-tr i { background: #14295f; }
+.brisk .rk-b:nth-child(2) .rk-tr i { background: #1f4a9c; } .brisk .rk-b:nth-child(3) .rk-tr i { background: #2f77c4; }
+.brisk .rk-b:nth-child(4) .rk-tr i { background: #6fb1e0; } .brisk .rk-b:nth-child(5) .rk-tr i { background: #b8c4d6; }
+.brisk .batang-garis i { background: #f58a4e; }
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu) { background: #16181d; }
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu):hover { background: #2b2f38; }
+.brisk .tombol.gelap { background: #16181d; }
+.brisk .saring.aktif { background: #16181d; }
+@media (max-width: 900px) {
+  .rangka.brisk { grid-template-columns: minmax(0, 1fr); }
+  .brisk .sisi { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: 0; border-bottom: 1px solid var(--garis); }
+  .brisk .sisi-grup { flex-direction: row; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+  .brisk .sisi-judul, .brisk .sisi-bawah { display: none; }
+  .brisk .atas2, .brisk .utama { padding-left: 16px; padding-right: 16px; }
+}
