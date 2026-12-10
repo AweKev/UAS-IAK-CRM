@@ -1,31 +1,34 @@
 {% extends "base.html" %}
 {% block judul %}Log API{% endblock %}
-{% block h1 %}Log API dan antrean Kirim ulang{% endblock %}
+{% block h1 %}Log API{% endblock %}
 {% block isi %}
-<div class="grid grid-cols-3 gap-4">
-  {% for k in koneksi %}
-  <div class="kartu flex items-center justify-between"><span>{{ k.nama }}</span>{{ lencana(('online · ' ~ k.ms ~ ' ms') if k.online else k.pesan, 'ok' if k.online else 'gagal') }}</div>
-  {% endfor %}
+<div class="kepala">
+  <div><h2>Log API</h2><p>Setiap panggilan masuk dan keluar: kapan, ke siapa, hasilnya, dan alasan bila gagal</p></div>
 </div>
-{% if antre %}
-<section class="kartu">
-  <h2 class="font-semibold mb-3">Panggilan gagal (bisa dikirim ulang)</h2>
-  {% for a in antre %}
-  <div class="flex items-center justify-between py-1.5 text-sm">
-    <div><span class="font-mono text-xs">{{ a.mitra }} {{ a.metode }} {{ a.endpoint }}</span> · {{ a.ref }}
-      <div class="text-xs text-status-error-text">{{ a.alasan_error }} · percobaan {{ a.percobaan }}</div></div>
-    <form method="post" action="{{ url_for('web.kirim_ulang', antre_id=a.id) }}"><button class="tombol">Kirim ulang</button></form>
-  </div>
-  {% endfor %}
+<section class="kartu muncul">
+  <div class="judul-kartu"><h3>Gagal terkirim</h3>{% if antre %}{{ lencana(antre|length ~ ' menunggu', 'gagal') }}{% endif %}</div>
+  <p class="ket">Kirim ulang memakai ref dan isi yang sama, jadi sistem tujuan menjawab 409 bila data sebenarnya sudah sampai</p>
+  <ul class="baris-list">
+    {% for a in antre %}
+    <li>
+      <span class="tumbuh"><span>{{ a.metode }} {{ a.endpoint }}</span><span class="kecil">{{ a.mitra }}, ref {{ a.ref }}, {{ a.percobaan }} kali dicoba. {{ a.alasan_error }}</span></span>
+      <form class="sebaris" method="post" action="{{ url_for('web.kirim_ulang', antre_id=a.id) }}"><button class="tombol kecil" type="submit">{{ ikon('kirim') }}Kirim ulang</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if not antre %}<p class="kosong">Tidak ada panggilan yang gagal</p>{% endif %}
 </section>
-{% endif %}
-<div class="kartu overflow-x-auto"><table class="tabel">
-  <thead><tr><th>Waktu</th><th>Arah</th><th>Mitra</th><th>Endpoint</th><th>Kode</th><th>Hasil</th><th>Alasan</th><th>ms</th></tr></thead>
-  <tbody>
-  {% for l in log %}
-  <tr><td class="font-mono text-xs">{{ l.waktu }}</td><td>{{ l.arah }}</td><td>{{ l.mitra }}</td><td class="font-mono text-xs">{{ l.endpoint }}</td>
-      <td>{{ l.status_code }}</td><td>{{ lencana(l.hasil, 'ok' if l.hasil == 'sukses' else 'gagal') }}</td>
-      <td class="text-xs text-on-surface-muted">{{ l.alasan_error or '' }}</td><td>{{ l.durasi_ms }}</td></tr>
-  {% else %}<tr><td colspan="8" class="text-on-surface-muted">Belum ada panggilan.</td></tr>{% endfor %}
-  </tbody></table></div>
+<section class="kartu tabel jarak muncul">
+  <div class="judul-kartu"><h3>Semua panggilan</h3><span class="kecil">100 terakhir, terbaru di atas</span></div>
+  <div class="tabel-gulir"><table>
+    <thead><tr><th>Waktu</th><th>Arah</th><th>Sistem</th><th>Endpoint</th><th>Kode</th><th>Alasan gagal</th><th class="kanan">Durasi</th></tr></thead>
+    <tbody>
+    {% for l in log %}
+    <tr><td class="kode">{{ l.waktu|replace('T', ' ') }}</td><td>{{ l.arah|capitalize }}</td><td>{{ l.mitra or '' }}</td><td>{{ l.endpoint }}</td>
+        <td>{{ lencana(l.status_code, 'ok' if l.hasil in ('sukses', 'berhasil') else 'gagal') }}</td>
+        <td class="alasan">{{ l.alasan_error or '' }}</td><td class="kanan kode">{{ l.durasi_ms }} ms</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% if not log %}<p class="kosong">Belum ada panggilan sejak reset</p>{% endif %}
+</section>
 {% endblock %}

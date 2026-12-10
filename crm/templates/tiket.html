@@ -1,41 +1,58 @@
 {% extends "base.html" %}
 {% block judul %}Tiket{% endblock %}
-{% block h1 %}Tiket dan SLA{% endblock %}
+{% block h1 %}Tiket{% endblock %}
 {% block isi %}
-<form method="post" action="{{ url_for('web.buat_tiket') }}" class="kartu flex flex-wrap items-end gap-3">
-  <label class="text-sm">Pelanggan<br><select class="isian" name="pelanggan_id">
-    {% for p in pelanggan %}{% if p.langganan_id %}<option value="{{ p.pelanggan_id }}">{{ p.pelanggan_id }} · {{ p.nama }}</option>{% endif %}{% endfor %}
-  </select></label>
-  <label class="text-sm">Judul<br><input class="isian w-72" name="judul" required></label>
-  <label class="text-sm">Prioritas<br><select class="isian" name="prioritas">
-    {% for k, h in sla_hari.items() %}<option value="{{ k }}" {{ 'selected' if k == 'normal' }}>{{ k|capitalize }} ({{ h }} hari)</option>{% endfor %}
-  </select></label>
-  <button class="tombol" type="submit">Buat tiket</button>
-</form>
-{% for t in baris %}
-<section class="kartu">
-  <div class="flex items-start justify-between gap-4">
-    <div>
-      <div class="font-mono text-xs text-on-surface-muted">{{ t.tiket_id }} · {{ t.nama_pelanggan }}</div>
-      <div class="font-medium">{{ t.judul }}</div>
-      <div class="text-sm text-on-surface-muted mt-1">Prioritas {{ t.prioritas }} · tenggat {{ t.tenggat_sla }}
-        {% if t.tugas_id %}· tugas HRM <span class="font-mono">{{ t.tugas_id }}</span>{% endif %}</div>
-    </div>
-    <div class="flex flex-col items-end gap-2">
-      <div class="flex gap-2">
-        {{ lencana(t.label_sla, {'dalam_sla': 'ok', 'mendekati_tenggat': 'tunggu', 'terlambat': 'gagal', 'selesai': 'mati'}[t.tanda_sla]) }}
-        {{ lencana(t.status, {'terbuka': 'tunggu', 'ditangani': 'ok', 'selesai': 'mati'}[t.status]) }}
-      </div>
-      <div class="flex gap-2">
-        <form method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='eskalasi') }}"><button class="tombol" {{ '' if t.bisa_eskalasi else 'disabled' }}>Eskalasi ke support</button></form>
-        {% if t.tugas_id %}<form method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='segarkan') }}"><button class="tombol tombol-pelan">Segarkan status</button></form>{% endif %}
-        {% if t.status != 'selesai' %}<form method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='tutup') }}"><button class="tombol tombol-pelan">Tutup tiket</button></form>{% endif %}
-      </div>
-    </div>
-  </div>
-  <ol class="mt-3 text-xs text-on-surface-muted border-t border-border pt-2 flex flex-col gap-0.5">
-    {% for r in riwayat[t.tiket_id] %}<li>{{ r.waktu }} · {{ r.status_lama or 'baru' }} → {{ r.status_baru }}</li>{% endfor %}
-  </ol>
+<div class="kepala">
+  <div><h2>Tiket</h2><p>CRM mencatat keluhan, karyawan support yang dipilih HRM yang menanganinya. Eskalasi hanya sekali per tiket</p></div>
+</div>
+<section class="kartu muncul">
+  <h3>Buat tiket</h3>
+  <p class="ket">Tenggat SLA dihitung dari prioritas: tinggi 1 hari, normal 3 hari, rendah 7 hari</p>
+  <form method="post" action="{{ url_for('web.buat_tiket') }}" class="formulir jarak">
+    <label>Pelanggan<select name="pelanggan_id">
+      {% for p in pelanggan %}{% if p.langganan_id %}<option value="{{ p.pelanggan_id }}">{{ p.nama }} ({{ p.pelanggan_id }})</option>{% endif %}{% endfor %}
+    </select></label>
+    <label>Keluhan<input class="lebar" name="judul" required autocomplete="off" placeholder="Lagu tidak bisa diputar"></label>
+    <label>Prioritas<select name="prioritas">
+      {% for k, h in sla_hari.items() %}<option value="{{ k }}" {{ 'selected' if k == 'normal' }}>{{ k|capitalize }}, {{ h }} hari</option>{% endfor %}
+    </select></label>
+    <button class="tombol" type="submit">{{ ikon('tambah') }}Buat tiket</button>
+  </form>
 </section>
-{% endfor %}
+<section class="kartu tabel jarak muncul">
+  <div class="judul-kartu"><h3>Semua tiket</h3><span class="kecil">{{ baris|selectattr('status', 'ne', 'selesai')|list|length }} belum selesai</span></div>
+  <div class="tabel-gulir"><table>
+    <thead><tr><th>Tiket</th><th>Prioritas</th><th>Tenggat SLA</th><th>Status</th><th>Ditangani</th><th></th></tr></thead>
+    <tbody>
+    {% for t in baris %}
+    <tr class="{{ 'redup' if t.status == 'selesai' }}">
+      <td>{{ t.judul }}<span class="sub">{{ t.tiket_id }}, {{ t.nama_pelanggan }}</span>
+        {% if riwayat[t.tiket_id] %}<details><summary>Riwayat status</summary><ol>
+          {% for r in riwayat[t.tiket_id] %}<li>{{ r.waktu|replace('T', ' ') }}, {{ r.status_lama or 'dibuat' }} menjadi {{ r.status_baru }}</li>{% endfor %}
+        </ol></details>{% endif %}</td>
+      <td>{{ (t.prioritas or 'normal')|capitalize }}</td>
+      <td>{{ status(t.tenggat_sla, {'dalam_sla': 'ok', 'mendekati_tenggat': 'tunggu', 'terlambat': 'gagal'}.get(t.tanda_sla, '')) }}<span class="sub">{{ t.label_sla }}</span></td>
+      <td>{{ lencana(t.status|capitalize, {'terbuka': 'tunggu', 'ditangani': 'ok'}.get(t.status, '')) }}</td>
+      <td>{% if t.tugas_id %}<span data-karyawan="{{ t.karyawan_id or '' }}">{{ t.karyawan_id or '' }}</span><span class="sub">{{ t.tugas_id }} di HRM</span>{% else %}<span class="kecil">Belum dieskalasi</span>{% endif %}</td>
+      <td class="kanan"><div class="aksi kanan-aksi">
+        {% if t.bisa_eskalasi %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='eskalasi') }}"><button class="tombol kecil" type="submit">Eskalasi ke support</button></form>{% endif %}
+        {% if t.tugas_id and t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='segarkan') }}"><button class="tombol kedua kecil" type="submit">Cek status</button></form>{% endif %}
+        {% if t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='tutup') }}"><button class="tombol kedua kecil" type="submit">Tutup</button></form>{% endif %}
+      </div></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}
+{% block skrip %}
+<script>
+// Nama karyawan diminta ke HRM setelah halaman tampil (GET /v1/karyawan/{id} lewat server CRM)
+document.querySelectorAll('[data-karyawan]').forEach(function (el) {
+  var id = el.getAttribute('data-karyawan');
+  if (!id) return;
+  fetch('{{ url_for("web.nama_karyawan", karyawan_id="__id__") }}'.replace('__id__', encodeURIComponent(id)))
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d.ok) el.textContent = d.nama; });
+});
+</script>
 {% endblock %}

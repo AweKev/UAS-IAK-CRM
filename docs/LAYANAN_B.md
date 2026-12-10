@@ -55,7 +55,7 @@ Data di mockup itu data contoh buatan AI. Saat disambungkan, beberapa hal ini ha
 Kode B dan tes memakai nama kolom persis ERD proposal (lihat `tests/b_bantu.py` → `SKEMA`). Supaya langsung tersambung:
 1. Fungsi koneksi mengembalikan `sqlite3.Connection` dengan `row_factory = sqlite3.Row`.
 2. `panggilan_keluar.status` menerima **`draf`, `gagal`, `terkirim`**. Nilai `draf` dipakai untuk rekap putar yang belum dikirim.
-3. `log_api.endpoint` berisi metode + path, misalnya `POST /v1/invoice`. Mohon log masuk pakai format yang sama, dengan `arah` = `masuk`/`keluar` dan `hasil` = `berhasil`/`gagal`.
+3. `log_api.endpoint` berisi metode + path, misalnya `POST /v1/invoice`. Mohon log masuk pakai format yang sama, dengan `arah` = `masuk`/`keluar` dan `hasil` = `sukses`/`gagal`.
 4. `riwayat_tiket.status_lama` boleh NULL (baris pertama saat tiket dibuat).
 5. `tiket.prioritas`: `tinggi`/`normal`/`rendah`. Seed tiket tidak punya `prioritas`/`dibuat_pada`, jadi isi default `normal` + tanggal reset. `crm/layanan/tiket.py` sudah punya `SLA_HARI` dan `tenggat_sla()` yang bisa dipakai `fitur_sla.py`.
 6. `kampanye.jumlah_sasaran` diisi segmentasi (Fitur A). Selama masih NULL, `kirim_kampanye` menolak dengan pesan yang jelas.

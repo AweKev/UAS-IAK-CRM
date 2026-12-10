@@ -3,177 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block judul %}CRM Musik{% endblock %} — CRM Musik</title>
-  <style>
-  :root { color-scheme: dark; --c-primary:37 99 235;--c-on-primary:255 255 255;--c-primary-subtle:30 41 59;--c-on-primary-subtle:96 165 250;--c-radiant:219 39 119;--c-on-radiant:255 255 255;--c-surface:18 16 14;--c-on-surface:250 248 245;--c-surface-card:34 31 28;--c-on-surface-card:250 248 245;--c-surface-subtle:46 42 38;--c-on-surface-subtle:231 229 228;--c-on-surface-muted:168 162 158;--c-border:56 51 46;--c-border-strong:74 68 62;--c-status-active-bg:5 46 22;--c-status-active-text:74 222 128;--c-status-active-dot:34 197 94;--c-status-pending-bg:69 26 3;--c-status-pending-text:251 191 36;--c-status-pending-dot:245 158 11;--c-status-pending-row:38 30 20;--c-status-error-bg:69 10 10;--c-status-error-text:252 165 165;--c-status-error-dot:239 68 68;--c-status-stopped-bg:46 42 38;--c-status-stopped-text:214 211 209;--c-status-stopped-dot:168 162 158;--c-terminal-bg:26 23 21;--c-terminal-header:38 34 30;--c-terminal-text:245 245 244;--c-terminal-muted:168 162 158;--c-terminal-success:74 222 128;--c-terminal-error:248 113 113;--c-terminal-border:56 51 46; }
-  :root[data-theme="light"] { color-scheme: light; --c-primary:37 99 235;--c-on-primary:255 255 255;--c-primary-subtle:219 234 254;--c-on-primary-subtle:29 78 216;--c-radiant:219 39 119;--c-on-radiant:255 255 255;--c-surface:246 244 241;--c-on-surface:28 25 23;--c-surface-card:255 255 255;--c-on-surface-card:28 25 23;--c-surface-subtle:236 233 228;--c-on-surface-subtle:41 37 36;--c-on-surface-muted:107 100 93;--c-border:221 216 209;--c-border-strong:196 189 180;--c-status-active-bg:220 252 231;--c-status-active-text:22 101 52;--c-status-active-dot:22 163 74;--c-status-pending-bg:254 243 199;--c-status-pending-text:146 64 14;--c-status-pending-dot:217 119 6;--c-status-pending-row:254 249 231;--c-status-error-bg:254 226 226;--c-status-error-text:153 27 27;--c-status-error-dot:220 38 38;--c-status-stopped-bg:231 229 228;--c-status-stopped-text:68 64 60;--c-status-stopped-dot:120 113 108;--c-terminal-bg:26 23 21;--c-terminal-header:38 34 30;--c-terminal-text:245 245 244;--c-terminal-muted:168 162 158;--c-terminal-success:74 222 128;--c-terminal-error:248 113 113;--c-terminal-border:56 51 46; }
-</style>
-  <script>
-    (function () { // pilih tema sebelum halaman digambar, supaya tidak berkedip
-      var t = null;
-      try { t = localStorage.getItem('crm-tema'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': 'rgb(var(--c-primary) / <alpha-value>)',
-        'on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
-        'primary-subtle': 'rgb(var(--c-primary-subtle) / <alpha-value>)',
-        'on-primary-subtle': 'rgb(var(--c-on-primary-subtle) / <alpha-value>)',
-        'radiant': 'rgb(var(--c-radiant) / <alpha-value>)',
-        'on-radiant': 'rgb(var(--c-on-radiant) / <alpha-value>)',
-        'surface': 'rgb(var(--c-surface) / <alpha-value>)',
-        'on-surface': 'rgb(var(--c-on-surface) / <alpha-value>)',
-        'surface-card': 'rgb(var(--c-surface-card) / <alpha-value>)',
-        'on-surface-card': 'rgb(var(--c-on-surface-card) / <alpha-value>)',
-        'surface-subtle': 'rgb(var(--c-surface-subtle) / <alpha-value>)',
-        'on-surface-subtle': 'rgb(var(--c-on-surface-subtle) / <alpha-value>)',
-        'on-surface-muted': 'rgb(var(--c-on-surface-muted) / <alpha-value>)',
-        'border': 'rgb(var(--c-border) / <alpha-value>)',
-        'border-strong': 'rgb(var(--c-border-strong) / <alpha-value>)',
-        'status-active-bg': 'rgb(var(--c-status-active-bg) / <alpha-value>)',
-        'status-active-text': 'rgb(var(--c-status-active-text) / <alpha-value>)',
-        'status-active-dot': 'rgb(var(--c-status-active-dot) / <alpha-value>)',
-        'status-pending-bg': 'rgb(var(--c-status-pending-bg) / <alpha-value>)',
-        'status-pending-text': 'rgb(var(--c-status-pending-text) / <alpha-value>)',
-        'status-pending-dot': 'rgb(var(--c-status-pending-dot) / <alpha-value>)',
-        'status-pending-row': 'rgb(var(--c-status-pending-row) / <alpha-value>)',
-        'status-error-bg': 'rgb(var(--c-status-error-bg) / <alpha-value>)',
-        'status-error-text': 'rgb(var(--c-status-error-text) / <alpha-value>)',
-        'status-error-dot': 'rgb(var(--c-status-error-dot) / <alpha-value>)',
-        'status-stopped-bg': 'rgb(var(--c-status-stopped-bg) / <alpha-value>)',
-        'status-stopped-text': 'rgb(var(--c-status-stopped-text) / <alpha-value>)',
-        'status-stopped-dot': 'rgb(var(--c-status-stopped-dot) / <alpha-value>)',
-        'terminal-bg': 'rgb(var(--c-terminal-bg) / <alpha-value>)',
-        'terminal-header': 'rgb(var(--c-terminal-header) / <alpha-value>)',
-        'terminal-text': 'rgb(var(--c-terminal-text) / <alpha-value>)',
-        'terminal-muted': 'rgb(var(--c-terminal-muted) / <alpha-value>)',
-        'terminal-success': 'rgb(var(--c-terminal-success) / <alpha-value>)',
-        'terminal-error': 'rgb(var(--c-terminal-error) / <alpha-value>)',
-        'terminal-border': 'rgb(var(--c-terminal-border) / <alpha-value>)',
-      },
-      borderRadius: {
-        'sm': '8px',
-        'DEFAULT': '12px',
-        'md': '14px',
-        'lg': '20px',
-        'xl': '28px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '12px',
-        'gutter-lg': '16px',
-        'gutter-xl': '24px',
-        'section': '32px',
-        'page-margin': '24px',
-      },
-      fontFamily: {
-        'metric': ['"Inter"', 'sans-serif'],
-        'headline': ['"Inter"', 'sans-serif'],
-        'body': ['"Inter"', 'sans-serif'],
-        'label': ['"Inter"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace'],
-      },
-      fontSize: {
-        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
-        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
-        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
-        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
-        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
-        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'state-change': '100ms',
-        'surface-enter': '200ms',
-        'surface-exit': '150ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'surface-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <title>{% block judul %}CRM{% endblock %}, CRM Musik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="{{ url_for('static', filename='app.css') }}" rel="stylesheet">
+  <script>try { if (localStorage.getItem('crm-lipat') === '1') document.documentElement.classList.add('dilipat'); } catch (e) {}</script>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
-{% macro lencana(teks, jenis) -%}
-  {% set kelas = {'ok': 'bg-status-active-bg text-status-active-text', 'tunggu': 'bg-status-pending-bg text-status-pending-text',
-                  'gagal': 'bg-status-error-bg text-status-error-text', 'mati': 'bg-status-stopped-bg text-status-stopped-text'}[jenis] %}
-  <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ kelas }}">{{ teks }}</span>
+<body>
+{% macro status(teks, jenis) -%}<span class="titik {{ jenis }}">{{ teks }}</span>{%- endmacro %}
+{% macro lencana(teks, jenis) -%}<span class="lencana {{ jenis }}">{{ teks }}</span>{%- endmacro %}
+{% macro rupiah(n) -%}Rp{{ '{:,}'.format(n or 0).replace(',', '.') }}{%- endmacro %}
+{% macro ikon(nama) -%}
+{%- set p = {
+  'ringkasan': '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  'pelanggan': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'katalog': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  'tutup': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  'tiket': '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+  'segmentasi': '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  'mitra': '<path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  'log': '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  'lipat': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+  'reset': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  'buka': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  'centang': '<path d="M20 6 9 17l-5-5"/>',
+  'tambah': '<path d="M12 5v14M5 12h14"/>',
+  'kirim': '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  'putar': '<path d="m6 3 14 9-14 9V3z"/>',
+  'keuangan': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  'hrm': '<circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/>',
+  'scm': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  'masuk': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>'
+} -%}
+<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{{ p[nama]|safe }}</svg>
 {%- endmacro %}
-<div class="flex gap-6 p-6 max-w-[1280px] mx-auto">
-  <aside class="w-[232px] shrink-0 flex flex-col gap-4" aria-label="Navigasi">
-    <div class="bg-surface-card border border-border rounded-xl p-4 flex flex-col gap-3 sticky top-6">
-      <div class="flex items-center justify-between pb-2 border-b border-border">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">graphic_eq</span></div>
-          <span class="font-semibold text-lg">CRM</span>
-        </div>
-        <span class="font-mono text-xs text-on-surface-muted">{{ periode }}</span>
-      </div>
-      <nav class="flex flex-col gap-1">
-        {% for kunci, label, ikon, endpoint in menu %}
-        <a href="{{ url_for(endpoint) }}" {% if halaman == kunci %}aria-current="page"{% endif %}
-           class="flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors {{ 'bg-surface-subtle text-on-surface' if halaman == kunci else 'text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface' }}">
-          <span class="material-symbols-outlined text-[18px]">{{ ikon }}</span><span>{{ label }}</span>
+<div class="rangka">
+  <aside class="sisi" aria-label="Navigasi">
+    <div class="merek">
+      <span class="logo">{{ ikon('katalog') }}</span>
+      <div><b>CRM Musik</b><small>Kelompok 9</small></div>
+      <button class="lipat" type="button" id="lipat" aria-label="Lipat atau buka bilah samping" title="Lipat bilah samping">{{ ikon('lipat') }}</button>
+    </div>
+    <div class="nav" id="nav">
+      <span class="rel" id="rel" aria-hidden="true"></span>
+      {% for grup, isi in menu %}
+      <nav class="grup" aria-label="{{ grup }}">
+        <p>{{ grup }}</p>
+        {% for kunci, label, endpoint in isi %}
+        <a href="{{ url_for(endpoint) }}" title="{{ label }}" data-kunci="{{ kunci }}" {% if halaman == kunci %}aria-current="page"{% endif %}>
+          {{ ikon(kunci) }}<span>{{ label }}</span>
+          {% if lencana_nav.get(kunci) %}<em class="hitung {{ 'gagal' if kunci == 'log' }}">{{ lencana_nav[kunci] }}</em>{% endif %}
         </a>
         {% endfor %}
       </nav>
-      <button type="button" id="tombol-tema" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors border-t border-border mt-1 pt-3" aria-label="Ganti tema terang atau gelap">
-        <span class="material-symbols-outlined text-[18px]" id="ikon-tema">light_mode</span><span id="label-tema">Tema terang</span>
-      </button>
+      {% endfor %}
+    </div>
+    <div class="demo-kartu">
+      <p>Skenario demo bagian CRM</p>
+      <small>{{ demo_selesai }} dari {{ demo_total }} langkah selesai</small>
+      <div class="bar"><i style="--p: {{ (demo_selesai / demo_total * 100)|round }}%"></i></div>
+      <a href="{{ url_for('web.ringkasan') }}">Lihat jalannya demo</a>
     </div>
   </aside>
-  <main class="flex-1 min-w-0 flex flex-col gap-5">
-    <h1 class="text-2xl font-semibold tracking-tight">{% block h1 %}{% endblock %}</h1>
-    {% for kategori, pesan in get_flashed_messages(with_categories=true) %}
-      <div role="status" class="rounded-lg border px-4 py-3 text-sm {{ 'bg-status-active-bg border-status-active-dot/40 text-status-active-text' if kategori == 'ok' else 'bg-status-error-bg border-status-error-dot/40 text-status-error-text' }}">{{ pesan }}</div>
-    {% endfor %}
-    {% block isi %}{% endblock %}
-  </main>
+
+  <div class="kolom">
+    <header class="atas">
+      <h1>{% block h1 %}{% endblock %}</h1>
+      <span class="periode">Periode {{ periode }}</span>
+      <div class="mitra-pil" id="sinyal" aria-live="polite">
+        {% for m in ['SCM', 'HRM', 'Keuangan'] %}
+        <a href="{{ url_for('web.halaman_mitra') }}" data-mitra="{{ m }}"><span class="titik">{{ m }}</span><small>memeriksa</small></a>
+        {% endfor %}
+      </div>
+      <form class="sebaris" method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
+        <button class="tombol kedua kecil" type="submit">{{ ikon('reset') }}Reset data demo</button>
+      </form>
+    </header>
+    <main class="utama">
+      {% block isi %}{% endblock %}
+    </main>
+  </div>
 </div>
+{% for kategori, pesan in get_flashed_messages(with_categories=true) %}
+<p class="toast {{ kategori }}" role="status">{{ pesan }}</p>
+{% endfor %}
 <script>
 (function () {
-  var akar = document.documentElement, tombol = document.getElementById('tombol-tema');
-  function tampil() {
-    var gelap = akar.getAttribute('data-theme') === 'dark';
-    document.getElementById('ikon-tema').textContent = gelap ? 'light_mode' : 'dark_mode';
-    document.getElementById('label-tema').textContent = gelap ? 'Tema terang' : 'Tema gelap';
+  var akar = document.documentElement;
+  // Bilah samping: rel aktif bergeser dari menu sebelumnya ke menu sekarang
+  var nav = document.getElementById('nav'), rel = document.getElementById('rel');
+  function posisi(el) { return el.offsetTop + (el.offsetHeight - 40) / 2; }
+  var aktif = nav.querySelector('a[aria-current="page"]');
+  if (aktif) {
+    var lalu = null;
+    try { lalu = sessionStorage.getItem('crm-rel'); } catch (e) {}
+    var asal = lalu && nav.querySelector('a[data-kunci="' + lalu + '"]');
+    rel.style.transition = 'none';
+    rel.style.setProperty('--y', posisi(asal || aktif) + 'px');
+    rel.classList.add('siap');
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      rel.style.transition = '';
+      rel.style.setProperty('--y', posisi(aktif) + 'px');
+    }); });
+    try { sessionStorage.setItem('crm-rel', aktif.dataset.kunci); } catch (e) {}
   }
-  tombol.addEventListener('click', function () {
-    var baru = akar.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    akar.setAttribute('data-theme', baru);
-    try { localStorage.setItem('crm-tema', baru); } catch (e) {}
-    tampil();
+  document.getElementById('lipat').addEventListener('click', function () {
+    var lipat = akar.classList.toggle('dilipat');
+    try { localStorage.setItem('crm-lipat', lipat ? '1' : '0'); } catch (e) {}
+    if (aktif) setTimeout(function () { rel.style.setProperty('--y', posisi(aktif) + 'px'); }, 460);
   });
-  tampil();
+  // Pesan hasil aksi hilang sendiri
+  document.querySelectorAll('.toast').forEach(function (t) {
+    setTimeout(function () { t.classList.add('pergi'); setTimeout(function () { t.remove(); }, 320); }, 4200);
+  });
+  // Lampu koneksi mitra: GET /v1/health tiap mitra lewat server CRM, diulang tiap 30 detik
+  function sinyal() {
+    fetch('{{ url_for("web.koneksi") }}').then(function (r) { return r.json(); }).then(function (data) {
+      data.forEach(function (k) {
+        document.querySelectorAll('[data-mitra="' + k.nama + '"]').forEach(function (el) {
+          var t = el.querySelector('.titik'), s = el.querySelector('small');
+          if (t) t.className = 'titik ' + (k.online ? 'ok' : 'gagal');
+          if (s) s.textContent = k.online ? (el.classList.contains('mitra-kartu') ? 'Online, ' : '') + k.ms + ' ms' : k.pesan;
+        });
+      });
+    }).catch(function () {});
+  }
+  sinyal();
+  setInterval(sinyal, 30000);
 })();
 </script>
+{% block skrip %}{% endblock %}
 </body>
 </html>

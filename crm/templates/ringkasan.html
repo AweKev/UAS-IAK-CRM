@@ -2,31 +2,100 @@
 {% block judul %}Ringkasan{% endblock %}
 {% block h1 %}Ringkasan{% endblock %}
 {% block isi %}
-<div class="grid grid-cols-3 gap-4">
-  {% for label, nilai in [('Pelanggan aktif', kartu.pelanggan_aktif), ('Langganan aktif', kartu.langganan_aktif),
-      ('Menunggu bayar', kartu.menunggu_bayar), ('Ditangguhkan', kartu.ditangguhkan),
-      ('Tiket belum selesai', kartu.tiket_terbuka), ('Antrean Kirim ulang', kartu.antrean_gagal)] %}
-  <div class="kartu"><div class="text-sm text-on-surface-muted">{{ label }}</div><div class="text-3xl font-bold mt-1">{{ nilai }}</div></div>
+<div class="kepala">
+  <div><h2>Ringkasan</h2><p>Kondisi pelanggan, tagihan, dan tiket periode {{ periode }}</p></div>
+  <div class="aksi">
+    <a class="tombol" href="{{ url_for('web.halaman_pelanggan') }}">{{ ikon('tambah') }}Daftarkan langganan</a>
+    <a class="tombol kedua" href="{{ url_for('web.halaman_tiket') }}">{{ ikon('tiket') }}Buat tiket</a>
+  </div>
+</div>
+
+<div class="grid g4 muncul">
+  {% for judul, nilai, ket, url, gaya in [
+      ('Langganan aktif', kartu.langganan_aktif, kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'utama-angka'),
+      ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'perlu' if kartu.menunggu_bayar else ''),
+      ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), ''),
+      ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'perlu' if kartu.antrean_gagal else '')] %}
+  <article class="kartu angka {{ gaya }}">
+    <h3>{{ judul }}</h3>
+    <a class="buka" href="{{ url }}" aria-label="Buka {{ judul|lower }}">{{ ikon('buka') }}</a>
+    <b data-hitung="{{ nilai }}">{{ nilai }}</b>
+    <small>{{ ket }}</small>
+  </article>
   {% endfor %}
 </div>
-<div class="grid grid-cols-2 gap-4">
+
+<div class="grid g-lebar muncul jarak">
   <section class="kartu">
-    <h2 class="font-semibold mb-3">Koneksi mitra</h2>
-    {% for k in koneksi %}
-    <div class="flex items-center justify-between py-1.5 text-sm">
-      <span>{{ k.nama }}</span>
-      <span>{{ lencana(('online · ' ~ k.ms ~ ' ms') if k.online else k.pesan, 'ok' if k.online else 'gagal') }}</span>
+    <div class="judul-kartu"><h3>Jalannya demo</h3><span class="kecil">{{ demo_selesai }} dari {{ demo_total }} selesai</span></div>
+    <p class="ket">Langkah skenario Grand Design yang dijalankan CRM. Klik untuk membuka halamannya</p>
+    <div class="jalur">
+      {% for l in jalur %}
+      <a href="{{ l.url }}" class="{{ l.keadaan }}">
+        <span class="tanda">{% if l.keadaan == 'selesai' %}{{ ikon('centang') }}{% else %}{{ l.no }}{% endif %}</span>
+        <h4>{{ l.judul }}</h4>
+        <p>{{ l.ket }}</p>
+      </a>
+      {% endfor %}
     </div>
-    {% endfor %}
   </section>
   <section class="kartu">
-    <h2 class="font-semibold mb-3">Perlu perhatian</h2>
-    {% for t in terlambat %}<div class="text-sm py-1">{{ lencana('Terlambat', 'gagal') }} {{ t.tiket_id }} · {{ t.judul }}</div>{% endfor %}
-    {% for k in kampanye %}<div class="text-sm py-1">{{ lencana('Berjalan', 'ok') }} {{ k.kampanye_id }} · {{ k.nama }}</div>{% endfor %}
-    {% if not terlambat and not kampanye %}<div class="text-sm text-on-surface-muted">Tidak ada.</div>{% endif %}
+    <h3>Tagihan periode ini</h3>
+    <p class="ket">Langganan berbayar aktif yang sudah punya invoice di Keuangan</p>
+    {% set persen = (tagihan.tertagih / tagihan.total * 100) if tagihan.total else 0 %}
+    <div class="gauge" role="img" aria-label="{{ tagihan.tertagih }} dari {{ tagihan.total }} langganan sudah ditagih">
+      <svg viewBox="0 0 260 142" aria-hidden="true">
+        <path d="M32 120a98 98 0 0 1 196 0" pathLength="100" fill="none" stroke="#f3f5f3" stroke-width="40" stroke-linecap="round"/>
+        <path class="gauge-isi" d="M32 120a98 98 0 0 1 196 0" pathLength="100" fill="none" stroke="#1d7347" stroke-width="40" stroke-linecap="round"
+              stroke-dasharray="{{ persen|round(1) }} 100" style="{{ 'display:none' if not persen }}"/>
+      </svg>
+      <div class="isi-g"><b>{{ tagihan.tertagih }}<span class="kecil">/{{ tagihan.total }}</span></b><small>{{ rupiah(tagihan.jumlah) }} tertagih</small></div>
+    </div>
+    <div class="legenda-g"><span><i style="background:#1d7347"></i>Sudah ditagih</span><span><i style="background:#e3e7e4"></i>Belum</span></div>
   </section>
 </div>
-<form method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data ke kondisi awal?')">
-  <button class="tombol tombol-pelan" type="submit">Reset data demo</button>
-</form>
+
+<div class="grid g2 muncul jarak">
+  <section class="kartu">
+    <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">Buka Log API</a></div>
+    <ul class="baris-list">
+      {% for l in log %}
+      <li>
+        <span class="tumbuh"><span>{{ l.endpoint }}</span><span class="kecil">{{ l.arah|capitalize }}, {{ l.mitra or 'tanpa klien' }}, pukul {{ l.waktu[11:16] }}</span></span>
+        {{ lencana(l.status_code, 'ok' if l.hasil in ('sukses', 'berhasil') else 'gagal') }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if not log %}<p class="kosong">Belum ada panggilan sejak reset</p>{% endif %}
+  </section>
+  <section class="kartu">
+    <h3>Perlu perhatian</h3>
+    <ul class="baris-list">
+      {% for t in terlambat %}<li><span class="tumbuh"><span>{{ t.judul }}</span><span class="kecil">{{ t.tiket_id }}, tenggat {{ t.tenggat_sla }}</span></span>{{ lencana('Lewat tenggat', 'gagal') }}</li>{% endfor %}
+      {% for k in kampanye %}<li><span class="tumbuh"><span>{{ k.nama }}</span><span class="kecil">{{ k.kampanye_id }}, berjalan sampai {{ k.berakhir }}</span></span>{{ lencana('Kampanye', 'ok') }}</li>{% endfor %}
+    </ul>
+    {% if not terlambat and not kampanye %}<p class="kosong">Semua tiket masih dalam tenggat</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block skrip %}
+<script>
+// Angka di kartu naik dari 0 sekali saat halaman dibuka
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('[data-hitung]').forEach(function (el) {
+    var akhir = +el.dataset.hitung, mulai = performance.now();
+    if (!akhir) return;
+    (function langkah(t) {
+      var p = Math.min(1, (t - mulai) / 900), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(akhir * e);
+      if (p < 1) requestAnimationFrame(langkah);
+    })(mulai);
+  });
+  var g = document.querySelector('.gauge-isi');
+  if (g) { var n = g.getAttribute('stroke-dasharray'); g.setAttribute('stroke-dasharray', '0 100');
+    g.style.transition = 'stroke-dasharray 1.2s cubic-bezier(0.65,0,0.35,1) 0.3s';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { g.setAttribute('stroke-dasharray', n); }); }); }
+})();
+</script>
 {% endblock %}

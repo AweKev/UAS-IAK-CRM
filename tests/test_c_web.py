@@ -5,7 +5,7 @@ from app import create_app
 
 CFG = {"port": 5101, "client_id_sendiri": "crm", "periode_demo": "2026-12", "timeout_detik": 1,
        "klien_masuk": {"keuangan": "s-keu", "demo": "s-demo"}, "mitra": {}}
-HALAMAN = ["/ui/", "/ui/pelanggan", "/ui/katalog", "/ui/tutup-bulan", "/ui/tiket", "/ui/segmentasi", "/ui/log"]
+HALAMAN = ["/ui/", "/ui/pelanggan", "/ui/katalog", "/ui/tutup-bulan", "/ui/tiket", "/ui/segmentasi", "/ui/mitra", "/ui/log"]
 
 
 @pytest.fixture
@@ -54,7 +54,36 @@ def test_aksi_tiket_tidak_dikenal(klien):
     assert b"tidak dikenal" in klien.post("/ui/tiket/TIK-0002/hapus", follow_redirects=True).data
 
 
-def test_tombol_tema_ada_di_semua_halaman(klien):
+def test_kerangka_ada_di_semua_halaman_tanpa_cdn_css(klien):
     for url in HALAMAN:
         h = klien.get(url).data
-        assert b'id="tombol-tema"' in h and b"crm-tema" in h and b'data-theme="light"' in h, url
+        assert b'id="sinyal"' in h and b"Reset data demo" in h, url
+        assert b"cdn.tailwindcss.com" not in h, url
+
+
+def test_lampu_koneksi_json(klien):
+    data = klien.get("/ui/koneksi").get_json()
+    assert [k["nama"] for k in data] == ["SCM", "HRM", "Keuangan"]
+    assert not any(k["online"] for k in data)  # mitra belum diisi di config
+
+
+def test_nama_karyawan_json_tanpa_hrm(klien):
+    d = klien.get("/ui/karyawan/EMP-013").get_json()
+    assert d == {"karyawan_id": "EMP-013", "ok": False, "nama": None}
+
+
+def test_tutup_bulan_rekap_kosong_ditolak_dengan_pesan(klien):
+    r = klien.post("/ui/tutup-bulan/rekap", follow_redirects=True)
+    assert "Belum ada putaran baru".encode() in r.data
+
+
+def test_jalur_demo_di_ringkasan(klien):
+    h = klien.get("/ui/").data.decode()
+    for judul in ("Berlangganan", "Putar lagu", "Tutup bulan", "Tiket support"):
+        assert judul in h
+
+
+def test_halaman_mitra_menampilkan_tiga_mitra_dan_klien(klien):
+    h = klien.get("/ui/mitra").data.decode()
+    for nama in ("Keuangan", "HRM", "SCM", "POST /v1/invoice", "keuangan", "demo"):
+        assert nama in h

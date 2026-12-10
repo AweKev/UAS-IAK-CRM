@@ -1,35 +1,51 @@
 {% extends "base.html" %}
 {% block judul %}Segmentasi{% endblock %}
-{% block h1 %}Segmentasi pelanggan dan kampanye{% endblock %}
+{% block h1 %}Segmentasi{% endblock %}
 {% block isi %}
-<div class="grid grid-cols-5 gap-3">
-  {% for segmen, jumlah in ringkas.items() %}
-  <div class="kartu"><div class="text-sm text-on-surface-muted">{{ segmen }}</div><div class="text-3xl font-bold mt-1">{{ jumlah }}</div></div>
-  {% endfor %}
+{% set total = ringkas.values()|sum %}
+<div class="kepala">
+  <div><h2>Segmentasi</h2><p>Skor dari lama berlangganan, jumlah keluhan, dan harga paket. CRM tidak memakai data putar</p></div>
 </div>
-<section class="kartu">
-  <h2 class="font-semibold mb-3">Kampanye</h2>
-  {% for k in kampanye %}
-  <div class="flex items-center justify-between gap-4 py-2 text-sm">
-    <div><span class="font-mono text-xs">{{ k.kampanye_id }}</span> · {{ k.nama }}
-      <div class="text-xs text-on-surface-muted">{{ k.mulai }} s/d {{ k.berakhir }} · sasaran: {{ k.jumlah_sasaran if k.jumlah_sasaran is not none else 'belum dihitung' }}
-        {% if k.tugas_id %}· tugas HRM <span class="font-mono">{{ k.tugas_id }}</span>{% endif %}</div></div>
-    <div class="flex gap-2">
-      <form method="post" action="{{ url_for('web.hitung_sasaran', kampanye_id=k.kampanye_id) }}"><button class="tombol tombol-pelan">Hitung sasaran</button></form>
-      <form method="post" action="{{ url_for('web.kirim_kampanye', kampanye_id=k.kampanye_id) }}"><button id="btn-kirim-kampanye" class="tombol" {{ 'disabled' if k.tugas_id }}>Kirim kampanye ke HRM</button></form>
+<div class="grid g-lebar muncul">
+  <section class="kartu">
+    <div class="judul-kartu"><h3>Pembagian {{ total }} pelanggan aktif</h3></div>
+    <div class="batang" role="img" aria-label="Pembagian pelanggan per segmen">
+      {% for s, n in ringkas.items() %}{% if n %}<span style="flex: {{ n }}; background: {{ warna[s] }}" title="{{ s }}, {{ n }} pelanggan"></span>{% endif %}{% endfor %}
     </div>
-  </div>
-  {% endfor %}
+    <div class="legenda">
+      {% for s, n in ringkas.items() %}<div><b>{{ n }}</b><span><i style="background: {{ warna[s] }}"></i>{{ s }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="kartu">
+    <h3>Kampanye</h3>
+    <p class="ket">Jumlah sasaran dikirim ke HRM sebagai tugas divisi Marketing. Insentifnya dihitung HRM</p>
+    <ul class="baris-list">
+      {% for k in kampanye %}
+      <li>
+        <span class="tumbuh"><span>{{ k.nama }}</span>
+          <span class="kecil">{{ k.kampanye_id }}, {{ k.mulai }} sampai {{ k.berakhir }}</span>
+          <span class="kecil">{{ (k.jumlah_sasaran ~ ' pelanggan sasaran') if k.jumlah_sasaran is not none else 'Sasaran belum dihitung' }}{% if k.tugas_id %}, tugas {{ k.tugas_id }} di HRM{% endif %}</span></span>
+      </li>
+      <li class="aksi">
+        <form class="sebaris" method="post" action="{{ url_for('web.hitung_sasaran', kampanye_id=k.kampanye_id) }}"><button class="tombol kedua kecil" type="submit">Hitung sasaran</button></form>
+        <form class="sebaris" method="post" action="{{ url_for('web.kirim_kampanye', kampanye_id=k.kampanye_id) }}"><button id="btn-kirim-kampanye" class="tombol kecil" type="submit" {{ 'disabled' if k.tugas_id or k.jumlah_sasaran is none }}>{{ 'Sudah dikirim ke HRM' if k.tugas_id else 'Kirim ke HRM' }}</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<section class="kartu tabel jarak muncul">
+  <div class="judul-kartu"><h3>Skor pelanggan</h3></div>
+  <p class="ket">Tiap komponen bernilai 1 sampai 3 menurut sepertiga data, total 3 sampai 9</p>
+  <div class="tabel-gulir"><table>
+    <thead><tr><th>Pelanggan</th><th>Paket</th><th class="kanan">Hari berlangganan</th><th class="kanan">Keluhan</th><th class="kanan">Skor lama, keluhan, nilai</th><th class="kanan">Total</th><th>Segmen</th></tr></thead>
+    <tbody>
+    {% for r in baris %}
+    <tr><td>{{ r.nama }}<span class="sub">{{ r.pelanggan_id }}</span></td><td class="kode">{{ r.paket_id }}</td>
+        <td class="kanan">{{ r.hari_langganan }}</td><td class="kanan">{{ r.jumlah_tiket }}</td>
+        <td class="kanan kode">{{ r.skor_lama }}, {{ r.skor_keluhan }}, {{ r.skor_nilai }}</td><td class="kanan"><b>{{ r.skor_total }}</b></td>
+        <td><span class="titik" style="--w: {{ warna[r.segmen] }}">{{ r.segmen }}</span><span class="sub">{{ r.tindakan }}</span></td></tr>
+    {% endfor %}
+    </tbody></table></div>
 </section>
-<div class="kartu overflow-x-auto"><table class="tabel">
-  <thead><tr><th>Pelanggan</th><th>Paket</th><th>Hari</th><th>Tiket</th><th>Skor (lama/keluhan/nilai)</th><th>Total</th><th>Segmen</th><th>Tindakan</th></tr></thead>
-  <tbody>
-  {% for r in baris %}
-  <tr><td>{{ r.nama }}<div class="font-mono text-xs text-on-surface-muted">{{ r.pelanggan_id }}</div></td><td>{{ r.paket_id }}</td>
-      <td>{{ r.hari_langganan }}</td><td>{{ r.jumlah_tiket }}</td>
-      <td class="font-mono">{{ r.skor_lama }}/{{ r.skor_keluhan }}/{{ r.skor_nilai }}</td><td class="font-bold">{{ r.skor_total }}</td>
-      <td>{{ lencana(r.segmen, {'Baru': 'tunggu', 'Berisiko berhenti': 'gagal', 'Setia': 'ok'}.get(r.segmen, 'mati')) }}</td>
-      <td class="text-on-surface-muted">{{ r.tindakan }}</td></tr>
-  {% endfor %}
-  </tbody></table></div>
 {% endblock %}

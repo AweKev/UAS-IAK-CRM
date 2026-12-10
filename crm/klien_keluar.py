@@ -161,7 +161,7 @@ def panggil(conn, cfg, mitra, metode, path, body=None, ref=None, antre=True, ant
     mentah, data = _baca_body(resp)
     s = resp.status_code
     if 200 <= s < 300 or s == 409:
-        catat_log(conn, mitra, endpoint, s, "berhasil", "duplikat, sudah tercatat" if s == 409 else None, durasi)
+        catat_log(conn, mitra, endpoint, s, "sukses", "duplikat, sudah tercatat" if s == 409 else None, durasi)
         if antre_id is not None:
             conn.execute("UPDATE panggilan_keluar SET status='terkirim', percobaan=percobaan+1, waktu_percobaan=?, "
                          "alasan_error=NULL WHERE id=?", (_sekarang(), antre_id))

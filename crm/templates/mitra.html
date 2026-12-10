@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block judul %}Mitra terhubung{% endblock %}
+{% block h1 %}Mitra terhubung{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h2>Mitra terhubung</h2><p>Sistem yang dipanggil CRM dan sistem yang memanggil CRM. Status diperiksa lewat /v1/health tiap 30 detik</p></div>
+</div>
+
+<div class="grid g3 muncul">
+  {% for m in kartu %}
+  <section class="kartu mitra-kartu" data-mitra="{{ m.nama }}">
+    <div class="kepala-m">
+      <span class="ikon-m">{{ ikon(m.kunci) }}</span>
+      <div><h3>{{ m.nama }}</h3><span class="kecil">{{ m.auth }}</span></div>
+    </div>
+    <p class="status-m"><span class="titik"></span><small>memeriksa</small></p>
+    <p class="ket">{{ m.peran }}</p>
+    <dl>
+      <div><dt>Panggilan keluar</dt><dd>{{ m.n }}</dd></div>
+      <div><dt>Berhasil</dt><dd>{{ m.ok }}</dd></div>
+      <div><dt>Antrean gagal</dt><dd class="{{ 'gagal' if m.antre }}">{{ m.antre }}</dd></div>
+    </dl>
+    <p class="alamat">{{ m.base_url or 'Alamat belum diisi di config.json' }}</p>
+    <ul class="endpoint-list">
+      {% for e in m.keluar %}<li><span class="arah">CRM ke</span><code>{{ e }}</code></li>{% endfor %}
+      {% for e in m.masuk %}<li><span class="arah">Ke CRM</span><code>{{ e }}</code></li>{% endfor %}
+    </ul>
+    <p class="kecil">{% if m.akhir %}Terakhir {{ m.akhir.waktu|replace('T', ' ') }}, {{ m.akhir.endpoint }} ({{ m.akhir.status_code }}){% else %}Belum ada panggilan sejak reset{% endif %}</p>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="kartu tabel muncul jarak">
+  <div class="judul-kartu"><h3>Klien yang boleh memanggil CRM</h3></div>
+  <p class="ket">Terdaftar di tabel mitra dengan secret masing-masing. Token berlaku 15 menit</p>
+  <div class="tabel-gulir"><table>
+    <thead><tr><th>Klien</th><th>Status</th><th class="kanan">Panggilan masuk</th><th>Terakhir</th></tr></thead>
+    <tbody>
+    {% for k in klien %}
+    <tr>
+      <td>{{ ikon('masuk') }} <b>{{ k.mitra_id }}</b></td>
+      <td>{{ lencana('Sudah memanggil', 'ok') if k.n else lencana('Belum memanggil', '') }}</td>
+      <td class="kanan">{{ k.n }}</td>
+      <td class="kode">{% if k.akhir %}{{ k.akhir.waktu|replace('T', ' ') }}, {{ k.akhir.endpoint }}{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="kecil">Belum ada klien terdaftar. Isi klien_masuk di config.json</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

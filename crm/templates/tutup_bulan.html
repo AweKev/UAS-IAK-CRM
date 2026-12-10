@@ -1,18 +1,45 @@
 {% extends "base.html" %}
 {% block judul %}Tutup bulan{% endblock %}
-{% block h1 %}Tutup bulan {{ periode }}{% endblock %}
+{% block h1 %}Tutup bulan{% endblock %}
 {% block isi %}
-<div class="kartu flex items-center justify-between">
-  <div><div class="text-sm text-on-surface-muted">{{ berbayar|length }} langganan berbayar aktif</div>
-    <div class="text-2xl font-bold">Rp{{ '{:,}'.format(total).replace(',', '.') }}</div></div>
-  <form method="post" action="{{ url_for('web.kirim_tagihan') }}"><button class="tombol" type="submit">Kirim tagihan ke Keuangan</button></form>
+<div class="kepala">
+  <div><h2>Tutup bulan {{ periode }}</h2><p>Rekap putar dikirim ke SCM untuk hitung royalti, tagihan langganan dikirim ke Keuangan</p></div>
 </div>
-<div class="kartu overflow-x-auto"><table class="tabel">
-  <thead><tr><th>Langganan</th><th>Pelanggan</th><th>Paket</th><th>Jumlah</th><th>Invoice terakhir</th></tr></thead>
-  <tbody>
-  {% for r in berbayar %}
-  <tr><td class="font-mono text-xs">{{ r.langganan_id }}</td><td>{{ r.nama }}</td><td>{{ r.nama_paket }}</td>
-      <td>Rp{{ '{:,}'.format(r.harga).replace(',', '.') }}</td><td class="font-mono text-xs">{{ r.invoice_id or '-' }}</td></tr>
-  {% endfor %}
-  </tbody></table></div>
+<div class="grid g2 muncul">
+  <section class="kartu tabel">
+    <div class="judul-kartu">
+      <div><h3>Rekap putar ke SCM</h3>
+        <p class="ket">{{ '{:,}'.format(rekap.total_putar).replace(',', '.') }} putar dari {{ rekap['items']|length }} lagu</p></div>
+      {{ lencana({'kosong': 'Belum ada putaran', 'draf': 'Belum dikirim', 'gagal': 'Gagal terkirim', 'terkirim': 'Diterima SCM'}[rekap.status],
+                 {'draf': 'tunggu', 'gagal': 'gagal', 'terkirim': 'ok'}.get(rekap.status, '')) }}
+    </div>
+    {% if rekap.status == 'gagal' %}<p class="ket dalam">{{ rekap.alasan_error }}. Kirim ulang dari Log API</p>{% endif %}
+    <div class="tabel-gulir"><table>
+      <thead><tr><th>Lagu</th><th class="kanan">Jumlah putar</th></tr></thead>
+      <tbody>
+      {% for i in rekap['items'] %}<tr><td class="kode">{{ i.konten_id }}</td><td class="kanan">{{ '{:,}'.format(i.jumlah_putar).replace(',', '.') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% if not rekap['items'] %}<p class="kosong">Putar lagu atau generate pemutaran dummy di Katalog</p>{% endif %}
+    <div class="aksi kaki-kartu">
+      <form class="sebaris" method="post" action="{{ url_for('web.kirim_rekap') }}"><button class="tombol" type="submit" {{ '' if rekap.status == 'draf' else 'disabled' }}>{{ ikon('kirim') }}Kirim rekap ke SCM</button></form>
+    </div>
+  </section>
+  <section class="kartu tabel">
+    <div class="judul-kartu">
+      <div><h3>Tagihan langganan ke Keuangan</h3>
+        <p class="ket">{{ berbayar|length }} langganan berbayar aktif, total {{ rupiah(total) }}</p></div>
+    </div>
+    <div class="tabel-gulir"><table>
+      <thead><tr><th>Pelanggan</th><th>Invoice</th><th class="kanan">Jumlah</th></tr></thead>
+      <tbody>
+      {% for r in berbayar %}
+      <tr><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td class="kode">{{ r.invoice_id or '' }}</td><td class="kanan">{{ rupiah(r.harga) }}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    <div class="aksi kaki-kartu">
+      <span class="kecil kiri">Yang sudah ditagih dilewati otomatis</span>
+      <form class="sebaris" method="post" action="{{ url_for('web.kirim_tagihan') }}"><button class="tombol" type="submit">{{ ikon('kirim') }}Kirim tagihan bulanan</button></form>
+    </div>
+  </section>
+</div>
 {% endblock %}

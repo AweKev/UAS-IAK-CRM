@@ -1,21 +1,35 @@
 {% extends "base.html" %}
 {% block judul %}Katalog{% endblock %}
-{% block h1 %}Katalog lagu (dari SCM){% endblock %}
+{% block h1 %}Katalog{% endblock %}
 {% block isi %}
-{% if galat %}
-  <div class="kartu border-status-error-dot/50 text-status-error-text">{{ galat }}</div>
-{% else %}
-  <div class="text-sm text-on-surface-muted">{{ ringkas }}</div>
-{% endif %}
-<div class="kartu overflow-x-auto"><table class="tabel">
-  <thead><tr><th>ID</th><th>Judul</th><th>Artis</th><th>Pemasok</th><th>Ketersediaan</th><th></th></tr></thead>
-  <tbody>
-  {% for l in lagu %}
-  <tr>
-    <td class="font-mono text-xs">{{ l.konten_id }}</td><td>{{ l.judul }}</td><td>{{ l.artis }}</td><td>{{ l.nama_pemasok }}</td>
-    <td>{% if l.tersedia %}{{ lencana('Tersedia', 'ok') }}{% else %}{{ lencana('Tidak tersedia', 'gagal') }}<div class="text-xs text-on-surface-muted">{{ l.alasan }}</div>{% endif %}</td>
-    <td><form method="post" action="{{ url_for('web.putar', konten_id=l.konten_id) }}"><button class="tombol tombol-pelan" type="submit">Putar</button></form></td>
-  </tr>
-  {% endfor %}
-  </tbody></table></div>
+<div class="kepala">
+  <div><h2>Katalog</h2><p>{% if galat %}Katalog dari SCM tidak bisa diambil{% else %}{{ ringkas }}. Lagu dan lisensi milik SCM, CRM hanya meminta izin putar{% endif %}</p></div>
+  <form class="sebaris" method="post" action="{{ url_for('web.generate_dummy') }}"><button class="tombol kedua" type="submit" {{ 'disabled' if galat }}>{{ ikon('putar') }}Generate pemutaran dummy</button></form>
+</div>
+<div class="grid g4 muncul">
+  <article class="kartu angka utama-angka"><h3>Putaran periode ini</h3><b>{{ '{:,}'.format(rekap.total_putar).replace(',', '.') }}</b><small>dari {{ rekap['items']|length }} lagu</small></article>
+  <article class="kartu angka"><h3>Lagu tersedia</h3><b>{{ lagu|selectattr('tersedia')|list|length }}</b><small>boleh diputar di Indonesia</small></article>
+  <article class="kartu angka"><h3>Ditolak SCM</h3><b>{{ lagu|rejectattr('tersedia')|list|length }}</b><small>lisensi habis atau beda wilayah</small></article>
+  <article class="kartu angka"><h3>Rekap ke SCM</h3>
+    <a class="buka" href="{{ url_for('web.tutup_bulan') }}" aria-label="Buka tutup bulan">{{ ikon('buka') }}</a>
+    <b>{{ {'kosong': '0', 'draf': 'Siap', 'gagal': 'Gagal', 'terkirim': 'Terkirim'}[rekap.status] }}</b><small>dikirim di Tutup bulan</small></article>
+</div>
+{% if galat %}<p class="kosong jarak">{{ galat }}. Pastikan SCM hidup, lalu muat ulang halaman ini</p>{% endif %}
+<section class="kartu tabel jarak muncul">
+  <div class="judul-kartu"><h3>Daftar lagu</h3></div>
+  <p class="ket">Tombol Putar menanyakan ketersediaan ke SCM dulu. Lagu yang ditolak tetap bisa dicoba untuk melihat alasannya</p>
+  <div class="tabel-gulir"><table>
+    <thead><tr><th>Lagu</th><th>Pemasok</th><th>Ketersediaan di Indonesia</th><th></th></tr></thead>
+    <tbody>
+    {% for l in lagu %}
+    <tr class="{{ '' if l.tersedia else 'redup' }}">
+      <td>{{ l.judul }}<span class="sub">{{ l.konten_id }}{% if l.artis %}, {{ l.artis }}{% endif %}</span></td>
+      <td>{{ l.nama_pemasok or '' }}</td>
+      <td>{% if l.tersedia %}{{ lencana('Tersedia', 'ok') }}{% else %}{{ lencana('Ditolak', 'gagal') }}<span class="sub">{{ l.alasan }}</span>{% endif %}</td>
+      <td class="kanan"><form class="sebaris" method="post" action="{{ url_for('web.putar', konten_id=l.konten_id) }}"><button class="tombol kedua kecil" type="submit">{{ ikon('putar') }}Putar</button></form></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% if not lagu %}<p class="kosong">Belum ada lagu dari SCM</p>{% endif %}
+</section>
 {% endblock %}

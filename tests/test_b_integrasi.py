@@ -53,7 +53,7 @@ def test_daftar_berbayar_kirim_invoice(conn, monkeypatch):
     row = conn.execute("SELECT status, invoice_id FROM langganan WHERE langganan_id='SUB-0031'").fetchone()
     assert tuple(row) == ("menunggu_bayar", "INV-2026-0001")
     log = conn.execute("SELECT arah, mitra, endpoint, status_code, hasil FROM log_api").fetchone()
-    assert tuple(log) == ("keluar", "keuangan", "POST /v1/invoice", 201, "berhasil")
+    assert tuple(log) == ("keluar", "keuangan", "POST /v1/invoice", 201, "sukses")
 
 
 def test_keuangan_mati_masuk_antrean_lalu_kirim_ulang(conn, monkeypatch):
