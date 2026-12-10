@@ -29,6 +29,7 @@
       <li class="aksi">
         <form class="sebaris" method="post" action="{{ url_for('web.hitung_sasaran', kampanye_id=k.kampanye_id) }}"><button class="tombol kedua kecil" type="submit">Hitung sasaran</button></form>
         <form class="sebaris" method="post" action="{{ url_for('web.kirim_kampanye', kampanye_id=k.kampanye_id) }}"><button id="btn-kirim-kampanye" class="tombol kecil" type="submit" {{ 'disabled' if k.tugas_id or k.jumlah_sasaran is none }}>{{ 'Sudah dikirim ke HRM' if k.tugas_id else 'Kirim ke HRM' }}</button></form>
+        {% if k.tugas_id %}<form class="sebaris" method="post" action="{{ url_for('web.status_kampanye', kampanye_id=k.kampanye_id) }}"><button class="tombol kedua kecil" type="submit">Cek status</button></form>{% endif %}
       </li>
       {% endfor %}
     </ul>

@@ -269,6 +269,12 @@ def kirim_kampanye(kampanye_id):
     return kembali("web.segmentasi")
 
 
+@bp.post("/kampanye/<kampanye_id>/status")
+def status_kampanye(kampanye_id):
+    kabari(kampanye.cek_status(ambil_db(), cfg(), kampanye_id))
+    return kembali("web.segmentasi")
+
+
 # ---- Log API, antrean, reset ----
 @bp.get("/log")
 def log_api():

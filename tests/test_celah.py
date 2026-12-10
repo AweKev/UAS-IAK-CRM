@@ -150,3 +150,38 @@ def test_init_db_lama_tanpa_kolom_baru(tmp_path):
     conn = db.init_db(db.koneksi(str(path)), CFG)
     kolom = {r[1] for r in conn.execute("PRAGMA table_info(langganan)")}
     assert {"dibayar_pada", "alasan_status"} <= kolom
+
+
+# ---- Cek status kampanye di HRM ----
+def test_cek_status_kampanye(conn, monkeypatch):
+    MitraPalsu(lambda *a: Resp(200, {"tugas_id": "TSK-0003", "ref": "CMP-001", "status": "dikerjakan",
+                                     "karyawan_id": "EMP-018", "nama_karyawan": "Qori"})).pasang(monkeypatch)
+    assert not kampanye.cek_status(conn, CFG_B, "CMP-001")["ok"]  # belum dikirim
+    conn.execute("UPDATE kampanye SET tugas_id='TSK-0003', karyawan_id='EMP-017' WHERE kampanye_id='CMP-001'")
+    r = kampanye.cek_status(conn, CFG_B, "CMP-001")
+    assert r["ok"] and r["data"]["status"] == "dikerjakan" and "Qori" in r["pesan"]
+    assert conn.execute("SELECT karyawan_id FROM kampanye").fetchone()[0] == "EMP-018"
+
+
+def test_cek_status_kampanye_tugas_hilang(conn, monkeypatch):
+    MitraPalsu(lambda *a: Resp(404, {"error": "Tugas TSK-0003 tidak ditemukan"})).pasang(monkeypatch)
+    conn.execute("UPDATE kampanye SET tugas_id='TSK-0003', jumlah_sasaran=3 WHERE kampanye_id='CMP-001'")
+    assert "kirim ulang" in kampanye.cek_status(conn, CFG_B, "CMP-001")["pesan"]
+    assert conn.execute("SELECT tugas_id FROM kampanye").fetchone()[0] is None
+
+
+def test_tombol_cek_status_kampanye_di_halaman(tmp_path, monkeypatch):
+    from werkzeug.security import generate_password_hash
+    cfg = {**CFG, "mitra": CFG_B["mitra"], "db_path": str(tmp_path / "crm.db"),
+           "akun_web": {"username": "staf", "password_hash": generate_password_hash("x")}}
+    MitraPalsu(lambda *a: Resp(200, {"tugas_id": "TSK-0003", "ref": "CMP-001", "status": "selesai"})).pasang(monkeypatch)
+    app = create_app(cfg)
+    c = db.koneksi(cfg["db_path"])
+    c.execute("UPDATE kampanye SET tugas_id='TSK-0003' WHERE kampanye_id='CMP-001'")
+    c.commit()
+    k = app.test_client()
+    with k.session_transaction() as s:
+        s["staf"] = "staf"
+    assert b"Cek status" in k.get("/ui/segmentasi").data
+    r = k.post("/ui/kampanye/CMP-001/status", follow_redirects=True)
+    assert r.status_code == 200 and b"TSK-0003: selesai" in r.data

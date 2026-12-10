@@ -19,6 +19,35 @@ def terapkan_tugas(conn, kampanye_id, data):
     return {k: data.get(k) for k in ("tugas_id", "karyawan_id", "nama_karyawan")}
 
 
+def cek_status(conn, cfg, kampanye_id):
+    """Tombol Cek status: GET /v1/tugas/{id} di HRM (baru/dikerjakan/selesai dan karyawan yang mengerjakan).
+    Status tidak disimpan di CRM, selalu diminta ke HRM."""
+    k = conn.execute("SELECT tugas_id, karyawan_id FROM kampanye WHERE kampanye_id=?", (kampanye_id,)).fetchone()
+    if k is None or not k["tugas_id"]:
+        return hasil(False, f"Kampanye {kampanye_id} belum dikirim ke HRM")
+    tid = k["tugas_id"]
+    h = klien_keluar.panggil(conn, cfg, "hrm", "GET", f"/v1/tugas/{tid}", antre=False)
+    # HRM direset: tugas tidak ada lagi (404 dari HRM sendiri) atau nomornya sudah dipakai ref lain
+    hilang = (h.status == 404 and tid in str((h.body or {}).get("error") or "")) or (
+        h.ok and isinstance(h.data, dict) and h.data.get("ref") not in (None, kampanye_id))
+    if hilang:
+        with conn:
+            conn.execute("UPDATE kampanye SET tugas_id=NULL WHERE kampanye_id=?", (kampanye_id,))
+        return hasil(False, f"Tugas {tid} tidak ada lagi di HRM untuk {kampanye_id} (HRM direset?). "
+                            "Silakan kirim ulang kampanye ini.")
+    if not h.ok:
+        return hasil(False, f"Status tugas tidak bisa diambil: {h.error}")
+    d = h.data
+    if not isinstance(d, dict):
+        return hasil(False, f"Jawaban HRM untuk {tid} tidak terbaca")
+    if d.get("karyawan_id") and d["karyawan_id"] != k["karyawan_id"]:
+        with conn:
+            conn.execute("UPDATE kampanye SET karyawan_id=? WHERE kampanye_id=?", (d["karyawan_id"], kampanye_id))
+    oleh = d.get("nama_karyawan") or d.get("karyawan_id") or "-"
+    return hasil(True, f"{tid}: {d.get('status') or '-'}, dikerjakan {oleh}",
+                 {x: d.get(x) for x in ("tugas_id", "status", "karyawan_id", "nama_karyawan", "tenggat")})
+
+
 def kirim_kampanye(conn, cfg, kampanye_id):
     """POST /v1/tugas ke HRM divisi MKT dengan ref = kampanye_id. Hanya sekali per kampanye."""
     k = conn.execute("SELECT * FROM kampanye WHERE kampanye_id=?", (kampanye_id,)).fetchone()
