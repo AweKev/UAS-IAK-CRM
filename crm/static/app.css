@@ -1035,3 +1035,10 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
   .brisk .sisi-koneksi .titik.ok::before, .brisk #muat-ulang.berputar svg.ik { animation: none; }
 }
 @media (max-width: 900px) { .brisk .segar { display: none; } }
+
+/* Ringkasan: tabel selebar penuh, grafik batang rapat dan di tengah kartu */
+.brisk .ringkas .rk-penuh { grid-column: 1 / -1; }
+.brisk .rk-grafik-kartu, .brisk .rk-dua > .kartu:first-child { display: flex; flex-direction: column; }
+.brisk .rk-dua > .kartu:first-child .rk-bar { margin: auto; grid-auto-columns: 64px; gap: 28px; justify-content: center; padding: 8px 0; }
+.brisk .rk-dua > .kartu:first-child .rk-tr { max-width: none; height: 200px; }
+#tip { white-space: nowrap; }

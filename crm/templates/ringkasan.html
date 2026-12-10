@@ -34,7 +34,7 @@
       {% set mk = (paket_tiles|map(attribute='n')|max) or 1 %}
       <div class="rk-bar">
         {% for pk in paket_tiles %}
-        <div class="rk-b" data-tip="Premium {{ pk.nama|replace('Premium ', '') }}&#10;{{ pk.n }} langganan aktif, {{ ((pk.n / kartu.langganan_aktif * 100) if kartu.langganan_aktif else 0)|round|int }}% dari total&#10;{{ (rupiah(pk.harga) ~ ' per bulan') if pk.harga else 'Gratis' }}"><b>{{ pk.n }}</b><span class="rk-tr"><i style="height: {{ ((pk.n / mk * 100)|round|int) if pk.n else 2 }}%"></i></span><small>{{ pk.nama|replace('Premium ', '') }}</small><em>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</em></div>
+        <div class="rk-b" data-tip="{{ ((pk.n / kartu.langganan_aktif * 100) if kartu.langganan_aktif else 0)|round|int }}%"><b>{{ pk.n }}</b><span class="rk-tr"><i style="height: {{ ((pk.n / mk * 100)|round|int) if pk.n else 2 }}%"></i></span><small>{{ pk.nama|replace('Premium ', '') }}</small><em>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</em></div>
         {% endfor %}
       </div>
     </section>
@@ -60,20 +60,6 @@
     </section>
   </div>
 
-  <section class="kartu klik" data-href="{{ url_for('web.log_api') }}">
-    <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">Lihat semua</a></div>
-    <div class="tabel-gulir bingkai-tabel"><table>
-      <thead><tr><th>Waktu</th><th>Arah</th><th>Sistem</th><th>Endpoint</th><th class="kanan">Kode</th></tr></thead>
-      <tbody>
-      {% for l in log %}
-      <tr><td class="kode">{{ l.waktu[11:19] }}</td><td>{{ l.arah|capitalize }}</td>
-          <td>{{ {'scm': 'SCM', 'hrm': 'HRM', 'keuangan': 'Keuangan'}.get(l.mitra, l.mitra) or '-' }}</td>
-          <td><code class="ep">{{ l.endpoint }}</code></td>
-          <td class="kanan">{{ lencana(l.status_code, ('ok' if l.hasil in ('sukses', 'berhasil') else 'gagal') ~ ' kode-http') }}</td></tr>
-      {% endfor %}
-      </tbody></table></div>
-    {% if not log %}<p class="kosong"><b>Belum ada panggilan</b>Panggilan ke dan dari SCM, HRM, dan Keuangan akan tercatat di sini</p>{% endif %}
-  </section>
 
  </div>
 
@@ -97,6 +83,20 @@
     {% if not terlambat and not kampanye %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua tiket masih dalam tenggat SLA</p>{% endif %}
   </section>
  </aside>
+  <section class="kartu klik rk-penuh" data-href="{{ url_for('web.log_api') }}">
+    <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">Lihat semua</a></div>
+    <div class="tabel-gulir bingkai-tabel"><table>
+      <thead><tr><th>Waktu</th><th>Arah</th><th>Sistem</th><th>Endpoint</th><th class="kanan">Kode</th></tr></thead>
+      <tbody>
+      {% for l in log %}
+      <tr><td class="kode">{{ l.waktu[11:19] }}</td><td>{{ l.arah|capitalize }}</td>
+          <td>{{ {'scm': 'SCM', 'hrm': 'HRM', 'keuangan': 'Keuangan'}.get(l.mitra, l.mitra) or '-' }}</td>
+          <td><code class="ep">{{ l.endpoint }}</code></td>
+          <td class="kanan">{{ lencana(l.status_code, ('ok' if l.hasil in ('sukses', 'berhasil') else 'gagal') ~ ' kode-http') }}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% if not log %}<p class="kosong"><b>Belum ada panggilan</b>Panggilan ke dan dari SCM, HRM, dan Keuangan akan tercatat di sini</p>{% endif %}
+  </section>
 </div>
 {% endblock %}
 {% block skrip %}
