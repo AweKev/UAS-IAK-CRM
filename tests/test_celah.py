@@ -1,0 +1,152 @@
+"""Tes celah: input aneh dari pemanggil dan respons mitra yang tidak sesuai kontrak tidak boleh membuat CRM error 500."""
+import pytest
+
+from app import create_app
+from b_bantu import CFG as CFG_B, MitraPalsu, Resp, db_seed
+from crm import db
+from crm.layanan import katalog, kampanye, tiket
+
+CFG = {"port": 5101, "client_id_sendiri": "crm", "periode_demo": "2026-12", "timeout_detik": 1,
+       "klien_masuk": {"keuangan": "s-keu", "demo": "s-demo"}, "mitra": {}}
+
+
+@pytest.fixture
+def app(tmp_path):
+    return create_app({**CFG, "db_path": str(tmp_path / "crm.db")})
+
+
+@pytest.fixture
+def klien(app):
+    return app.test_client()
+
+
+@pytest.fixture
+def conn():
+    c = db_seed()
+    yield c
+    c.close()
+
+
+def auth(klien, cid="keuangan", secret="s-keu"):
+    r = klien.post("/oauth/token", json={"client_id": cid, "client_secret": secret})
+    return {"Authorization": f"Bearer {r.get_json()['access_token']}"}
+
+
+# ---- API masuk ----
+@pytest.mark.parametrize("isi", [{"status": "aktif", "invoice_id": {"x": 1}},
+                                 {"status": "aktif", "dibayar_pada": [1, 2]},
+                                 {"status": "ditangguhkan", "alasan": {"a": "b"}}])
+def test_status_langganan_field_bukan_teks_400(klien, isi):
+    r = klien.put("/v1/langganan/SUB-0001/status", json=isi, headers=auth(klien))
+    assert r.status_code == 400 and "error" in r.get_json()
+
+
+def test_v1_tidak_dikenal_dan_metode_salah_tetap_json(klien):
+    h = auth(klien)
+    r = klien.get("/v1/tidak-ada", headers=h)
+    assert r.status_code == 404 and "error" in r.get_json()
+    r = klien.get("/v1/langganan/SUB-0001/status", headers=h)
+    assert r.status_code == 405 and "error" in r.get_json()
+
+
+def test_secret_baru_di_config_berlaku_tanpa_reset(tmp_path):
+    path = str(tmp_path / "crm.db")
+    create_app({**CFG, "db_path": path})
+    k = create_app({**CFG, "db_path": path, "klien_masuk": {"keuangan": "secret-baru", "hrm": "s-hrm"}}).test_client()
+    assert k.post("/oauth/token", json={"client_id": "keuangan", "client_secret": "secret-baru"}).status_code == 200
+    assert k.post("/oauth/token", json={"client_id": "hrm", "client_secret": "s-hrm"}).status_code == 200
+    assert k.post("/oauth/token", json={"client_id": "keuangan", "client_secret": "s-keu"}).status_code == 401
+
+
+def test_cookie_sesi_samesite(app):
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+
+# ---- klien keluar: token mitra berbentuk aneh ----
+@pytest.mark.parametrize("body", [["bukan", "dict"], {"token": "x"}, {"access_token": "t", "expires_in": "15 menit"}])
+def test_token_mitra_aneh_tidak_crash(conn, monkeypatch, body):
+    m = MitraPalsu(lambda *a: Resp(200, {"karyawan_id": "EMP-1", "nama": "A"})).pasang(monkeypatch)
+    m._post_token = lambda *a, **k: Resp(200, body)
+    monkeypatch.setattr("requests.post", m._post_token)
+    h = tiket.nama_karyawan(conn, CFG_B, "EMP-1")
+    assert h["ok"] in (True, False)
+
+
+# ---- HRM menjawab dengan bentuk lain ----
+@pytest.mark.parametrize("body", [{}, [], None])
+def test_eskalasi_hrm_tanpa_tugas_id_tidak_crash(conn, monkeypatch, body):
+    MitraPalsu(lambda *a: Resp(201, body)).pasang(monkeypatch)
+    r = tiket.eskalasi(conn, CFG_B, "TIK-0002")
+    assert r["ok"] is False and "tugas_id" in r["pesan"]
+    conn.execute("UPDATE kampanye SET jumlah_sasaran=3 WHERE kampanye_id='CMP-001'")
+    r = kampanye.kirim_kampanye(conn, CFG_B, "CMP-001")
+    assert r["ok"] is False and "tugas_id" in r["pesan"]
+
+
+@pytest.mark.parametrize("body", [[], None, "teks"])
+def test_tugas_dan_karyawan_bukan_dict_tidak_crash(conn, monkeypatch, body):
+    MitraPalsu(lambda *a: Resp(200, body)).pasang(monkeypatch)
+    conn.execute("UPDATE tiket SET tugas_id='TSK-0001', karyawan_id='EMP-1' WHERE tiket_id='TIK-0002'")
+    assert tiket.refresh_status_tugas(conn, CFG_B, "TIK-0002")["ok"] is False
+    assert tiket.tutup_tiket(conn, CFG_B, "TIK-0002")["ok"] is False
+    assert tiket.nama_karyawan(conn, CFG_B, "EMP-1")["ok"] is False
+
+
+def test_tugas_hilang_setelah_hrm_reset_bisa_eskalasi_ulang(conn, monkeypatch):
+    def hrm(metode, url, body, headers):
+        if metode == "GET":
+            return Resp(404, {"error": "Tugas TSK-0001 tidak ditemukan"})
+        return Resp(201, {"tugas_id": "TSK-0002", "karyawan_id": "EMP-2", "nama_karyawan": "B"})
+    MitraPalsu(hrm).pasang(monkeypatch)
+    conn.execute("UPDATE tiket SET tugas_id='TSK-0001', karyawan_id='EMP-1', status='ditangani' WHERE tiket_id='TIK-0002'")
+    r = tiket.refresh_status_tugas(conn, CFG_B, "TIK-0002")
+    assert not r["ok"] and "eskalasi ulang" in r["pesan"]
+    assert conn.execute("SELECT tugas_id FROM tiket WHERE tiket_id='TIK-0002'").fetchone()[0] is None
+    assert tiket.eskalasi(conn, CFG_B, "TIK-0002")["data"]["tugas_id"] == "TSK-0002"
+
+
+def test_tugas_milik_ref_lain_setelah_hrm_reset(conn, monkeypatch):
+    MitraPalsu(lambda *a: Resp(200, {"tugas_id": "TSK-0001", "ref": "PO-9", "dari": "scm", "status": "selesai"})
+               ).pasang(monkeypatch)
+    conn.execute("UPDATE tiket SET tugas_id='TSK-0001', status='ditangani' WHERE tiket_id='TIK-0002'")
+    assert tiket.tutup_tiket(conn, CFG_B, "TIK-0002")["ok"] is False
+    assert conn.execute("SELECT tugas_id, status FROM tiket WHERE tiket_id='TIK-0002'").fetchone()[:] == (None, "ditangani")
+
+
+def test_ngrok_404_tidak_menghapus_tugas(conn, monkeypatch):
+    MitraPalsu(lambda *a: Resp(404, None)).pasang(monkeypatch)
+    conn.execute("UPDATE tiket SET tugas_id='TSK-0001' WHERE tiket_id='TIK-0002'")
+    assert tiket.refresh_status_tugas(conn, CFG_B, "TIK-0002")["ok"] is False
+    assert conn.execute("SELECT tugas_id FROM tiket WHERE tiket_id='TIK-0002'").fetchone()[0] == "TSK-0001"
+
+
+# ---- SCM katalog bentuk lain ----
+@pytest.mark.parametrize("data", [{"lagu": []}, [None, "x", {"judul": "tanpa id"}]])
+def test_katalog_bentuk_lain_tidak_merusak_halaman(conn, monkeypatch, data):
+    MitraPalsu(lambda *a: Resp(200, {"status": "sukses", "pesan": "ok", "data": data})).pasang(monkeypatch)
+    h = katalog.ambil_katalog(conn, CFG_B)
+    assert all(x["konten_id"] for x in h["data"])
+
+
+def test_halaman_katalog_dengan_lagu_tanpa_id(tmp_path, monkeypatch):
+    from werkzeug.security import generate_password_hash
+    cfg = {**CFG, "mitra": CFG_B["mitra"], "db_path": str(tmp_path / "crm.db"),
+           "akun_web": {"username": "staf", "password_hash": generate_password_hash("x")}}
+    MitraPalsu(lambda *a: Resp(200, [{"judul": "tanpa id", "tersedia": True}])).pasang(monkeypatch)
+    k = create_app(cfg).test_client()
+    with k.session_transaction() as s:
+        s["staf"] = "staf"
+    assert k.get("/ui/katalog").status_code == 200
+
+
+def test_init_db_lama_tanpa_kolom_baru(tmp_path):
+    import sqlite3
+    path = tmp_path / "lama.db"
+    c = sqlite3.connect(path)
+    c.execute("CREATE TABLE langganan (langganan_id TEXT PRIMARY KEY, pelanggan_id TEXT, paket_id TEXT, mulai TEXT, "
+              "status TEXT, invoice_id TEXT)")
+    c.commit()
+    c.close()
+    conn = db.init_db(db.koneksi(str(path)), CFG)
+    kolom = {r[1] for r in conn.execute("PRAGMA table_info(langganan)")}
+    assert {"dibayar_pada", "alasan_status"} <= kolom

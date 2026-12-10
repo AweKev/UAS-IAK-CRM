@@ -79,10 +79,16 @@ def muat_seed(conn, cfg=None):
                              (r["tiket_id"], "terbuka", r["status"], dibuat))
         for r in seed["kampanye"]:
             _isi(conn, "kampanye", r)
-        for mitra_id, secret in ((cfg or {}).get("klien_masuk") or {}).items():
-            if not mitra_id.startswith("_"):
-                conn.execute("INSERT INTO mitra (mitra_id, secret_hash) VALUES (?,?)",
-                             (mitra_id, hash_secret(secret)))
+        daftarkan_mitra(conn, cfg)
+
+
+def daftarkan_mitra(conn, cfg=None):
+    """Samakan tabel mitra dengan config['klien_masuk'], jadi secret baru atau klien baru langsung berlaku."""
+    for mitra_id, secret in ((cfg or {}).get("klien_masuk") or {}).items():
+        if not mitra_id.startswith("_"):
+            conn.execute("INSERT INTO mitra (mitra_id, secret_hash) VALUES (?,?) "
+                         "ON CONFLICT(mitra_id) DO UPDATE SET secret_hash=excluded.secret_hash",
+                         (mitra_id, hash_secret(secret)))
 
 
 def init_db(conn, cfg=None):
@@ -94,6 +100,9 @@ def init_db(conn, cfg=None):
             conn.execute(f"ALTER TABLE langganan ADD COLUMN {kolom} TEXT")
     if conn.execute("SELECT COUNT(*) FROM pelanggan").fetchone()[0] == 0:
         muat_seed(conn, cfg)
+    else:
+        with conn:
+            daftarkan_mitra(conn, cfg)
     return conn
 
 

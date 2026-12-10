@@ -84,7 +84,10 @@ def eskalasi(conn, cfg, tiket_id):
     h = klien_keluar.panggil(conn, cfg, "hrm", "POST", "/v1/tugas", isi, ref=tiket_id)
     if h.ok:
         d = terapkan_tugas(conn, cfg, tiket_id, h.data)
-        nama = (d or {}).get("nama_karyawan") or (d or {}).get("karyawan_id")
+        if d is None:
+            return hasil(False, f"HRM menjawab {h.status} tanpa tugas_id. Coba Eskalasi lagi (HRM akan menjawab 409 "
+                                "dengan tugas_id bila tugasnya sudah dibuat).")
+        nama = d.get("nama_karyawan") or d.get("karyawan_id")
         awal = "Sudah tercatat di HRM" if h.duplikat else "Tugas dibuat di HRM"
         return hasil(True, f"{awal}: {d['tugas_id']}, ditangani {nama}", d)
     if h.antre_id:
@@ -97,10 +100,21 @@ def refresh_status_tugas(conn, cfg, tiket_id):
     t = conn.execute("SELECT tugas_id, karyawan_id FROM tiket WHERE tiket_id=?", (tiket_id,)).fetchone()
     if t is None or not t["tugas_id"]:
         return hasil(False, f"Tiket {tiket_id} belum dieskalasi")
-    h = klien_keluar.panggil(conn, cfg, "hrm", "GET", f"/v1/tugas/{t['tugas_id']}", antre=False)
+    tid = t["tugas_id"]
+    h = klien_keluar.panggil(conn, cfg, "hrm", "GET", f"/v1/tugas/{tid}", antre=False)
+    # HRM direset: tugas_id ini tidak ada lagi (404 dari HRM sendiri, bukan ngrok) atau sudah dipakai ref lain.
+    hilang = (h.status == 404 and tid in str((h.body or {}).get("error") or "")) or (
+        h.ok and isinstance(h.data, dict) and h.data.get("ref") not in (None, tiket_id))
+    if hilang:
+        with conn:
+            conn.execute("UPDATE tiket SET tugas_id=NULL, karyawan_id=NULL WHERE tiket_id=?", (tiket_id,))
+        return hasil(False, f"Tugas {tid} tidak ada lagi di HRM untuk {tiket_id} (HRM direset?). "
+                            "Silakan eskalasi ulang tiket ini.")
     if not h.ok:
         return hasil(False, f"Status tugas tidak bisa diambil: {h.error}")
     d = h.data
+    if not isinstance(d, dict):
+        return hasil(False, f"Jawaban HRM untuk {tid} tidak terbaca")
     if d.get("karyawan_id") and d["karyawan_id"] != t["karyawan_id"]:
         with conn:
             conn.execute("UPDATE tiket SET karyawan_id=? WHERE tiket_id=?", (d["karyawan_id"], tiket_id))
@@ -131,6 +145,7 @@ def nama_karyawan(conn, cfg, karyawan_id):
     if not karyawan_id:
         return hasil(False, "Belum ada karyawan")
     h = klien_keluar.panggil(conn, cfg, "hrm", "GET", f"/v1/karyawan/{karyawan_id}", antre=False)
-    if not h.ok:
-        return hasil(False, f"Nama karyawan tidak bisa diambil: {h.error}", {"karyawan_id": karyawan_id})
-    return hasil(True, h.data.get("nama", karyawan_id), h.data)
+    if not h.ok or not isinstance(h.data, dict):
+        return hasil(False, f"Nama karyawan tidak bisa diambil: {h.error or 'jawaban HRM tidak terbaca'}",
+                     {"karyawan_id": karyawan_id})
+    return hasil(True, h.data.get("nama") or karyawan_id, h.data)

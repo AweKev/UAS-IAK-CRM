@@ -4,7 +4,7 @@ import secrets
 import time
 from pathlib import Path
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 from crm import api, db, masuk, web
 
@@ -34,7 +34,19 @@ def create_app(config=None):
 
     # sesi login staf ditandatangani kunci ini; kosong = kunci acak per proses (login ulang setelah restart)
     app.secret_key = app.config["CRM"].get("secret_key") or secrets.token_hex(32)
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # form POST /ui dari situs lain tidak membawa sesi (CSRF)
     masuk.siapkan_akun(app.config["CRM"])
+
+    def galat_json(kode, pesan):
+        """Rute /v1 dan /oauth yang tidak ada tetap dijawab {"error"} sesuai kontrak, bukan halaman HTML."""
+        def tangani(e):
+            if request.path.startswith(("/v1/", "/oauth/")):
+                return jsonify({"error": pesan}), kode
+            return e
+        app.register_error_handler(kode, tangani)
+
+    galat_json(404, "Endpoint tidak ditemukan")
+    galat_json(405, "Metode tidak diizinkan untuk endpoint ini")
     app.register_blueprint(api.bp)
     app.register_blueprint(web.bp)
     app.register_blueprint(masuk.bp)

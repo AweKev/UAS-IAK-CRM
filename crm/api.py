@@ -89,6 +89,9 @@ def ubah_status_langganan(langganan_id):
     status = isi.get("status")
     if status not in STATUS_DARI_KEUANGAN:
         return galat(400, f"status harus salah satu dari: {', '.join(STATUS_DARI_KEUANGAN)}")
+    salah = [k for k in ("invoice_id", "dibayar_pada", "alasan") if isi.get(k) is not None and not isinstance(isi[k], str)]
+    if salah:
+        return galat(400, f"{', '.join(salah)} harus berupa teks")
     conn = ambil_db()
     row = conn.execute("SELECT * FROM langganan WHERE langganan_id=?", (langganan_id,)).fetchone()
     if row is None:

@@ -36,7 +36,9 @@ def ambil_katalog(conn, cfg, negara="ID"):
     h = klien_keluar.panggil(conn, cfg, "scm", "GET", f"/v1/konten?negara={negara}", antre=False)
     if not h.ok:
         return hasil(False, f"Katalog tidak bisa diambil: {h.error}", [])
-    lagu = [_normal_lagu(d) for d in (h.data or [])]
+    if h.data is not None and not isinstance(h.data, list):
+        return hasil(False, "Katalog tidak bisa diambil: jawaban SCM bukan daftar lagu", [])
+    lagu = [x for x in (_normal_lagu(d) for d in (h.data or [])) if x["konten_id"]]  # tanpa id tidak bisa diputar
     return hasil(True, f"{len(lagu)} lagu, {sum(x['tersedia'] for x in lagu)} tersedia di {negara}", lagu)
 
 

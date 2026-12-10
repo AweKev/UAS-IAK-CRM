@@ -67,9 +67,13 @@ def _ambil_token(cfg, mitra, paksa_baru=False):
                       json={"client_id": cfg.get("client_id_sendiri", "crm"), "client_secret": m.get("client_secret")})
     if r.status_code != 200:
         raise PermissionError(f"Token {NAMA_MITRA[mitra]} ditolak ({r.status_code}), cek client_secret di config.json")
-    d = r.json()
-    _token_cache[kunci] = (d["access_token"], time.time() + int(d.get("expires_in", 900)) - 30)
-    return d["access_token"]
+    try:
+        d = r.json()
+        token, umur = d["access_token"], int(d.get("expires_in", 900))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise PermissionError(f"Jawaban token {NAMA_MITRA[mitra]} tidak berisi access_token yang sah") from None
+    _token_cache[kunci] = (token, time.time() + umur - 30)
+    return token
 
 
 def _header(cfg, mitra, paksa_token_baru=False):

@@ -34,6 +34,9 @@ def kirim_kampanye(conn, cfg, kampanye_id):
     h = klien_keluar.panggil(conn, cfg, "hrm", "POST", "/v1/tugas", isi, ref=kampanye_id)
     if h.ok:
         d = terapkan_tugas(conn, kampanye_id, h.data)
+        if d is None:
+            return hasil(False, f"HRM menjawab {h.status} tanpa tugas_id. Coba Kirim lagi (HRM akan menjawab 409 "
+                                "dengan tugas_id bila tugasnya sudah dibuat).")
         awal = "Sudah tercatat di HRM" if h.duplikat else "Kampanye dikirim ke HRM"
         return hasil(True, f"{awal}: {d['tugas_id']}", d)
     if h.antre_id:
