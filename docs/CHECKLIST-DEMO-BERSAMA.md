@@ -25,7 +25,7 @@ Aturan: setiap anggota harus bisa menjelaskan SEMUA fitur kelompoknya, bukan han
 - [ ] CRM: Tiket, Eskalasi ke support. HRM menunjuk Lukman (EMP-013), namanya muncul di CRM.
 - [ ] HRM: Tugas, Mulai kerjakan, Selesai, untuk kedua tugas.
 - [ ] CRM: Tiket, Cek status, lalu Tutup. Tiket jadi Selesai (hanya bisa kalau tugas HRM selesai).
-- [ ] CRM: Segmentasi, Hitung sasaran, Kirim ke HRM. HRM menunjuk karyawan MKT (Panji, EMP-017). HRM menyelesaikan tugasnya.
+- [ ] CRM: Segmentasi, Hitung sasaran, Kirim ke HRM. HRM menunjuk karyawan MKT (Qori, EMP-018). HRM menyelesaikan tugasnya.
 
 ## 4. Kasus gagal
 - [ ] HRM: KPI, isi nilai atasan, Simpan, Hitung KPI.
