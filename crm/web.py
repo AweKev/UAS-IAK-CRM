@@ -225,7 +225,9 @@ def kirim_rekap():
 
 @bp.post("/tutup-bulan/kirim")
 def kirim_tagihan():
-    kabari(pelanggan.kirim_tagihan_bulanan(ambil_db(), cfg()))
+    # dari checklist: hanya yang dicentang; tanpa field "pilihan" (mis. tes lama) = semua
+    ids = request.form.getlist("pilih") if request.form.get("pilihan") else None
+    kabari(pelanggan.kirim_tagihan_bulanan(ambil_db(), cfg(), langganan_ids=ids))
     return kembali("web.tutup_bulan")
 
 

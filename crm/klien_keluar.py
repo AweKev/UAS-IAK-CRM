@@ -65,6 +65,8 @@ def _ambil_token(cfg, mitra, paksa_baru=False):
         return simpan[0]
     r = requests.post(m["base_url"].rstrip("/") + "/oauth/token", headers=HEADER_NGROK, timeout=_timeout(cfg),
                       json={"client_id": cfg.get("client_id_sendiri", "crm"), "client_secret": m.get("client_secret")})
+    if _offline(r):
+        raise PermissionError(f"{NAMA_MITRA[mitra]} sedang offline (ngrok {_offline(r)})")
     if r.status_code != 200:
         raise PermissionError(f"Token {NAMA_MITRA[mitra]} ditolak ({r.status_code}), cek client_secret di config.json")
     try:
@@ -96,6 +98,13 @@ def _baca_body(resp):
         # format SCM: {"status": "sukses", "pesan", "data"} / {"status": "error", "kode", "pesan"}
         return b, b.get("data", b.get("detail"))
     return (b if isinstance(b, dict) else {"_list": b}), b
+
+
+def _offline(resp):
+    """Kode error ngrok (mis. ERR_NGROK_3200 = endpoint offline) bila jawaban datang dari ngrok, bukan dari
+    server mitra. Ngrok menjawab 404/502/503 dengan header Ngrok-Error-Code saat tunnel mitra mati."""
+    headers = getattr(resp, "headers", None) or {}
+    return headers.get("Ngrok-Error-Code") or headers.get("ngrok-error-code") or ""
 
 
 def _pesan_error(body, status):
@@ -156,6 +165,9 @@ def panggil(conn, cfg, mitra, metode, path, body=None, ref=None, antre=True, ant
     except requests.RequestException as e:
         alasan = f"{nama} gagal dipanggil: {e.__class__.__name__}"
     durasi = int((time.perf_counter() - t0) * 1000)
+    if resp is not None and _offline(resp):  # ngrok mitra mati: diperlakukan seperti koneksi gagal, masuk antrean
+        alasan = f"{nama} sedang offline (ngrok {_offline(resp)})"
+        resp = None
 
     if resp is None:  # jaringan gagal atau token tidak bisa didapat
         catat_log(conn, mitra, endpoint, 502, "gagal", alasan, durasi)
@@ -211,6 +223,10 @@ def unduh(conn, cfg, mitra, path):
     if r is None:
         catat_log(conn, mitra, f"GET {path}", 502, "gagal", alasan, durasi)
         return None, alasan
+    if _offline(r):
+        alasan = f"{nama} sedang offline (ngrok {_offline(r)})"
+        catat_log(conn, mitra, f"GET {path}", 502, "gagal", alasan, durasi)
+        return None, alasan
     if r.status_code != 200:
         alasan = _pesan_error(_baca_body(r)[0], r.status_code)
         catat_log(conn, mitra, f"GET {path}", r.status_code, "gagal", alasan, durasi)
@@ -227,7 +243,8 @@ def cek_health(cfg, mitra, timeout=3):
         r = requests.get(m["base_url"].rstrip("/") + "/v1/health", headers=HEADER_NGROK, timeout=timeout)
         ms = int((time.perf_counter() - t0) * 1000)
         return {"mitra": mitra, "nama": NAMA_MITRA[mitra], "online": r.status_code == 200, "ms": ms,
-                "pesan": "online" if r.status_code == 200 else f"HTTP {r.status_code}"}
+                "pesan": "online" if r.status_code == 200 else
+                ("offline (ngrok)" if _offline(r) else f"HTTP {r.status_code}")}
     except KeyError as e:
         return {"mitra": mitra, "nama": NAMA_MITRA[mitra], "online": False, "ms": None, "pesan": str(e).strip("'\"")}
     except requests.RequestException as e:

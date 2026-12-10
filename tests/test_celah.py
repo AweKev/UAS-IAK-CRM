@@ -259,3 +259,51 @@ def test_tombol_dan_rute_pdf_invoice(tmp_path, monkeypatch):
     assert "inline" in k.get(url + "?lihat=1").headers["Content-Disposition"]
     r = k.get("/ui/langganan/SUB-0003/invoice.pdf", follow_redirects=True)
     assert r.status_code == 200 and b"belum punya invoice" in r.data
+
+
+# ---- ngrok mitra mati: 404 + header Ngrok-Error-Code harus masuk antrean, bukan dianggap ditolak ----
+def _ngrok_mati():
+    r = Resp(404, None)
+    r.headers = {"ngrok-error-code": "ERR_NGROK_3200"}
+    return r
+
+
+def test_ngrok_offline_masuk_antrean(conn, monkeypatch):
+    from crm import klien_keluar
+    from crm.layanan import antrean, pelanggan
+    hidup = {"keu": False}
+    MitraPalsu(lambda metode, url, body, h: Resp(201, {"invoice_id": "INV-" + body["langganan_id"]})
+               if hidup["keu"] else _ngrok_mati()).pasang(monkeypatch)
+    r = pelanggan.kirim_tagihan_bulanan(conn, CFG_B)
+    n = conn.execute("SELECT COUNT(*) FROM panggilan_keluar WHERE status='gagal'").fetchone()[0]
+    assert r["data"]["gagal"] == n > 1 and "offline" in r["data"]["rincian"][0]["pesan"]
+    assert klien_keluar.cek_health(CFG_B, "keuangan")["pesan"] == "offline (ngrok)"
+    hidup["keu"] = True
+    assert antrean.kirim_ulang_semua(conn, CFG_B)["ok"]
+
+
+def test_token_ngrok_offline(conn, monkeypatch):
+    from crm import klien_keluar
+    m = MitraPalsu(lambda *a: Resp(200, {})).pasang(monkeypatch)
+    monkeypatch.setattr("requests.post", lambda *a, **k: _ngrok_mati())
+    h = klien_keluar.panggil(conn, CFG_B, "keuangan", "POST", "/v1/invoice", {"x": 1}, ref="R-1")
+    assert not h.ok and h.antre_id and "offline" in h.error
+    assert m.panggilan == []
+
+
+# ---- Checklist tagihan di Tutup bulan ----
+def test_checklist_kirim_tagihan_terpilih(tmp_path, monkeypatch):
+    from werkzeug.security import generate_password_hash
+    cfg = {**CFG, "mitra": CFG_B["mitra"], "db_path": str(tmp_path / "crm.db"),
+           "akun_web": {"username": "staf", "password_hash": generate_password_hash("x")}}
+    m = MitraPalsu(lambda metode, url, body, h: Resp(201, {"invoice_id": "INV-" + body["langganan_id"]})).pasang(monkeypatch)
+    k = create_app(cfg).test_client()
+    with k.session_transaction() as s:
+        s["staf"] = "staf"
+    assert b'name="pilih" value="SUB-0001"' in k.get("/ui/tutup-bulan").data
+    r = k.post("/ui/tutup-bulan/kirim", data={"pilihan": "1", "pilih": ["SUB-0001", "SUB-0003", "SUB-0002"]},
+               follow_redirects=True)  # SUB-0002 paket Free: diabaikan
+    assert {p["json"]["langganan_id"] for p in m.panggilan} == {"SUB-0001", "SUB-0003"}
+    assert b"2 terkirim" in r.data
+    r = k.post("/ui/tutup-bulan/kirim", data={"pilihan": "1"}, follow_redirects=True)
+    assert b"Pilih minimal satu" in r.data and len(m.panggilan) == 2

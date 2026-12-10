@@ -93,12 +93,18 @@ def kirim_invoice(conn, cfg, langganan_id, periode=None):
     return hasil(False, h.error, data)
 
 
-def kirim_tagihan_bulanan(conn, cfg, periode=None):
-    """Kirim invoice untuk semua langganan aktif berbayar. Yang sudah tercatat dijawab 409 dan dihitung."""
+def kirim_tagihan_bulanan(conn, cfg, periode=None, langganan_ids=None):
+    """Kirim invoice untuk langganan aktif berbayar (semua, atau hanya `langganan_ids` yang dipilih di checklist).
+    Yang sudah tercatat dijawab 409 dan dihitung."""
     periode = periode or periode_demo(cfg)
     ids = [r[0] for r in conn.execute(
         "SELECT l.langganan_id FROM langganan l JOIN paket k ON k.paket_id = l.paket_id "
         "WHERE l.status = 'aktif' AND k.harga > 0 ORDER BY l.langganan_id")]
+    if langganan_ids is not None:
+        pilih = set(langganan_ids)
+        ids = [i for i in ids if i in pilih]
+        if not ids:
+            return hasil(False, "Pilih minimal satu langganan berbayar aktif untuk ditagih")
     ringkas = {"periode": periode, "terkirim": 0, "sudah_tercatat": 0, "gagal": 0, "total_jumlah": 0, "rincian": []}
     for lid in ids:
         r = kirim_invoice(conn, cfg, lid, periode)
