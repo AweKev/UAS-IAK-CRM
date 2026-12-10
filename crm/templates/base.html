@@ -124,6 +124,51 @@
     tutup.addEventListener('click', function () { ciut(!rangka.classList.contains('ciut')); });
   }
 
+  // Saring tabel: tabel ber-data-saring mendapat kotak cari dan pilihan kolom ("Nama:indeks,...")
+  function nilaiSel(sel) {
+    var baris = (sel.innerText || '').split(/\r?\n/);
+    for (var i = 0; i < baris.length; i++) if (baris[i].trim()) return baris[i].trim();
+    return '';
+  }
+  document.querySelectorAll('table[data-saring]').forEach(function (tb) {
+    var baris = Array.prototype.filter.call(tb.tBodies[0] ? tb.tBodies[0].rows : [], function (r) { return !r.querySelector('.kosong, [colspan]'); });
+    var bar = document.createElement('div'); bar.className = 'alat-tabel';
+    var cari = document.createElement('label'); cari.className = 'cari';
+    cari.innerHTML = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+    var inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Cari di tabel'; inp.setAttribute('aria-label', 'Cari di tabel');
+    cari.appendChild(inp); bar.appendChild(cari);
+    var pilih = [];
+    (tb.dataset.saring || '').split(',').filter(Boolean).forEach(function (d) {
+      var p = d.split(':'), kolom = +p[1], nilai = {};
+      baris.forEach(function (r) { var v = nilaiSel(r.cells[kolom] || r); if (v) nilai[v] = 1; });
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Saring ' + p[0]);
+      sel.innerHTML = '<option value="">Semua ' + p[0].toLowerCase() + '</option>' + Object.keys(nilai).sort().map(function (v) {
+        return '<option>' + v.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }).join('');
+      bar.appendChild(sel); pilih.push({ sel: sel, kolom: kolom });
+    });
+    var hasil = document.createElement('span'); hasil.className = 'hasil-tabel';
+    var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tombol hantu kecil'; reset.textContent = 'Atur ulang'; reset.hidden = true;
+    bar.appendChild(hasil); bar.appendChild(reset);
+    var kosong = document.createElement('p'); kosong.className = 'tabel-kosong'; kosong.textContent = 'Tidak ada baris yang cocok dengan saringan'; kosong.hidden = true;
+    var kotak = tb.closest('.tabel-gulir') || tb;
+    kotak.parentNode.insertBefore(bar, kotak); kotak.parentNode.insertBefore(kosong, kotak.nextSibling);
+    function terapkan() {
+      var q = inp.value.trim().toLowerCase(), tampil = 0;
+      baris.forEach(function (r) {
+        var ok = !q || r.innerText.toLowerCase().indexOf(q) > -1;
+        pilih.forEach(function (f) { if (ok && f.sel.value && nilaiSel(r.cells[f.kolom] || r) !== f.sel.value) ok = false; });
+        r.hidden = !ok; if (ok) tampil++;
+      });
+      var aktif = !!q || pilih.some(function (f) { return f.sel.value; });
+      hasil.textContent = aktif ? tampil + ' dari ' + baris.length + ' baris' : baris.length + ' baris';
+      reset.hidden = !aktif; kosong.hidden = !(aktif && baris.length && !tampil);
+    }
+    inp.addEventListener('input', terapkan);
+    pilih.forEach(function (f) { f.sel.addEventListener('change', terapkan); });
+    reset.addEventListener('click', function () { inp.value = ''; pilih.forEach(function (f) { f.sel.value = ''; }); terapkan(); });
+    terapkan();
+  });
+
   // Jam halaman dimuat dan tombol Muat ulang
   var jam = document.getElementById('jam-muat');
   if (jam) jam.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });

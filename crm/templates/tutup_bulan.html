@@ -14,7 +14,7 @@
                  {'draf': 'tunggu', 'gagal': 'gagal', 'terkirim': 'ok'}.get(rekap.status, '')) }}
     </div>
     {% if rekap.status == 'gagal' %}<p class="ket dalam">{{ rekap.alasan_error }}. Kirim ulang dari Log API</p>{% endif %}
-    <div class="tabel-gulir"><table>
+    <div class="tabel-gulir"><table data-saring="">
       <thead><tr><th>Lagu</th><th class="kanan">Jumlah putar</th></tr></thead>
       <tbody>
       {% for i in rekap['items'] %}<tr><td class="kode">{{ i.konten_id }}</td><td class="angka-sel">{{ '{:,}'.format(i.jumlah_putar).replace(',', '.') }}</td></tr>{% endfor %}

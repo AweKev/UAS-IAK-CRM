@@ -1135,3 +1135,17 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 .brisk .rk-k.t1 b, .brisk .rk-k.t2 b, .brisk .rk-k.t3 b, .brisk .rk-k.t4 b { color: var(--teks); }
 .brisk .rk-k .rk-cek { background: #fff; box-shadow: inset 0 0 0 1px var(--garis-kuat); }
 .brisk .rk-k:hover .rk-cek, .brisk .rk-cek:hover { background: var(--aksen-tua); color: #fff; box-shadow: none; }
+
+/* Saring tabel: kotak cari, pilihan kolom, jumlah baris */
+.alat-tabel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.alat-tabel .cari { position: relative; flex: 1 1 220px; max-width: 320px; margin: 0; }
+.alat-tabel .cari svg.ik { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--teks-3); pointer-events: none; }
+.alat-tabel .cari input { width: 100%; height: 34px; padding: 0 10px 0 32px; border: 1px solid var(--garis-kuat); border-radius: 8px; background: #fff; font: inherit; font-size: 13.5px; color: var(--teks); }
+.alat-tabel .cari input:focus-visible { outline: none; border-color: var(--aksen); box-shadow: 0 0 0 3px rgb(35 122 75 / 0.15); }
+.alat-tabel select { height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--garis-kuat); border-radius: 8px; background-color: #fff; font: inherit; font-size: 13.5px; color: var(--teks); cursor: pointer; }
+.alat-tabel select:focus-visible { outline: none; border-color: var(--aksen); box-shadow: 0 0 0 3px rgb(35 122 75 / 0.15); }
+.alat-tabel .hasil-tabel { margin-left: auto; font-size: 12.5px; color: var(--teks-3); }
+.alat-tabel .tombol.hantu { height: 30px; }
+.tabel-kosong { margin: 10px 0 0; padding: 18px; text-align: center; border: 1px dashed var(--garis-kuat); border-radius: 8px; color: var(--teks-2); font-size: 13.5px; }
+tr[hidden] { display: none; }
+.alat-tabel [hidden], .tabel-kosong[hidden] { display: none !important; }
