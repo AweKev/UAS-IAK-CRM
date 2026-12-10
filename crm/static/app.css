@@ -882,3 +882,21 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 .rangka .toast { border-radius: 6px; }
 .rangka .muncul { animation: none; }
 @media (max-width: 900px) { .rangka .bingkai { padding: 12px 16px 32px; } }
+
+/* ---- Gaya pastel: kartu angka berwarna dengan tombol Lihat, rel ikon gelap ---- */
+.rangka .rk-k { border: 0; padding: 16px 18px 14px !important; }
+.rangka .rk-k.t1 { background: #e5dcec; } .rangka .rk-k.t2 { background: #d4e0eb; }
+.rangka .rk-k.t3 { background: #f6e19a; } .rangka .rk-k.t4 { background: #f2d8d1; }
+.rangka .ringkas .kartu.klik.rk-k:hover { background: inherit; filter: brightness(0.98); border: 0; }
+.rangka .rk-k small { color: #3c3f3a; }
+.rangka .rk-baris { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 4px; }
+.rangka .rk-k b { margin: 0; font-size: 32px; }
+.rangka .rk-k em { color: #55584f; }
+.rangka .rk-cek { display: inline-flex; align-items: center; height: 30px; padding: 0 16px; border-radius: 999px; background: #fff; color: var(--teks); font-size: 13px; font-weight: 500; text-decoration: none; }
+.rangka .rk-cek:hover { background: var(--teks); color: #fff; }
+.rangka .rel-ikon { background: #26272b; box-shadow: none; border-radius: 999px; }
+.rangka .rel-ikon a, .rangka .ik-btn { color: #c9ccc6; }
+.rangka .rel-ikon a:hover, .rangka .ik-btn:hover { background: #3a3b40; color: #fff; }
+.rangka .rel-ikon a[aria-current="page"] { background: #fff; color: #26272b; }
+.rangka .rel-ikon .grup + .grup, .rangka .rel-ikon .bawah { border-top-color: #3a3b40; }
+.rangka .rel-ikon .hitung { box-shadow: 0 0 0 2px #26272b; }

@@ -20,9 +20,10 @@
         ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'keuangan', 'tunggu' if kartu.menunggu_bayar else 'ok'),
         ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), 'tiket', 'tunggu' if terlambat else 'ok'),
         ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'kirim', 'gagal' if kartu.antrean_gagal else 'ok')] %}
-    <article class="kartu rk-k klik" data-href="{{ url }}" title="Buka {{ judul|lower }}">
-      <span class="rk-ik {{ nada }}">{{ ikon(ik) }}</span>
-      <div><small>{{ judul }}</small><b {% if nilai is number %}data-hitung="{{ nilai }}"{% endif %}>{{ nilai }}</b><em>{{ ket }}</em></div>
+    <article class="kartu rk-k t{{ loop.index }} klik" data-href="{{ url }}" title="Buka {{ judul|lower }}">
+      <small>{{ judul }}</small>
+      <div class="rk-baris"><b {% if nilai is number %}data-hitung="{{ nilai }}"{% endif %}>{{ nilai }}</b><a class="rk-cek" href="{{ url }}">Lihat</a></div>
+      <em>{{ ket }}</em>
     </article>
     {% endfor %}
   </section>
