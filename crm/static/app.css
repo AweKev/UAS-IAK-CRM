@@ -389,6 +389,26 @@ tr[hidden] { display: none; }
 @media (max-width: 1100px) { .rk-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rk-dua { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .rk-kpi, .rk-kanan { grid-template-columns: minmax(0, 1fr); } .rk-banner { flex-direction: column; align-items: flex-start; } .ringkas .kartu { padding: 18px; } }
 
+/* hover Ringkasan */
+.ringkas .kartu.klik { transition: transform 0.2s var(--kurva), box-shadow 0.2s, border-color 0.2s; }
+.ringkas .kartu.klik:hover { transform: translateY(-3px); border-color: var(--garis-kuat); box-shadow: 0 14px 28px -18px rgb(20 45 30 / 0.45); }
+.rk-k:hover .rk-ik { background: var(--aksen); color: #fff; }
+.rk-k:hover .rk-ik.tunggu { background: var(--tunggu); } .rk-k:hover .rk-ik.gagal { background: var(--gagal); }
+.rk-ik { transition: background 0.2s, color 0.2s; }
+.rk-b { border-radius: 12px; padding: 4px 2px; transition: background 0.15s; }
+.rk-b:hover { background: var(--panel); }
+.rk-b:hover .rk-tr i { filter: brightness(1.12) saturate(1.1); }
+.rk-donat li { padding: 5px 8px; margin: 0 -8px; border-radius: 8px; transition: background 0.15s; }
+.rk-donat li:hover { background: var(--panel); }
+.dn-seg { transition: opacity 0.15s, stroke-width 0.15s; }
+.rk-donat svg:hover .dn-seg { opacity: 0.55; }
+.rk-donat svg .dn-seg:hover { opacity: 1; stroke-width: 15; }
+.ringkas tbody tr { transition: background 0.15s; }
+.ringkas tbody tr:hover { background: var(--panel); }
+.ringkas .baris-list > li { border-radius: 10px; transition: background 0.15s; }
+.ringkas .baris-list > li:hover { background: var(--panel); }
+.rk-aksi .tombol:hover { transform: translateY(-1px); }
+
 /* ---- area utama ---- */
 .utama { flex: 1; min-width: 0; padding: 4px 0 0; }
 .kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
