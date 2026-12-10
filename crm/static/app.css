@@ -1129,3 +1129,9 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 #tip { background: #153f2a; }
 .brisk .utama { background: linear-gradient(#fff, #fff); }
 .brisk .kolom { background: #fcfdfb; }
+
+/* Kartu angka Ringkasan: seragam putih seperti kartu lain */
+.brisk .rk-k, .brisk .rk-k.t1, .brisk .rk-k.t2, .brisk .rk-k.t3, .brisk .rk-k.t4 { background: #fff; border: 1px solid var(--garis) !important; }
+.brisk .rk-k.t1 b, .brisk .rk-k.t2 b, .brisk .rk-k.t3 b, .brisk .rk-k.t4 b { color: var(--teks); }
+.brisk .rk-k .rk-cek { background: #fff; box-shadow: inset 0 0 0 1px var(--garis-kuat); }
+.brisk .rk-k:hover .rk-cek, .brisk .rk-cek:hover { background: var(--aksen-tua); color: #fff; box-shadow: none; }
