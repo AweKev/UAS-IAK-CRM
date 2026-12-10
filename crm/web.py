@@ -234,8 +234,8 @@ def aksi_tiket(tiket_id, aksi):
 
 
 # ---- Segmentasi dan kampanye (fitur A) ----
-WARNA_SEGMEN = {"Setia": "#1f5f4a", "Reguler": "#9aa79f", "Berpotensi naik paket": "#5f9c84",
-                "Baru": "#c9d3cd", "Berisiko berhenti": "#b9653a"}
+WARNA_SEGMEN = {"Setia": "#2b6a4a", "Reguler": "#b8ab97", "Berpotensi naik paket": "#6fa383",
+                "Baru": "#dcd2c0", "Berisiko berhenti": "#c2623a"}
 
 
 @bp.get("/segmentasi")
