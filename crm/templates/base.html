@@ -59,12 +59,6 @@
       </nav>
       {% endfor %}
     </div>
-    <div class="demo-kartu">
-      <p>Skenario demo bagian CRM</p>
-      <small>{{ demo_selesai }} dari {{ demo_total }} langkah selesai</small>
-      <div class="bar"><i style="--p: {{ (demo_selesai / demo_total * 100)|round }}%"></i></div>
-      <a href="{{ url_for('web.ringkasan') }}">Lihat jalannya demo</a>
-    </div>
   </aside>
 
   <div class="kolom">

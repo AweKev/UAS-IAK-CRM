@@ -119,10 +119,9 @@ def test_tutup_bulan_rekap_kosong_ditolak_dengan_pesan(klien):
     assert "Belum ada putaran baru".encode() in r.data
 
 
-def test_jalur_demo_di_ringkasan(klien):
+def test_ringkasan_tanpa_kartu_skenario_demo(klien):
     h = klien.get("/ui/").data.decode()
-    for judul in ("Berlangganan", "Putar lagu", "Tutup bulan", "Tiket support"):
-        assert judul in h
+    assert "Jalannya demo" not in h and "Skenario demo" not in h and "Reset data demo" in h
 
 
 def test_halaman_mitra_menampilkan_tiga_mitra_dan_klien(klien):

@@ -25,7 +25,6 @@ MENU = [
         ("log", "Log API", "web.log_api"),
     ]),
 ]
-SEED_TERAKHIR = "SUB-0030"  # langganan sesudah ini dibuat saat demo (Rina Ayu = SUB-0031)
 
 # Peran tiap mitra bagi CRM (Grand Design bagian 5). Dipakai halaman Mitra terhubung.
 MITRA = [
@@ -47,9 +46,7 @@ def tampil(templat, halaman, **data):
     satu = lambda sql: c.execute(sql).fetchone()[0]  # noqa: E731
     lencana_nav = {"tiket": satu("SELECT COUNT(*) FROM tiket WHERE status != 'selesai'"),
                    "log": satu("SELECT COUNT(*) FROM panggilan_keluar WHERE status='gagal'")}
-    jalur = data.get("jalur") or jalur_demo(c)
-    return render_template(templat, halaman=halaman, menu=MENU, periode=periode_demo(cfg()), lencana_nav=lencana_nav,
-                           demo_selesai=sum(j["keadaan"] == "selesai" for j in jalur), demo_total=len(jalur), **data)
+    return render_template(templat, halaman=halaman, menu=MENU, periode=periode_demo(cfg()), lencana_nav=lencana_nav, **data)
 
 
 def kabari(h):
@@ -66,34 +63,6 @@ def kembali(endpoint):
 def koneksi():
     """Dipakai lampu koneksi di bilah samping (fetch tiap 30 detik)."""
     return jsonify(antrean.status_koneksi(cfg())["data"])
-
-
-def jalur_demo(c):
-    """Langkah skenario demo yang dijalankan CRM (Grand Design bagian 8: langkah 1, 2, 3, 5) dan keadaannya."""
-    baru = c.execute("SELECT l.langganan_id, l.status, p.nama FROM langganan l JOIN pelanggan p USING (pelanggan_id) "
-                     "WHERE l.langganan_id > ? ORDER BY l.langganan_id DESC LIMIT 1", (SEED_TERAKHIR,)).fetchone()
-    rekap = katalog.rekap_putar(c, cfg())["data"]
-    eskalasi = c.execute("SELECT tiket_id, karyawan_id FROM tiket WHERE tugas_id IS NOT NULL "
-                         "ORDER BY tiket_id DESC LIMIT 1").fetchone()
-    if baru is None:
-        l1 = ("", "Belum ada pelanggan baru. Daftarkan Rina Ayu di Pelanggan")
-    elif baru["status"] == "aktif":
-        l1 = ("selesai", f"{baru['nama']} ({baru['langganan_id']}) aktif setelah Keuangan mengonfirmasi bayar")
-    else:
-        l1 = ("tertahan", f"{baru['nama']} ({baru['langganan_id']}) masih {baru['status'].replace('_', ' ')}")
-    l2 = (("selesai", f"{rekap['total_putar']:,} putar dari {len(rekap['items'])} lagu tercatat".replace(",", "."))
-          if rekap["total_putar"] else ("", "Belum ada lagu yang diputar periode ini"))
-    l3 = {"terkirim": ("selesai", f"Rekap {rekap['ref']} diterima SCM"),
-          "gagal": ("tertahan", "Rekap gagal terkirim, ada di antrean Kirim ulang"),
-          "draf": ("", "Rekap siap dikirim ke SCM")}.get(rekap["status"], ("", "Menunggu ada lagu yang diputar"))
-    l5 = (("selesai", f"{eskalasi['tiket_id']} ditangani {eskalasi['karyawan_id']} dari HRM")
-          if eskalasi else ("", "Belum ada tiket yang dieskalasi ke HRM"))
-    return [
-        {"no": 1, "judul": "Berlangganan", "url": url_for("web.halaman_pelanggan"), "keadaan": l1[0], "ket": l1[1]},
-        {"no": 2, "judul": "Putar lagu", "url": url_for("web.halaman_katalog"), "keadaan": l2[0], "ket": l2[1]},
-        {"no": 3, "judul": "Tutup bulan", "url": url_for("web.tutup_bulan"), "keadaan": l3[0], "ket": l3[1]},
-        {"no": 5, "judul": "Tiket support", "url": url_for("web.halaman_tiket"), "keadaan": l5[0], "ket": l5[1]},
-    ]
 
 
 @bp.get("/")
@@ -114,7 +83,7 @@ def ringkasan():
     berbayar = [r for r in pelanggan.daftar_pelanggan(c)["data"] if r["status"] == "aktif" and (r["harga"] or 0) > 0]
     tagihan = {"total": len(berbayar), "tertagih": sum(1 for r in berbayar if r["invoice_id"]),
                "jumlah": sum(r["harga"] for r in berbayar if r["invoice_id"])}
-    return tampil("ringkasan.html", "ringkasan", kartu=kartu, kampanye=kampanye_jalan, jalur=jalur_demo(c),
+    return tampil("ringkasan.html", "ringkasan", kartu=kartu, kampanye=kampanye_jalan,
                   log=antrean.daftar_log(c, 5)["data"], tagihan=tagihan,
                   terlambat=[t for t in fitur_sla.tiket_dengan_sla(c)["data"] if t["tanda_sla"] == "terlambat"])
 

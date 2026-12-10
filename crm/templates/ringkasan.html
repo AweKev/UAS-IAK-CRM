@@ -25,20 +25,7 @@
   {% endfor %}
 </div>
 
-<div class="grid g-lebar muncul jarak">
-  <section class="kartu">
-    <div class="judul-kartu"><h3>Jalannya demo</h3><span class="kecil">{{ demo_selesai }} dari {{ demo_total }} selesai</span></div>
-    <p class="ket">Langkah skenario Grand Design yang dijalankan CRM. Klik untuk membuka halamannya</p>
-    <div class="jalur">
-      {% for l in jalur %}
-      <a href="{{ l.url }}" class="{{ l.keadaan }}">
-        <span class="tanda">{% if l.keadaan == 'selesai' %}{{ ikon('centang') }}{% else %}{{ l.no }}{% endif %}</span>
-        <h4>{{ l.judul }}</h4>
-        <p>{{ l.ket }}</p>
-      </a>
-      {% endfor %}
-    </div>
-  </section>
+<div class="grid g3 muncul jarak">
   <section class="kartu">
     <h3>Tagihan periode ini</h3>
     <p class="ket">Langganan berbayar aktif yang sudah punya invoice di Keuangan</p>
@@ -53,9 +40,6 @@
     </div>
     <div class="legenda-g"><span><i style="background:#1d7347"></i>Sudah ditagih</span><span><i style="background:#e3e7e4"></i>Belum</span></div>
   </section>
-</div>
-
-<div class="grid g2 muncul jarak">
   <section class="kartu">
     <div class="judul-kartu"><h3>Panggilan terakhir</h3><a class="tombol kedua kecil" href="{{ url_for('web.log_api') }}">Buka Log API</a></div>
     <ul class="baris-list">
