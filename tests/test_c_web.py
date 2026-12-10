@@ -40,7 +40,7 @@ def test_ui_tanpa_login_diarahkan_ke_halaman_masuk(aplikasi):
     assert r.status_code == 302 and "berikut=/ui/pelanggan" in r.headers["Location"]
     assert k.get("/ui/koneksi").status_code == 401
     assert k.get("/v1/health").status_code == 200  # API antarsistem tidak memakai login web
-    assert b"Masuk sebagai staf" in k.get("/").data
+    assert b"Selamat datang kembali" in k.get("/").data
 
 
 def test_login_salah_lalu_benar(aplikasi):

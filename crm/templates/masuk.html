@@ -6,69 +6,62 @@
   <title>Masuk, CRM Musik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="{{ url_for('static', filename='img/pemain-recorder.webp') }}" type="image/webp">
   <link href="{{ url_for('static', filename='app.css') }}" rel="stylesheet">
 </head>
 <body class="hal-masuk">
-<div class="masuk-rangka">
-  <section class="masuk-cerita" aria-label="Tentang CRM Musik">
-    <div class="merek">
-      <span class="logo"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-      <div><b>CRM Musik</b><small>Kelompok 9</small></div>
-    </div>
-
-    <div class="masuk-judul">
-      <h1>Pelanggan, langganan, dan tiket support dalam satu meja kerja</h1>
-      <p>Konsol staf untuk layanan streaming musik simulasi. Setiap langganan, putaran, dan keluhan diteruskan ke sistem yang memilikinya lewat API.</p>
-    </div>
-
-    <figure class="peta" aria-label="CRM terhubung ke Keuangan, HRM, dan SCM">
-      <svg viewBox="0 0 560 300" role="img" aria-hidden="true">
-        <g class="garis-peta">
-          <path d="M280 150 L280 58"/><path d="M280 150 L110 242"/><path d="M280 150 L450 242"/>
-        </g>
-        <g class="simpul">
-          <rect x="196" y="18" width="168" height="44" rx="14"/><text x="280" y="45">Keuangan</text>
-          <rect x="26" y="226" width="168" height="44" rx="14"/><text x="110" y="253">SCM</text>
-          <rect x="366" y="226" width="168" height="44" rx="14"/><text x="450" y="253">HRM</text>
-        </g>
-        <g class="simpul pusat"><rect x="216" y="124" width="128" height="52" rx="16"/><text x="280" y="155">CRM</text></g>
-        <g class="label-peta">
-          <text x="292" y="98" text-anchor="start">invoice dan status langganan</text>
-          <text x="186" y="186" text-anchor="end">katalog, cek lisensi, rekap putar</text>
-          <text x="374" y="186" text-anchor="start">tugas tiket dan nama karyawan</text>
-        </g>
-      </svg>
+<main class="masuk-latar">
+  <div class="masuk-kartu">
+    <figure class="foto" id="foto" aria-hidden="true">
+      <picture>
+        <source srcset="{{ url_for('static', filename='img/pemain-recorder.webp') }}" type="image/webp">
+        <img src="{{ url_for('static', filename='img/pemain-recorder.jpg') }}" alt="" width="900" height="1350">
+      </picture>
     </figure>
+    <section class="masuk-kiri" aria-labelledby="judul-masuk">
+      <div class="merek">
+        <span class="logo"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+        <div><b>CRM Musik</b><small>Kelompok 9</small></div>
+      </div>
 
-    <p class="kecil masuk-kaki">UAS Integrasi Aplikasi Korporasi 2026, Universitas Airlangga. Periode demo {{ periode }}</p>
-  </section>
+      <form method="post" action="{{ url_for('masuk.proses') }}" class="form-masuk" novalidate>
+        <h1 id="judul-masuk">Selamat datang kembali</h1>
+        <p class="sapa">Masuk untuk mengelola pelanggan dan langganan</p>
+        {% if galat %}<p class="galat-masuk" role="alert">{{ galat }}</p>{% endif %}
+        <input type="hidden" name="berikut" value="{{ berikut }}">
+        <label>Username<input name="username" autocomplete="username" required autofocus value="{{ request.form.get('username', '') }}"></label>
+        <label>Password
+          <span class="sandi">
+            <input name="password" id="sandi" type="password" autocomplete="current-password" required>
+            <button type="button" id="lihat" aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><g class="mata-buka"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g><g class="mata-tutup"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></g></svg></button>
+          </span>
+        </label>
+        <button class="tombol" type="submit">Masuk</button>
+      </form>
+    </section>
 
-  <section class="masuk-form" aria-labelledby="judul-masuk">
-    <form method="post" action="{{ url_for('masuk.proses') }}" class="kartu-masuk" novalidate>
-      <h2 id="judul-masuk">Masuk sebagai staf</h2>
-      <p class="ket">Gunakan akun staf CRM. Sistem lain tidak masuk lewat sini, mereka memakai token API</p>
-      {% if galat %}<p class="galat-masuk" role="alert">{{ galat }}</p>{% endif %}
-      <input type="hidden" name="berikut" value="{{ berikut }}">
-      <label>Username<input name="username" autocomplete="username" required autofocus value="{{ request.form.get('username', '') }}"></label>
-      <label>Password
-        <span class="sandi">
-          <input name="password" id="sandi" type="password" autocomplete="current-password" required>
-          <button type="button" id="lihat" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
-        </span>
-      </label>
-      <button class="tombol" type="submit">Masuk</button>
-      <p class="kecil">Akun demo: admin / admin123. Hanya hash password yang disimpan di config</p>
-    </form>
-  </section>
-</div>
+  </div>
+</main>
 <script>
 document.getElementById('lihat').addEventListener('click', function () {
   var s = document.getElementById('sandi'), tampil = s.type === 'password';
   s.type = tampil ? 'text' : 'password';
-  this.textContent = tampil ? 'Sembunyikan' : 'Lihat';
   this.setAttribute('aria-pressed', tampil);
+  this.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+  this.title = this.getAttribute('aria-label');
   s.focus();
 });
+// Foto ikut bergeser sedikit mengikuti kursor (dimatikan bila pengguna memilih gerak dikurangi)
+(function () {
+  var foto = document.getElementById('foto'), panel = foto.parentElement;  // panel = seluruh kartu
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
+  panel.addEventListener('pointermove', function (e) {
+    var r = panel.getBoundingClientRect();
+    foto.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    foto.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  });
+  panel.addEventListener('pointerleave', function () { foto.style.setProperty('--mx', 0); foto.style.setProperty('--my', 0); });
+})();
 </script>
 </body>
 </html>
