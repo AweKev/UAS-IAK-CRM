@@ -52,3 +52,9 @@ def test_reset_lewat_ui(klien):
 
 def test_aksi_tiket_tidak_dikenal(klien):
     assert b"tidak dikenal" in klien.post("/ui/tiket/TIK-0002/hapus", follow_redirects=True).data
+
+
+def test_tombol_tema_ada_di_semua_halaman(klien):
+    for url in HALAMAN:
+        h = klien.get(url).data
+        assert b'id="tombol-tema"' in h and b"crm-tema" in h and b'data-theme="light"' in h, url

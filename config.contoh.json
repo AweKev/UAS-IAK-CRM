@@ -12,7 +12,7 @@
 
   "mitra": {
     "_catatan": "Alamat server kelompok lain + secret yang MEREKA berikan untuk client_id 'crm'. Ganti base_url dengan URL ngrok saat integrasi.",
-    "keuangan": { "base_url": "http://127.0.0.1:5100", "client_secret": "isi-dari-keuangan" },
+    "keuangan": { "base_url": "https://remedy-popcorn-glorify.ngrok-free.dev", "client_secret": "isi-dari-keuangan" },
     "hrm":      { "base_url": "http://127.0.0.1:5003", "client_secret": "isi-dari-hrm" },
     "scm":      { "base_url": "http://127.0.0.1:5000", "api_token": "isi-dari-scm" }
   }

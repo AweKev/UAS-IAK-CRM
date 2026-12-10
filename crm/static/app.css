@@ -1,13 +1,13 @@
 /* Gaya tambahan tampilan CRM; sisanya dari Tailwind (CDN) di base.html. */
-.kartu { background: #221F1C; border: 1px solid #38332E; border-radius: 14px; padding: 16px; }
+.kartu { background: rgb(var(--c-surface-card)); border: 1px solid rgb(var(--c-border)); border-radius: 14px; padding: 16px; }
 .tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tabel th { text-align: left; color: #A8A29E; font-weight: 500; padding: 8px 12px; border-bottom: 1px solid #38332E; }
-.tabel td { padding: 10px 12px; border-bottom: 1px solid #2E2A26; vertical-align: middle; }
-.tabel tr:hover td { background: #26221E; }
-.tombol { display: inline-flex; align-items: center; gap: 6px; background: #2563EB; color: #fff; border-radius: 10px;
+.tabel th { text-align: left; color: rgb(var(--c-on-surface-muted)); font-weight: 500; padding: 8px 12px; border-bottom: 1px solid rgb(var(--c-border)); }
+.tabel td { padding: 10px 12px; border-bottom: 1px solid rgb(var(--c-surface-subtle)); vertical-align: middle; }
+.tabel tr:hover td { background: rgb(var(--c-surface-subtle) / 0.6); }
+.tombol { display: inline-flex; align-items: center; gap: 6px; background: rgb(var(--c-primary)); color: rgb(var(--c-on-primary)); border-radius: 10px;
   padding: 7px 14px; font-size: 14px; font-weight: 500; border: 0; cursor: pointer; }
-.tombol:hover { background: #1D4FD8; }
-.tombol[disabled] { background: #2E2A26; color: #A8A29E; cursor: not-allowed; }
-.tombol-pelan { background: #2E2A26; color: #FAF8F5; }
-.tombol-pelan:hover { background: #38332E; }
-.isian { background: #12100E; border: 1px solid #4A443E; border-radius: 10px; padding: 7px 10px; font-size: 14px; color: #FAF8F5; }
+.tombol:hover { background: rgb(var(--c-primary) / 0.85); }
+.tombol[disabled] { background: rgb(var(--c-surface-subtle)); color: rgb(var(--c-on-surface-muted)); cursor: not-allowed; }
+.tombol-pelan { background: rgb(var(--c-surface-subtle)); color: rgb(var(--c-on-surface)); }
+.tombol-pelan:hover { background: rgb(var(--c-border)); }
+.isian { background: rgb(var(--c-surface)); border: 1px solid rgb(var(--c-border-strong)); border-radius: 10px; padding: 7px 10px; font-size: 14px; color: rgb(var(--c-on-surface)); }

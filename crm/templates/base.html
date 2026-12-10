@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block judul %}CRM Musik{% endblock %} — CRM Musik</title>
+  <style>
+  :root { color-scheme: dark; --c-primary:37 99 235;--c-on-primary:255 255 255;--c-primary-subtle:30 41 59;--c-on-primary-subtle:96 165 250;--c-radiant:219 39 119;--c-on-radiant:255 255 255;--c-surface:18 16 14;--c-on-surface:250 248 245;--c-surface-card:34 31 28;--c-on-surface-card:250 248 245;--c-surface-subtle:46 42 38;--c-on-surface-subtle:231 229 228;--c-on-surface-muted:168 162 158;--c-border:56 51 46;--c-border-strong:74 68 62;--c-status-active-bg:5 46 22;--c-status-active-text:74 222 128;--c-status-active-dot:34 197 94;--c-status-pending-bg:69 26 3;--c-status-pending-text:251 191 36;--c-status-pending-dot:245 158 11;--c-status-pending-row:38 30 20;--c-status-error-bg:69 10 10;--c-status-error-text:252 165 165;--c-status-error-dot:239 68 68;--c-status-stopped-bg:46 42 38;--c-status-stopped-text:214 211 209;--c-status-stopped-dot:168 162 158;--c-terminal-bg:26 23 21;--c-terminal-header:38 34 30;--c-terminal-text:245 245 244;--c-terminal-muted:168 162 158;--c-terminal-success:74 222 128;--c-terminal-error:248 113 113;--c-terminal-border:56 51 46; }
+  :root[data-theme="light"] { color-scheme: light; --c-primary:37 99 235;--c-on-primary:255 255 255;--c-primary-subtle:219 234 254;--c-on-primary-subtle:29 78 216;--c-radiant:219 39 119;--c-on-radiant:255 255 255;--c-surface:246 244 241;--c-on-surface:28 25 23;--c-surface-card:255 255 255;--c-on-surface-card:28 25 23;--c-surface-subtle:236 233 228;--c-on-surface-subtle:41 37 36;--c-on-surface-muted:107 100 93;--c-border:221 216 209;--c-border-strong:196 189 180;--c-status-active-bg:220 252 231;--c-status-active-text:22 101 52;--c-status-active-dot:22 163 74;--c-status-pending-bg:254 243 199;--c-status-pending-text:146 64 14;--c-status-pending-dot:217 119 6;--c-status-pending-row:254 249 231;--c-status-error-bg:254 226 226;--c-status-error-text:153 27 27;--c-status-error-dot:220 38 38;--c-status-stopped-bg:231 229 228;--c-status-stopped-text:68 64 60;--c-status-stopped-dot:120 113 108;--c-terminal-bg:26 23 21;--c-terminal-header:38 34 30;--c-terminal-text:245 245 244;--c-terminal-muted:168 162 158;--c-terminal-success:74 222 128;--c-terminal-error:248 113 113;--c-terminal-border:56 51 46; }
+</style>
+  <script>
+    (function () { // pilih tema sebelum halaman digambar, supaya tidak berkedip
+      var t = null;
+      try { t = localStorage.getItem('crm-tema'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -12,41 +24,41 @@ globalThis.tailwind.config = {
   theme: {
     extend: {
       colors: {
-        'primary': '#2563EB',
-        'on-primary': '#FFFFFF',
-        'primary-subtle': '#1E293B',
-        'on-primary-subtle': '#60A5FA',
-        'radiant': '#DB2777',
-        'on-radiant': '#FFFFFF',
-        'surface': '#12100E',
-        'on-surface': '#FAF8F5',
-        'surface-card': '#221F1C',
-        'on-surface-card': '#FAF8F5',
-        'surface-subtle': '#2E2A26',
-        'on-surface-subtle': '#E7E5E4',
-        'on-surface-muted': '#A8A29E',
-        'border': '#38332E',
-        'border-strong': '#4A443E',
-        'status-active-bg': '#052E16',
-        'status-active-text': '#4ADE80',
-        'status-active-dot': '#22C55E',
-        'status-pending-bg': '#451A03',
-        'status-pending-text': '#FBBF24',
-        'status-pending-dot': '#F59E0B',
-        'status-pending-row': '#261E14',
-        'status-error-bg': '#450A0A',
-        'status-error-text': '#FCA5A5',
-        'status-error-dot': '#EF4444',
-        'status-stopped-bg': '#2E2A26',
-        'status-stopped-text': '#D6D3D1',
-        'status-stopped-dot': '#A8A29E',
-        'terminal-bg': '#1A1715',
-        'terminal-header': '#26221E',
-        'terminal-text': '#F5F5F4',
-        'terminal-muted': '#A8A29E',
-        'terminal-success': '#4ADE80',
-        'terminal-error': '#F87171',
-        'terminal-border': '#38332E',
+        'primary': 'rgb(var(--c-primary) / <alpha-value>)',
+        'on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
+        'primary-subtle': 'rgb(var(--c-primary-subtle) / <alpha-value>)',
+        'on-primary-subtle': 'rgb(var(--c-on-primary-subtle) / <alpha-value>)',
+        'radiant': 'rgb(var(--c-radiant) / <alpha-value>)',
+        'on-radiant': 'rgb(var(--c-on-radiant) / <alpha-value>)',
+        'surface': 'rgb(var(--c-surface) / <alpha-value>)',
+        'on-surface': 'rgb(var(--c-on-surface) / <alpha-value>)',
+        'surface-card': 'rgb(var(--c-surface-card) / <alpha-value>)',
+        'on-surface-card': 'rgb(var(--c-on-surface-card) / <alpha-value>)',
+        'surface-subtle': 'rgb(var(--c-surface-subtle) / <alpha-value>)',
+        'on-surface-subtle': 'rgb(var(--c-on-surface-subtle) / <alpha-value>)',
+        'on-surface-muted': 'rgb(var(--c-on-surface-muted) / <alpha-value>)',
+        'border': 'rgb(var(--c-border) / <alpha-value>)',
+        'border-strong': 'rgb(var(--c-border-strong) / <alpha-value>)',
+        'status-active-bg': 'rgb(var(--c-status-active-bg) / <alpha-value>)',
+        'status-active-text': 'rgb(var(--c-status-active-text) / <alpha-value>)',
+        'status-active-dot': 'rgb(var(--c-status-active-dot) / <alpha-value>)',
+        'status-pending-bg': 'rgb(var(--c-status-pending-bg) / <alpha-value>)',
+        'status-pending-text': 'rgb(var(--c-status-pending-text) / <alpha-value>)',
+        'status-pending-dot': 'rgb(var(--c-status-pending-dot) / <alpha-value>)',
+        'status-pending-row': 'rgb(var(--c-status-pending-row) / <alpha-value>)',
+        'status-error-bg': 'rgb(var(--c-status-error-bg) / <alpha-value>)',
+        'status-error-text': 'rgb(var(--c-status-error-text) / <alpha-value>)',
+        'status-error-dot': 'rgb(var(--c-status-error-dot) / <alpha-value>)',
+        'status-stopped-bg': 'rgb(var(--c-status-stopped-bg) / <alpha-value>)',
+        'status-stopped-text': 'rgb(var(--c-status-stopped-text) / <alpha-value>)',
+        'status-stopped-dot': 'rgb(var(--c-status-stopped-dot) / <alpha-value>)',
+        'terminal-bg': 'rgb(var(--c-terminal-bg) / <alpha-value>)',
+        'terminal-header': 'rgb(var(--c-terminal-header) / <alpha-value>)',
+        'terminal-text': 'rgb(var(--c-terminal-text) / <alpha-value>)',
+        'terminal-muted': 'rgb(var(--c-terminal-muted) / <alpha-value>)',
+        'terminal-success': 'rgb(var(--c-terminal-success) / <alpha-value>)',
+        'terminal-error': 'rgb(var(--c-terminal-error) / <alpha-value>)',
+        'terminal-border': 'rgb(var(--c-terminal-border) / <alpha-value>)',
       },
       borderRadius: {
         'sm': '8px',
@@ -133,6 +145,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
         {% endfor %}
       </nav>
+      <button type="button" id="tombol-tema" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors border-t border-border mt-1 pt-3" aria-label="Ganti tema terang atau gelap">
+        <span class="material-symbols-outlined text-[18px]" id="ikon-tema">light_mode</span><span id="label-tema">Tema terang</span>
+      </button>
     </div>
   </aside>
   <main class="flex-1 min-w-0 flex flex-col gap-5">
@@ -143,5 +158,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     {% block isi %}{% endblock %}
   </main>
 </div>
+<script>
+(function () {
+  var akar = document.documentElement, tombol = document.getElementById('tombol-tema');
+  function tampil() {
+    var gelap = akar.getAttribute('data-theme') === 'dark';
+    document.getElementById('ikon-tema').textContent = gelap ? 'light_mode' : 'dark_mode';
+    document.getElementById('label-tema').textContent = gelap ? 'Tema terang' : 'Tema gelap';
+  }
+  tombol.addEventListener('click', function () {
+    var baru = akar.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    akar.setAttribute('data-theme', baru);
+    try { localStorage.setItem('crm-tema', baru); } catch (e) {}
+    tampil();
+  });
+  tampil();
+})();
+</script>
 </body>
 </html>
