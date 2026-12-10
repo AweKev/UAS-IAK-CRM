@@ -1,5 +1,5 @@
 @echo off
-rem Klik dua kali untuk menyalakan server CRM (dan ngrok bila sudah terpasang).
+rem Klik dua kali untuk menyalakan server CRM dan ngrok. Alamat publik: https://twisting-contort-deniable.ngrok-free.dev
 cd /d "%~dp0"
 
 if not exist .venv (
@@ -16,7 +16,7 @@ if not exist config.json (
 )
 
 start "CRM server" .venv\Scripts\python app.py
-where ngrok >nul 2>nul && (start "ngrok" ngrok http 5101) || echo ngrok belum terpasang, server jalan di http://127.0.0.1:5101/ui/ saja.
+where ngrok >nul 2>nul && (start "ngrok" ngrok http --domain=twisting-contort-deniable.ngrok-free.dev 5101) || echo ngrok belum terpasang, server jalan di http://127.0.0.1:5101/ui/ saja.
 exit /b
 
 :gagal
