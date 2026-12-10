@@ -10,7 +10,7 @@
   <section class="kartu">
     <div class="judul-kartu"><h3>Pembagian pelanggan aktif</h3><span class="kecil" id="sg-info">{{ total }} pelanggan</span></div>
     <div class="batang" role="img" aria-label="Pembagian pelanggan per segmen">
-      {% for s, n in ringkas.items() %}{% if n %}<span style="flex: {{ n }}; background: {{ warna[s] }}" title="{{ s }}, {{ n }} pelanggan" data-sg="{{ s }}" data-n="{{ n }}" data-p="{{ ((n / total * 100) if total else 0)|round|int }}"></span>{% endif %}{% endfor %}
+      {% for s, n in ringkas.items() %}{% if n %}<span style="flex: {{ n }}; background: {{ warna[s] }}" data-tip="{{ s }}&#10;{{ n }} pelanggan, {{ ((n / total * 100) if total else 0)|round|int }}%" data-sg="{{ s }}" data-n="{{ n }}" data-p="{{ ((n / total * 100) if total else 0)|round|int }}"></span>{% endif %}{% endfor %}
     </div>
     <ul class="legenda">
       {% for s, n in ringkas.items() %}
@@ -67,7 +67,7 @@
     <tr><td>{{ r.nama }}<span class="sub">{{ r.pelanggan_id }}</span></td><td class="kode">{{ r.paket_id }}</td>
         <td class="angka-sel">{{ r.hari_langganan }}</td><td class="angka-sel">{{ r.jumlah_tiket }}</td>
         <td><span class="skor" title="Lama {{ r.skor_lama }}, keluhan {{ r.skor_keluhan }}, nilai {{ r.skor_nilai }} (masing-masing 1 sampai 3)">
-          {% for label, v in [('Lama', r.skor_lama), ('Keluhan', r.skor_keluhan), ('Nilai', r.skor_nilai)] %}<span>{{ label }}<span class="mini" aria-hidden="true">{% for i in range(3) %}<i class="{{ 'on' if i < (v or 0) }}"></i>{% endfor %}</span></span>{% endfor %}
+          {% for label, v in [('Lama', r.skor_lama), ('Keluhan', r.skor_keluhan), ('Nilai', r.skor_nilai)] %}<span data-tip="{{ label }}: skor {{ v or 0 }} dari 3">{{ label }}<span class="mini" aria-hidden="true">{% for i in range(3) %}<i class="{{ 'on' if i < (v or 0) }}"></i>{% endfor %}</span></span>{% endfor %}
         </span></td>
         <td class="kanan"><span class="lencana total">{{ r.skor_total }}</span></td>
         <td><span class="lencana seg" style="--w: {{ warna[r.segmen] }}">{{ r.segmen }}</span><span class="sub">{{ r.tindakan }}</span></td></tr>

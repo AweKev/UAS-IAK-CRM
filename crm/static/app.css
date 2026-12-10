@@ -963,3 +963,75 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
   .brisk .sisi-judul, .brisk .sisi-bawah { display: none; }
   .brisk .atas2, .brisk .utama { padding-left: 16px; padding-right: 16px; }
 }
+
+/* ---- Interaksi: tooltip, hover tabel/kartu/sidebar, salin, muat ulang ---- */
+#tip { position: fixed; left: 0; top: 0; z-index: 60; max-width: 260px; padding: 7px 10px; border-radius: 7px;
+  background: #16181d; color: #fff; font-size: 12px; line-height: 1.45; white-space: pre-line; pointer-events: none;
+  box-shadow: 0 6px 20px -6px rgb(16 24 40 / 0.35); opacity: 0; transition: opacity 0.12s; }
+#tip.tampil { opacity: 1; }
+#tip::first-line { font-weight: 600; }
+
+/* header: jejak halaman, jam dimuat, muat ulang */
+.brisk .jejak { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brisk .jejak > span { font-size: 14px; color: var(--teks-3); }
+.brisk .jejak svg.ik { width: 14px; height: 14px; color: var(--teks-3); }
+.brisk .atas2-kanan { display: flex; align-items: center; gap: 10px; }
+.brisk .segar { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #1d7347; }
+.brisk .segar svg.ik { width: 15px; height: 15px; }
+.brisk #muat-ulang svg.ik { width: 15px; height: 15px; transition: transform 0.4s var(--kurva); }
+.brisk #muat-ulang:hover svg.ik { transform: rotate(-90deg); }
+.brisk #muat-ulang.berputar svg.ik { animation: putar 0.8s linear infinite; }
+@keyframes putar { to { transform: rotate(-360deg); } }
+
+/* tombol: umpan balik saat ditekan, cincin fokus seragam */
+.brisk .tombol { transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s; }
+.brisk .tombol:active:not([disabled]) { transform: scale(0.97) !important; }
+.brisk :focus-visible { outline: 2px solid #2f77c4; outline-offset: 2px; }
+
+/* sidebar: penanda menu aktif dan ikon bergeser halus saat disorot */
+.brisk .sisi-grup a { position: relative; }
+.brisk .sisi-grup a[aria-current="page"]::before { content: ""; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #1c2d78; }
+.brisk .sisi-grup a svg.ik { transition: transform 0.15s var(--kurva), color 0.15s; }
+.brisk .sisi-grup a:hover svg.ik { transform: translateX(2px); color: var(--teks); }
+.brisk .sisi-koneksi a { padding: 3px 6px; margin: 0 -6px; border-radius: 6px; transition: background-color 0.15s; }
+.brisk .sisi-koneksi a:hover { background: #fff; }
+.brisk .sisi-koneksi .titik.ok::before { animation: denyut 2.4s ease-out infinite; }
+@keyframes denyut { 0% { box-shadow: 0 0 0 0 rgb(29 115 71 / 0.45); } 70%, 100% { box-shadow: 0 0 0 6px rgb(29 115 71 / 0); } }
+
+/* kartu yang bisa diklik: garis menebal dan bayangan halus */
+.brisk .kartu.klik { transition: border-color 0.15s, box-shadow 0.2s; }
+.brisk .kartu.klik:hover, .brisk .ringkas .kartu.klik:hover { border-color: var(--garis-kuat); box-shadow: 0 6px 18px -8px rgb(16 24 40 / 0.14); background: #fff; }
+.brisk .rk-k .rk-cek { transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
+.brisk .rk-k:hover .rk-cek { background: var(--teks); color: #fff; box-shadow: none; }
+
+/* tabel: baris disorot dengan garis aksen di kiri */
+.brisk tbody tr { transition: background-color 0.12s; }
+.brisk tbody tr:hover td, .brisk .ringkas tbody tr:hover { background: #f6f7f9; }
+.brisk tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 #1c2d78; }
+.brisk .tabel-gulir { scrollbar-width: thin; scrollbar-color: #d5d8de transparent; }
+.brisk thead th { position: sticky; top: 0; z-index: 1; }
+
+/* grafik batang Ringkasan: batang lain meredup saat satu disorot */
+.brisk .rk-tr i { transition: opacity 0.15s, filter 0.15s; }
+.brisk .rk-bar:hover .rk-b:not(:hover) .rk-tr i { opacity: 0.3; }
+.brisk .rk-b:hover .rk-tr i { filter: none; }
+.brisk .rk-b:hover > b { color: #1c2d78; }
+.brisk .rk-b:hover { background: none; }
+.brisk .batang-garis { cursor: default; }
+
+/* Segmentasi: komponen skor bisa disorot */
+.brisk .mini i { transition: background-color 0.15s; }
+.brisk [data-tip] .mini { cursor: default; }
+
+/* Mitra: alamat bisa disalin */
+.brisk .alamat[data-salin] { position: relative; cursor: copy; padding-right: 64px; transition: background-color 0.15s, box-shadow 0.15s; }
+.brisk .alamat[data-salin]::after { content: "Salin"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 2px 8px; border-radius: 5px;
+  background: #fff; box-shadow: inset 0 0 0 1px var(--garis-kuat); font: 500 11.5px/1.6 var(--font, inherit); color: var(--teks-2); opacity: 0; transition: opacity 0.15s; }
+.brisk .alamat[data-salin]:hover { background: #eceef2; }
+.brisk .alamat[data-salin]:hover::after, .brisk .alamat[data-salin]:focus-visible::after { opacity: 1; }
+.brisk .alamat.tersalin::after { content: "Tersalin"; opacity: 1; color: #1d7347; box-shadow: inset 0 0 0 1px #bfe0cb; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brisk .sisi-koneksi .titik.ok::before, .brisk #muat-ulang.berputar svg.ik { animation: none; }
+}
+@media (max-width: 900px) { .brisk .segar { display: none; } }

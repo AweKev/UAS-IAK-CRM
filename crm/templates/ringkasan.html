@@ -34,7 +34,7 @@
       {% set mk = (paket_tiles|map(attribute='n')|max) or 1 %}
       <div class="rk-bar">
         {% for pk in paket_tiles %}
-        <div class="rk-b" title="Premium {{ pk.nama|replace('Premium ', '') }}: {{ pk.n }} langganan aktif, {{ rupiah(pk.harga) if pk.harga else 'gratis' }}"><b>{{ pk.n }}</b><span class="rk-tr"><i style="height: {{ ((pk.n / mk * 100)|round|int) if pk.n else 2 }}%"></i></span><small>{{ pk.nama|replace('Premium ', '') }}</small><em>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</em></div>
+        <div class="rk-b" data-tip="Premium {{ pk.nama|replace('Premium ', '') }}&#10;{{ pk.n }} langganan aktif, {{ ((pk.n / kartu.langganan_aktif * 100) if kartu.langganan_aktif else 0)|round|int }}% dari total&#10;{{ (rupiah(pk.harga) ~ ' per bulan') if pk.harga else 'Gratis' }}"><b>{{ pk.n }}</b><span class="rk-tr"><i style="height: {{ ((pk.n / mk * 100)|round|int) if pk.n else 2 }}%"></i></span><small>{{ pk.nama|replace('Premium ', '') }}</small><em>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</em></div>
         {% endfor %}
       </div>
     </section>
@@ -47,7 +47,7 @@
           <circle cx="50" cy="50" r="38" fill="none" stroke="var(--panel)" stroke-width="13"/>
           {% for sg, n in segmen.items() if n %}
           {% set persen_sg = n / jumlah * 100 %}
-          <circle cx="50" cy="50" r="38" fill="none" stroke="{{ warna[sg] }}" stroke-width="13" pathLength="100" stroke-dasharray="{{ (persen_sg - 0.8)|round(2) }} {{ (100 - persen_sg + 0.8)|round(2) }}" stroke-dashoffset="{{ (-ns.kum)|round(2) }}" transform="rotate(-90 50 50)" class="dn-seg" data-sg="{{ sg }}" data-n="{{ n }}"><title>{{ sg }}: {{ n }} pelanggan ({{ persen_sg|round|int }}%)</title></circle>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="{{ warna[sg] }}" stroke-width="13" pathLength="100" stroke-dasharray="{{ (persen_sg - 0.8)|round(2) }} {{ (100 - persen_sg + 0.8)|round(2) }}" stroke-dashoffset="{{ (-ns.kum)|round(2) }}" transform="rotate(-90 50 50)" class="dn-seg" data-sg="{{ sg }}" data-n="{{ n }}"></circle>
           {% set ns.kum = ns.kum + persen_sg %}
           {% endfor %}
           <text x="50" y="49" text-anchor="middle" class="dn-n" id="dn-angka">{{ jumlah }}</text>
@@ -82,7 +82,7 @@
     <div class="judul-kartu"><h3>Penagihan periode</h3></div>
     <b class="rk-total">{{ rupiah(tagihan.nilai) }}</b>
     <p class="rk-ket">{{ lencana((persen|round|int) ~ '% tertagih', 'ok' if persen >= 100 else 'tunggu') }}<span class="kecil">{{ rupiah(tagihan.jumlah) }} sudah ditagih</span></p>
-    <div class="batang-garis" role="img" aria-label="{{ tagihan.tertagih }} dari {{ tagihan.total }} langganan sudah ditagih"><i style="width: {{ persen|round(1) }}%"></i></div>
+    <div class="batang-garis" role="img" aria-label="{{ tagihan.tertagih }} dari {{ tagihan.total }} langganan sudah ditagih" data-tip="{{ tagihan.tertagih }} sudah ditagih, {{ sisa_tagih }} belum&#10;{{ rupiah(tagihan.jumlah) }} dari {{ rupiah(tagihan.nilai) }}"><i style="width: {{ persen|round(1) }}%"></i></div>
     <p class="dua-ujung"><span><b>{{ tagihan.tertagih }}</b> dari {{ tagihan.total }} ditagih</span><span>{{ persen|round|int }}%</span></p>
     <div class="rk-aksi">
       <a class="tombol gelap besar" href="{{ url_for('web.tutup_bulan') }}">{{ ikon('kirim') }}Tagih ke Keuangan</a>
@@ -109,7 +109,8 @@
   function sorot(sg, n) {
     kotak.classList.toggle('fokus', !!sg);
     kotak.querySelectorAll('[data-sg]').forEach(function (el) { el.classList.toggle('aktif', el.dataset.sg === sg); });
-    angka.textContent = sg ? n : a0; label.textContent = sg ? sg.replace('Berpotensi naik paket', 'Naik paket').replace('Berisiko berhenti', 'Berisiko') : l0;
+    angka.textContent = sg ? n : a0;
+    label.textContent = sg ? sg.replace('Berpotensi naik paket', 'Naik paket').replace('Berisiko berhenti', 'Berisiko') + ', ' + Math.round(n / (+a0 || 1) * 100) + '%' : l0;
   }
   kotak.querySelectorAll('[data-sg]').forEach(function (el) {
     el.addEventListener('mouseenter', function () { sorot(el.dataset.sg, el.dataset.n); });

@@ -73,7 +73,14 @@
   </div>
  </aside>
  <div class="kolom">
-  <header class="atas2"><h1>{% block h1 %}{% endblock %}</h1><span class="periode" title="Periode berjalan">{{ periode }}</span></header>
+  <header class="atas2">
+    <div class="jejak"><span>CRM Musik</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><h1>{% block h1 %}{% endblock %}</h1></div>
+    <div class="atas2-kanan">
+      <span class="segar" id="segar">{{ ikon('centang') }}<span>Dimuat <time id="jam-muat"></time></span></span>
+      <button class="tombol kedua kecil" type="button" id="muat-ulang" title="Ambil data terbaru">{{ ikon('segar') }}Muat ulang</button>
+      <span class="periode" title="Periode berjalan">{{ periode }}</span>
+    </div>
+  </header>
   <main class="utama">
     {% block isi %}{% endblock %}
   </main>
@@ -102,6 +109,56 @@
   }
   sinyal();
   setInterval(sinyal, 30000);
+
+  // Jam halaman dimuat dan tombol Muat ulang
+  var jam = document.getElementById('jam-muat');
+  if (jam) jam.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  var ulang = document.getElementById('muat-ulang');
+  if (ulang) ulang.addEventListener('click', function () { ulang.classList.add('berputar'); location.reload(); });
+
+  // Tooltip: elemen ber-data-tip menampilkan kotak kecil di dekat kursor
+  var tip = document.createElement('div');
+  tip.id = 'tip'; tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  var aktif = null;
+  function taruh(x, y) {
+    var w = tip.offsetWidth, h = tip.offsetHeight, kiri = x + 14, atas = y - h - 12;
+    if (kiri + w > innerWidth - 8) kiri = x - w - 14;
+    if (atas < 8) atas = y + 18;
+    tip.style.transform = 'translate(' + kiri + 'px,' + atas + 'px)';
+  }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest('[data-tip]');
+    if (el === aktif) return;
+    aktif = el;
+    if (!el) { tip.classList.remove('tampil'); return; }
+    tip.textContent = el.dataset.tip;
+    tip.classList.add('tampil');
+    taruh(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', function (e) { if (aktif) taruh(e.clientX, e.clientY); });
+  document.addEventListener('scroll', function () { aktif = null; tip.classList.remove('tampil'); }, true);
+
+  // Salin: elemen ber-data-salin menyalin isinya saat diklik atau ditekan Enter
+  function pesan(teks) {
+    var t = document.createElement('p');
+    t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = teks;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('pergi'); setTimeout(function () { t.remove(); }, 320); }, 1800);
+  }
+  function salin(el) {
+    var teks = el.dataset.salin;
+    (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).then(function () {
+      el.classList.add('tersalin'); setTimeout(function () { el.classList.remove('tersalin'); }, 1200);
+      pesan('Alamat disalin');
+    }, function () { pesan('Tidak bisa menyalin, salin manual'); });
+  }
+  document.addEventListener('click', function (e) { var el = e.target.closest('[data-salin]'); if (el) salin(el); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target.closest && e.target.closest('[data-salin]');
+    if (el) { e.preventDefault(); salin(el); }
+  });
 })();
 </script>
 {% block skrip %}{% endblock %}
