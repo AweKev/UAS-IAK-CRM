@@ -46,14 +46,14 @@
           <circle cx="50" cy="50" r="38" fill="none" stroke="var(--panel)" stroke-width="13"/>
           {% for sg, n in segmen.items() if n %}
           {% set persen_sg = n / jumlah * 100 %}
-          <circle cx="50" cy="50" r="38" fill="none" stroke="{{ warna[sg] }}" stroke-width="13" pathLength="100" stroke-dasharray="{{ (persen_sg - 0.8)|round(2) }} {{ (100 - persen_sg + 0.8)|round(2) }}" stroke-dashoffset="{{ (-ns.kum)|round(2) }}" transform="rotate(-90 50 50)" class="dn-seg"><title>{{ sg }}: {{ n }} pelanggan ({{ persen_sg|round|int }}%)</title></circle>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="{{ warna[sg] }}" stroke-width="13" pathLength="100" stroke-dasharray="{{ (persen_sg - 0.8)|round(2) }} {{ (100 - persen_sg + 0.8)|round(2) }}" stroke-dashoffset="{{ (-ns.kum)|round(2) }}" transform="rotate(-90 50 50)" class="dn-seg" data-sg="{{ sg }}" data-n="{{ n }}"><title>{{ sg }}: {{ n }} pelanggan ({{ persen_sg|round|int }}%)</title></circle>
           {% set ns.kum = ns.kum + persen_sg %}
           {% endfor %}
-          <text x="50" y="49" text-anchor="middle" class="dn-n">{{ jumlah }}</text>
-          <text x="50" y="62" text-anchor="middle" class="dn-k">pelanggan</text>
+          <text x="50" y="49" text-anchor="middle" class="dn-n" id="dn-angka">{{ jumlah }}</text>
+          <text x="50" y="62" text-anchor="middle" class="dn-k" id="dn-label">pelanggan</text>
         </svg>
         <ul>
-          {% for sg, n in segmen.items() %}<li title="{{ sg }}: {{ n }} pelanggan"><i style="background: {{ warna[sg] }}"></i><span>{{ sg }}</span><b>{{ n }}</b></li>{% endfor %}
+          {% for sg, n in segmen.items() %}<li title="{{ sg }}: {{ n }} pelanggan" data-sg="{{ sg }}" data-n="{{ n }}"><i style="background: {{ warna[sg] }}"></i><span>{{ sg }}</span><b>{{ n }}</b></li>{% endfor %}
         </ul>
       </div>
     </section>
@@ -99,6 +99,23 @@
 </div>
 {% endblock %}
 {% block skrip %}
+<script>
+// Donat: sorot segmen dan baris legenda yang sama, angka tengah ikut berganti
+(function () {
+  var kotak = document.querySelector('.rk-donat'); if (!kotak) return;
+  var angka = document.getElementById('dn-angka'), label = document.getElementById('dn-label');
+  var a0 = angka.textContent, l0 = label.textContent;
+  function sorot(sg, n) {
+    kotak.classList.toggle('fokus', !!sg);
+    kotak.querySelectorAll('[data-sg]').forEach(function (el) { el.classList.toggle('aktif', el.dataset.sg === sg); });
+    angka.textContent = sg ? n : a0; label.textContent = sg ? sg.replace('Berpotensi naik paket', 'Naik paket').replace('Berisiko berhenti', 'Berisiko') : l0;
+  }
+  kotak.querySelectorAll('[data-sg]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { sorot(el.dataset.sg, el.dataset.n); });
+    el.addEventListener('mouseleave', function () { sorot(null); });
+  });
+})();
+</script>
 <script>
 // Blok diklik: buka menu yang sesuai (tombol dan tautan di dalam blok tetap bekerja sendiri)
 document.addEventListener('click', function (e) {

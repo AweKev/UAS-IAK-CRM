@@ -401,8 +401,13 @@ tr[hidden] { display: none; }
 .rk-donat li { padding: 5px 8px; margin: 0 -8px; border-radius: 8px; transition: background 0.15s; }
 .rk-donat li:hover { background: var(--panel); }
 .dn-seg { transition: opacity 0.15s, stroke-width 0.15s; }
-.rk-donat svg:hover .dn-seg { opacity: 0.55; }
-.rk-donat svg .dn-seg:hover { opacity: 1; stroke-width: 15; }
+.rk-donat.fokus .dn-seg:not(.aktif) { opacity: 0.25; }
+.rk-donat .dn-seg.aktif { stroke-width: 16; }
+.rk-donat li.aktif { background: var(--aksen-lembut); }
+.rk-donat li.aktif span, .rk-donat li.aktif b { color: var(--aksen-tua); font-weight: 700; }
+.rk-donat li.aktif i { transform: scale(1.3); }
+.rk-donat li i { transition: transform 0.15s; }
+.dn-n, .dn-k { transition: opacity 0.15s; }
 .ringkas tbody tr { transition: background 0.15s; }
 .ringkas tbody tr:hover { background: var(--panel); }
 .ringkas .baris-list > li { border-radius: 10px; transition: background 0.15s; }
