@@ -83,6 +83,8 @@ def test_dibayar_pada_dan_alasan_tersimpan(app, klien):
     assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()) == ("2026-12-10", None)
     klien.put("/v1/langganan/SUB-0005/status", json={"status": "ditangguhkan", "alasan": "invoice lewat jatuh tempo"}, headers=h)
     assert tuple(c.execute("SELECT dibayar_pada, alasan_status FROM langganan WHERE langganan_id='SUB-0005'").fetchone()) == ("2026-12-10", "invoice lewat jatuh tempo")
+    with klien.session_transaction() as s:  # halaman /ui butuh login staf
+        s["staf"] = "staf"
     assert b"invoice lewat jatuh tempo" in klien.get("/ui/pelanggan").data
 
 

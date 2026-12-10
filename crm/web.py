@@ -2,11 +2,12 @@
 halaman tidak memanggil mitra langsung."""
 from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 
-from crm import db, fitur_segmentasi, fitur_sla
+from crm import db, fitur_segmentasi, fitur_sla, masuk
 from crm.api import ambil_db
 from crm.layanan import antrean, hari_ini, kampanye, katalog, pelanggan, periode_demo, tiket
 
 bp = Blueprint("web", __name__, url_prefix="/ui")
+bp.before_request(masuk.wajib_login)  # semua halaman /ui butuh login staf
 
 MENU = [
     ("Operasional", [

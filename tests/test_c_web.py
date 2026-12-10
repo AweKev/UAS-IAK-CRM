@@ -9,8 +9,18 @@ HALAMAN = ["/ui/", "/ui/pelanggan", "/ui/katalog", "/ui/tutup-bulan", "/ui/tiket
 
 
 @pytest.fixture
-def klien(tmp_path):
-    return create_app({**CFG, "db_path": str(tmp_path / "crm.db")}).test_client()
+def aplikasi(tmp_path):
+    from werkzeug.security import generate_password_hash
+    akun = {"username": "staf", "password_hash": generate_password_hash("rahasia-uji")}
+    return create_app({**CFG, "db_path": str(tmp_path / "crm.db"), "akun_web": akun})
+
+
+@pytest.fixture
+def klien(aplikasi):
+    k = aplikasi.test_client()
+    with k.session_transaction() as s:
+        s["staf"] = "staf"
+    return k
 
 
 def test_semua_halaman_terbuka(klien):
@@ -20,8 +30,40 @@ def test_semua_halaman_terbuka(klien):
         assert b"CRM" in r.data
 
 
-def test_beranda_mengarah_ke_ui(klien):
+def test_beranda_mengarah_ke_ui_bila_sudah_login(klien):
     assert klien.get("/").headers["Location"].endswith("/ui/")
+
+
+def test_ui_tanpa_login_diarahkan_ke_halaman_masuk(aplikasi):
+    k = aplikasi.test_client()
+    r = k.get("/ui/pelanggan")
+    assert r.status_code == 302 and "berikut=/ui/pelanggan" in r.headers["Location"]
+    assert k.get("/ui/koneksi").status_code == 401
+    assert k.get("/v1/health").status_code == 200  # API antarsistem tidak memakai login web
+    assert b"Masuk sebagai staf" in k.get("/").data
+
+
+def test_login_salah_lalu_benar(aplikasi):
+    k = aplikasi.test_client()
+    r = k.post("/masuk", data={"username": "staf", "password": "salah"})
+    assert r.status_code == 401 and b"salah" in r.data
+    r = k.post("/masuk", data={"username": "staf", "password": "rahasia-uji", "berikut": "/ui/tiket"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/ui/tiket")
+    assert k.get("/ui/tiket").status_code == 200
+    k.post("/keluar")
+    assert k.get("/ui/tiket").status_code == 302
+
+
+def test_berikut_hanya_ke_ui(aplikasi):
+    k = aplikasi.test_client()
+    r = k.post("/masuk", data={"username": "staf", "password": "rahasia-uji", "berikut": "https://jahat.contoh"})
+    assert r.headers["Location"].endswith("/ui/")
+
+
+def test_akun_tanpa_hash_dibuatkan_password(tmp_path, capsys):
+    app = create_app({**CFG, "db_path": str(tmp_path / "b.db")})
+    assert app.config["CRM"]["akun_web"]["password_hash"]
+    assert "password:" in capsys.readouterr().out
 
 
 def test_data_seed_tampil(klien):

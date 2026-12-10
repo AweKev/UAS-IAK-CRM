@@ -1,11 +1,12 @@
 """Titik masuk server CRM. Jalankan: python app.py (port dari config.json, default 5101)."""
 import json
+import secrets
 import time
 from pathlib import Path
 
-from flask import Flask, jsonify, redirect
+from flask import Flask, jsonify
 
-from crm import api, db, web
+from crm import api, db, masuk, web
 
 AKAR = Path(__file__).parent
 
@@ -14,7 +15,9 @@ def muat_config():
     p = AKAR / "config.json"
     if not p.exists():
         p = AKAR / "config.contoh.json"
-    return json.loads(p.read_text(encoding="utf-8"))
+    cfg = json.loads(p.read_text(encoding="utf-8"))
+    cfg["_path"] = str(p)  # dipakai login staf untuk menyimpan hash password ke config.json
+    return cfg
 
 
 def create_app(config=None):
@@ -29,13 +32,12 @@ def create_app(config=None):
     def health():
         return jsonify({"status": "ok", "sistem": "crm", "waktu": time.strftime("%Y-%m-%dT%H:%M:%S")})
 
-    app.secret_key = app.config["CRM"].get("secret_key", "crm-demo-tidak-rahasia")
+    # sesi login staf ditandatangani kunci ini; kosong = kunci acak per proses (login ulang setelah restart)
+    app.secret_key = app.config["CRM"].get("secret_key") or secrets.token_hex(32)
+    masuk.siapkan_akun(app.config["CRM"])
     app.register_blueprint(api.bp)
     app.register_blueprint(web.bp)
-
-    @app.get("/")
-    def beranda():
-        return redirect("/ui/")
+    app.register_blueprint(masuk.bp)
     return app
 
 

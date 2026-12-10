@@ -3,6 +3,12 @@
   "port": 5101,
   "periode_demo": "2026-12",
   "client_id_sendiri": "crm",
+  "secret_key": "",
+  "akun_web": {
+    "_catatan": "Akun demo login /ui: admin / admin123 (yang disimpan hanya hash). Ganti sebelum dibuka lewat ngrok: kosongkan password_hash supaya server membuat password acak.",
+    "username": "admin",
+    "password_hash": "scrypt:32768:8:1$4mHVPTxMjL2VQomY$66b05fd632895d680ccb96762042ca350964e0628361d0a4cf9caf966b8d4b4d93e2356cc79a8c14a6aebfa94c794ecd1a2095ca061a1036e5e2aba61b39dd59"
+  },
   "_setup": {
     "ngrok_domain": "twisting-contort-deniable.ngrok-free.dev"
   },

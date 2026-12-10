@@ -308,3 +308,49 @@ td svg.ik { width: 16px; height: 16px; vertical-align: -3px; color: var(--teks-3
 .ket.dalam { padding: 0 12px; }
 .kanan-aksi { justify-content: flex-end; }
 .baris-list > li.aksi { border-top: 0; padding-top: 0; justify-content: flex-start; }
+
+/* ================= halaman masuk ================= */
+.masuk-rangka { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: 14px; min-height: 100vh; padding: 14px; }
+.masuk-cerita { display: flex; flex-direction: column; gap: 32px; padding: 32px 40px; border-radius: var(--r-panel); background: var(--panel); }
+.masuk-cerita .merek { padding: 0; }
+.masuk-judul h1 { max-width: 16ch; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; font-weight: 600; letter-spacing: -0.035em; }
+.masuk-judul p { margin-top: 14px; max-width: 54ch; color: var(--teks-2); font-size: 16px; line-height: 1.55; }
+.peta { margin: auto 0 0; padding: 24px; border-radius: var(--r-kartu); background: var(--kartu); box-shadow: var(--bayang); }
+.peta svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.garis-peta path { fill: none; stroke: var(--aksen); stroke-width: 2; stroke-dasharray: 220; stroke-dashoffset: 220; animation: garis 1.1s var(--kurva) 0.25s forwards; }
+.garis-peta path:nth-child(2) { animation-delay: 0.4s; } .garis-peta path:nth-child(3) { animation-delay: 0.55s; }
+@keyframes garis { to { stroke-dashoffset: 0; } }
+.simpul rect { fill: var(--panel); stroke: var(--garis); stroke-width: 1.5; }
+.simpul text { text-anchor: middle; font-size: 15px; font-weight: 600; fill: var(--teks); }
+.simpul.pusat rect { fill: var(--aksen-tua); stroke: none; }
+.simpul.pusat text { fill: #f1f8f3; font-size: 17px; }
+.label-peta text { font-size: 12.5px; fill: var(--teks-2); }
+.masuk-kaki { margin-top: -8px; }
+
+.masuk-form { display: grid; place-items: center; padding: 32px; }
+.kartu-masuk { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
+.kartu-masuk h2 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
+.kartu-masuk .ket { margin-top: -8px; color: var(--teks-2); }
+.kartu-masuk label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--teks-2); }
+.kartu-masuk input {
+  height: 48px; width: 100%; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--garis); background: var(--panel); color: var(--teks);
+  font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.kartu-masuk input:focus-visible { border-color: var(--aksen); box-shadow: 0 0 0 3px rgb(29 115 71 / 0.15); border-radius: 12px; }
+.sandi { position: relative; display: block; }
+.sandi input { padding-right: 112px; }
+.sandi button {
+  position: absolute; right: 6px; top: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--kartu);
+  color: var(--teks-2); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.sandi button:hover { color: var(--aksen); }
+.kartu-masuk .tombol { height: 48px; margin-top: 4px; font-size: 15px; }
+.galat-masuk { padding: 12px 14px; border-radius: 12px; background: var(--gagal-lembut); color: var(--gagal); font-size: 14px; font-weight: 500; }
+.masuk-cerita > * { animation: muncul 0.7s var(--kurva) both; }
+.masuk-cerita > *:nth-child(2) { animation-delay: 0.06s; } .masuk-cerita > *:nth-child(3) { animation-delay: 0.12s; }
+
+@media (max-width: 960px) {
+  .masuk-rangka { grid-template-columns: minmax(0, 1fr); }
+  .masuk-cerita { padding: 24px; }
+  .masuk-form { order: -1; padding: 24px 10px; }
+}

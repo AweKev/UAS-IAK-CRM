@@ -78,6 +78,9 @@
       <form class="sebaris" method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
         <button class="tombol kedua kecil" type="submit">{{ ikon('reset') }}Reset data demo</button>
       </form>
+      <form class="sebaris" method="post" action="{{ url_for('masuk.keluar') }}">
+        <button class="tombol kedua kecil" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}">{{ ikon('masuk') }}Keluar</button>
+      </form>
     </header>
     <main class="utama">
       {% block isi %}{% endblock %}
