@@ -40,10 +40,10 @@
     <tr>
       <td>{{ ikon('masuk') }} <b>{{ k.mitra_id }}</b></td>
       <td>{{ lencana('Sudah memanggil', 'ok') if k.n else lencana('Belum memanggil', '') }}</td>
-      <td class="kanan">{{ k.n }}</td>
-      <td class="kode">{% if k.akhir %}{{ k.akhir.waktu|replace('T', ' ') }}, {{ k.akhir.endpoint }}{% endif %}</td>
+      <td class="angka-sel">{{ k.n }}</td>
+      <td>{% if k.akhir %}<code class="ep">{{ k.akhir.endpoint }}</code><span class="sub">{{ k.akhir.waktu|replace('T', ' ') }}</span>{% else %}<span class="kecil">-</span>{% endif %}</td>
     </tr>
-    {% else %}<tr><td colspan="4" class="kecil">Belum ada klien terdaftar. Isi klien_masuk di config.json</td></tr>{% endfor %}
+    {% else %}<tr><td colspan="4"><p class="kosong"><b>Belum ada klien terdaftar</b>Daftarkan klien di bagian klien_masuk pada config.json</p></td></tr>{% endfor %}
     </tbody></table></div>
 </section>
 {% endblock %}

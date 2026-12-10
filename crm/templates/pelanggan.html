@@ -3,7 +3,7 @@
 {% block h1 %}Pelanggan{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Pelanggan</h2><p>{{ baris|length }} pelanggan. Paket berbayar baru aktif setelah Keuangan mengonfirmasi pembayaran</p></div>
+  <div><h2>Pelanggan</h2><p>{{ baris|length }} pelanggan terdaftar. Paket berbayar aktif setelah Keuangan mengonfirmasi pembayaran</p></div>
 </div>
 <section class="kartu muncul">
   <h3>Daftar langganan baru</h3>
@@ -19,26 +19,26 @@
   </form>
 </section>
 <section class="kartu tabel jarak muncul">
-  <div class="judul-kartu"><h3>Semua pelanggan</h3></div>
+  <div class="judul-kartu"><h3>Semua pelanggan</h3><span class="kecil">{{ baris|selectattr('status', 'equalto', 'aktif')|list|length }} aktif, {{ baris|selectattr('status', 'equalto', 'menunggu_bayar')|list|length }} menunggu bayar</span></div>
   <div class="tabel-gulir"><table>
-    <thead><tr><th>Pelanggan</th><th>Kota</th><th>Paket</th><th>Mulai</th><th>Status</th><th>Invoice</th><th></th></tr></thead>
+    <thead><tr><th>Pelanggan</th><th>Kota</th><th>Paket</th><th>Mulai</th><th>Status</th><th>Invoice</th><th class="kanan">Aksi</th></tr></thead>
     <tbody>
     {% for r in baris %}
     {% set e = ekstra.get(r.langganan_id) %}
     <tr class="{{ 'redup' if r.status in ('berhenti', None) }}">
       <td>{{ r.nama }}<span class="sub">{{ r.pelanggan_id }}, {{ r.email }}</span></td>
-      <td>{{ r.kota }}</td>
+      <td>{{ r.kota or '-' }}</td>
       <td>{{ r.nama_paket }}<span class="sub">{{ rupiah(r.harga) }} per bulan</span></td>
       <td class="kode">{{ r.mulai }}</td>
       <td>{{ lencana((r.status or 'tanpa langganan').replace('_', ' ')|capitalize, {'aktif': 'ok', 'menunggu_bayar': 'tunggu', 'ditangguhkan': 'gagal'}.get(r.status, '')) }}
         {% if e and e.dibayar_pada and r.status == 'aktif' %}<span class="sub">Dibayar {{ e.dibayar_pada }}</span>{% endif %}
         {% if e and e.alasan_status %}<span class="sub">{{ e.alasan_status }}</span>{% endif %}</td>
       <td class="kode">{{ r.invoice_id or '' }}</td>
-      <td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}{% if r.status == 'menunggu_bayar' %}
-        <form class="sebaris" method="post" action="{{ url_for('web.kirim_invoice', langganan_id=r.langganan_id) }}"><button class="tombol kedua kecil" type="submit">{{ 'Kirim ulang invoice' if r.invoice_id else 'Kirim invoice' }}</button></form>
-      {% endif %}</td>
+      <td class="kanan"><div class="aksi-sel">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}{% if r.status == 'menunggu_bayar' %}
+        <form class="sebaris" method="post" action="{{ url_for('web.kirim_invoice', langganan_id=r.langganan_id) }}"><button class="tombol kecil" type="submit">{{ ikon('kirim') }}{{ 'Kirim ulang invoice' if r.invoice_id else 'Kirim invoice' }}</button></form>
+      {% endif %}</div></td>
     </tr>
-    {% endfor %}
+    {% else %}<tr><td colspan="7"><p class="kosong"><b>Belum ada pelanggan</b>Daftarkan langganan pertama lewat formulir di atas</p></td></tr>{% endfor %}
     </tbody></table></div>
 </section>
 {% endblock %}

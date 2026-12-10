@@ -3,7 +3,7 @@
 {% block h1 %}Tiket{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Tiket</h2><p>CRM mencatat keluhan, karyawan support yang dipilih HRM yang menanganinya. Eskalasi hanya sekali per tiket</p></div>
+  <div><h2>Tiket</h2><p>Keluhan pelanggan dicatat di CRM, lalu dieskalasi ke HRM yang menunjuk karyawan support. Eskalasi hanya sekali per tiket</p></div>
 </div>
 <section class="kartu muncul">
   <h3>Buat tiket</h3>
@@ -22,7 +22,7 @@
 <section class="kartu tabel jarak muncul">
   <div class="judul-kartu"><h3>Semua tiket</h3><span class="kecil">{{ baris|selectattr('status', 'ne', 'selesai')|list|length }} belum selesai</span></div>
   <div class="tabel-gulir"><table>
-    <thead><tr><th>Tiket</th><th>Prioritas</th><th>Tenggat SLA</th><th>Status</th><th>Ditangani</th><th></th></tr></thead>
+    <thead><tr><th>Tiket</th><th>Prioritas</th><th>Tenggat SLA</th><th>Status</th><th>Ditangani</th><th class="kanan">Aksi</th></tr></thead>
     <tbody>
     {% for t in baris %}
     <tr class="{{ 'redup' if t.status == 'selesai' }}">
@@ -30,17 +30,17 @@
         {% if riwayat[t.tiket_id] %}<details><summary>Riwayat status</summary><ol>
           {% for r in riwayat[t.tiket_id] %}<li>{{ r.waktu|replace('T', ' ') }}, {{ r.status_lama or 'dibuat' }} menjadi {{ r.status_baru }}</li>{% endfor %}
         </ol></details>{% endif %}</td>
-      <td>{{ (t.prioritas or 'normal')|capitalize }}</td>
+      <td>{{ lencana((t.prioritas or 'normal')|capitalize, {'tinggi': 'gagal'}.get(t.prioritas, '')) }}</td>
       <td>{{ status(t.tenggat_sla, {'dalam_sla': 'ok', 'mendekati_tenggat': 'tunggu', 'terlambat': 'gagal'}.get(t.tanda_sla, '')) }}<span class="sub">{{ t.label_sla }}</span></td>
       <td>{{ lencana(t.status|capitalize, {'terbuka': 'tunggu', 'ditangani': 'ok'}.get(t.status, '')) }}</td>
       <td>{% if t.tugas_id %}<span data-karyawan="{{ t.karyawan_id or '' }}">{{ t.karyawan_id or '' }}</span><span class="sub">{{ t.tugas_id }} di HRM</span>{% else %}<span class="kecil">Belum dieskalasi</span>{% endif %}</td>
-      <td class="kanan"><div class="aksi kanan-aksi">
-        {% if t.bisa_eskalasi %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='eskalasi') }}"><button class="tombol kecil" type="submit">Eskalasi ke support</button></form>{% endif %}
-        {% if t.tugas_id and t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='segarkan') }}"><button class="tombol kedua kecil" type="submit">Cek status</button></form>{% endif %}
-        {% if t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='tutup') }}"><button class="tombol kedua kecil" type="submit">Tutup</button></form>{% endif %}
+      <td class="kanan"><div class="aksi-sel">
+        {% if t.bisa_eskalasi %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='eskalasi') }}"><button class="tombol kecil" type="submit">{{ ikon('naik') }}Eskalasi ke support</button></form>{% endif %}
+        {% if t.tugas_id and t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='segarkan') }}"><button class="tombol kedua kecil" type="submit">{{ ikon('segar') }}Cek status</button></form>{% endif %}
+        {% if t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='tutup') }}"><button class="tombol kedua kecil" type="submit">{{ ikon('selesai') }}Tutup</button></form>{% endif %}
       </div></td>
     </tr>
-    {% endfor %}
+    {% else %}<tr><td colspan="6"><p class="kosong"><b>Belum ada tiket</b>Tiket yang dibuat lewat formulir di atas akan muncul di sini</p></td></tr>{% endfor %}
     </tbody></table></div>
 </section>
 {% endblock %}

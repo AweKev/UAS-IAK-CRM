@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block judul %}CRM{% endblock %}, CRM Musik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="{{ url_for('static', filename='app.css') }}" rel="stylesheet">
   <script>try { if (localStorage.getItem('crm-lipat') === '1') document.documentElement.classList.add('dilipat'); } catch (e) {}</script>
 </head>
@@ -34,6 +34,11 @@
   'hrm': '<circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/>',
   'scm': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   'unduh': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  'segar': '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+  'hitung': '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01M8 10h.01M12 10h.01M16 10h.01"/>',
+  'naik': '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  'selesai': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  'keluar': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   'masuk': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>'
 } -%}
 <svg class="ik" viewBox="0 0 24 24" aria-hidden="true">{{ p[nama]|safe }}</svg>
@@ -64,18 +69,20 @@
   <div class="kolom">
     <header class="atas">
       <h1>{% block h1 %}{% endblock %}</h1>
-      <span class="periode">Periode {{ periode }}</span>
-      <div class="mitra-pil" id="sinyal" aria-live="polite">
+      <span class="periode" title="Periode berjalan">{{ periode }}</span>
+      <div class="mitra-pil" id="sinyal" aria-live="polite" aria-label="Status koneksi mitra">
         {% for m in ['SCM', 'HRM', 'Keuangan'] %}
-        <a href="{{ url_for('web.halaman_mitra') }}" data-mitra="{{ m }}"><span class="titik">{{ m }}</span><small>memeriksa</small></a>
+        <a href="{{ url_for('web.halaman_mitra') }}" data-mitra="{{ m }}" title="Koneksi ke {{ m }}"><span class="titik">{{ m }}</span><small>memeriksa</small></a>
         {% endfor %}
       </div>
-      <form class="sebaris" method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
-        <button class="tombol kedua kecil" type="submit">{{ ikon('reset') }}Reset data demo</button>
-      </form>
-      <form class="sebaris" method="post" action="{{ url_for('masuk.keluar') }}">
-        <button class="tombol kedua kecil" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}">{{ ikon('masuk') }}Keluar</button>
-      </form>
+      <div class="aksi-atas">
+        <form class="sebaris" method="post" action="{{ url_for('web.reset') }}" onsubmit="return confirm('Kembalikan semua data CRM ke kondisi awal?')">
+          <button class="tombol kedua kecil" type="submit" title="Reset data demo">{{ ikon('reset') }}<span class="label">Reset data demo</span></button>
+        </form>
+        <form class="sebaris" method="post" action="{{ url_for('masuk.keluar') }}">
+          <button class="tombol hantu kecil" type="submit" title="Keluar dari akun {{ session.get('staf', '') }}" aria-label="Keluar">{{ ikon('keluar') }}<span class="label">Keluar</span></button>
+        </form>
+      </div>
     </header>
     <main class="utama">
       {% block isi %}{% endblock %}

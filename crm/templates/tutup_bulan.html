@@ -17,10 +17,11 @@
     <div class="tabel-gulir"><table>
       <thead><tr><th>Lagu</th><th class="kanan">Jumlah putar</th></tr></thead>
       <tbody>
-      {% for i in rekap['items'] %}<tr><td class="kode">{{ i.konten_id }}</td><td class="kanan">{{ '{:,}'.format(i.jumlah_putar).replace(',', '.') }}</td></tr>{% endfor %}
+      {% for i in rekap['items'] %}<tr><td class="kode">{{ i.konten_id }}</td><td class="angka-sel">{{ '{:,}'.format(i.jumlah_putar).replace(',', '.') }}</td></tr>{% endfor %}
       </tbody></table></div>
-    {% if not rekap['items'] %}<p class="kosong">Putar lagu atau generate pemutaran dummy di Katalog</p>{% endif %}
-    <div class="aksi kaki-kartu">
+    {% if not rekap['items'] %}<p class="kosong"><b>Belum ada putaran periode ini</b>Putar lagu dari halaman Katalog, rekapnya terkumpul di sini</p>{% endif %}
+    <div class="kaki-kartu">
+      <span class="kecil kiri">Rekap dikirim sekali per periode</span>
       <form class="sebaris" method="post" action="{{ url_for('web.kirim_rekap') }}"><button class="tombol" type="submit" {{ '' if rekap.status == 'draf' else 'disabled' }}>{{ ikon('kirim') }}Kirim rekap ke SCM</button></form>
     </div>
   </section>
@@ -31,13 +32,13 @@
     </div>
     <form id="form-tagihan" method="post" action="{{ url_for('web.kirim_tagihan') }}"><input type="hidden" name="pilihan" value="1">
     <div class="tabel-gulir"><table>
-      <thead><tr><th><input type="checkbox" id="pilih-semua" title="Pilih semua" aria-label="Pilih semua"></th><th>Pelanggan</th><th>Invoice</th><th class="kanan">Jumlah</th><th class="kanan">PDF</th></tr></thead>
+      <thead><tr><th class="cek"><input type="checkbox" id="pilih-semua" title="Pilih semua" aria-label="Pilih semua"></th><th>Pelanggan</th><th>Invoice</th><th class="kanan">Jumlah</th><th class="kanan">PDF</th></tr></thead>
       <tbody>
       {% for r in berbayar %}
-      <tr><td><input type="checkbox" class="pilih-tagihan" name="pilih" value="{{ r.langganan_id }}" aria-label="Pilih {{ r.nama }}" {{ '' if r.invoice_id else 'checked' }}></td><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td class="kode">{{ r.invoice_id or '' }}</td><td class="kanan">{{ rupiah(r.harga) }}</td><td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}</td></tr>
-      {% endfor %}
+      <tr><td class="cek"><input type="checkbox" class="pilih-tagihan" name="pilih" value="{{ r.langganan_id }}" aria-label="Pilih {{ r.nama }}" {{ '' if r.invoice_id else 'checked' }}></td><td>{{ r.nama }}<span class="sub">{{ r.nama_paket }}</span></td><td>{% if r.invoice_id %}<span class="kode">{{ r.invoice_id }}</span>{% else %}{{ lencana('Belum ditagih', 'tunggu') }}{% endif %}</td><td class="angka-sel">{{ rupiah(r.harga) }}</td><td class="kanan">{% if r.invoice_id %}<a class="tombol kedua kecil" href="{{ url_for('web.unduh_invoice', langganan_id=r.langganan_id) }}" title="Unduh PDF invoice dari Keuangan (memuat bukti bayar bila sudah lunas)">{{ ikon('unduh') }}PDF</a>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5"><p class="kosong"><b>Belum ada langganan berbayar aktif</b>Langganan berbayar muncul di sini setelah pembayarannya dikonfirmasi</p></td></tr>{% endfor %}
       </tbody></table></div>
-    <div class="aksi kaki-kartu">
+    <div class="kaki-kartu">
       <span class="kecil kiri">Yang belum punya invoice sudah dicentang. Yang sudah ditagih dijawab 409, tidak dobel</span>
       <button class="tombol" type="submit" id="btn-kirim-tagihan">{{ ikon('kirim') }}Kirim ke Keuangan (<span id="jumlah-pilih">0</span>)</button>
     </div>
