@@ -1149,3 +1149,11 @@ details ol { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--g
 .tabel-kosong { margin: 10px 0 0; padding: 18px; text-align: center; border: 1px dashed var(--garis-kuat); border-radius: 8px; color: var(--teks-2); font-size: 13.5px; }
 tr[hidden] { display: none; }
 .alat-tabel [hidden], .tabel-kosong[hidden] { display: none !important; }
+
+/* Tombol hijau tua: teks dan ikon selalu putih, termasuk saat nonaktif (hanya memudar) */
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu), .brisk .tombol.gelap,
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu) svg.ik, .brisk .tombol.gelap svg.ik { color: #fff; }
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled, .brisk .tombol.gelap:disabled,
+.brisk .tombol[aria-disabled="true"]:not(.kedua):not(.abu):not(.hantu) { background: var(--aksen-tua); color: #fff; opacity: 0.5; box-shadow: none; cursor: not-allowed; }
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled svg.ik { color: #fff; }
+.brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled, .brisk .tombol.gelap:disabled { opacity: 1; background: #6f9983; color: #fff; }
