@@ -307,3 +307,10 @@ def test_checklist_kirim_tagihan_terpilih(tmp_path, monkeypatch):
     assert b"2 terkirim" in r.data
     r = k.post("/ui/tutup-bulan/kirim", data={"pilihan": "1"}, follow_redirects=True)
     assert b"Pilih minimal satu" in r.data and len(m.panggilan) == 2
+
+
+def test_tombol_saat_sesi_habis_kembali_ke_halaman_asal(app):
+    r = app.test_client().post("/ui/kampanye/CMP-001/hitung", headers={"Referer": "http://x/ui/segmentasi"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("berikut=/ui/segmentasi")
+    r = app.test_client().post("/ui/kampanye/CMP-001/hitung")
+    assert r.headers["Location"].endswith("berikut=/ui/")

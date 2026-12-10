@@ -8,6 +8,7 @@ import json
 import secrets
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -44,6 +45,10 @@ def wajib_login():
         return None
     if request.path.endswith("/koneksi") or request.path.startswith("/ui/karyawan/"):
         return {"error": "Sesi berakhir, silakan masuk lagi"}, 401
+    if request.method != "GET":
+        # Tombol (POST) saat sesi habis: setelah masuk kembali ke halaman asal, karena alamat POST tidak bisa dibuka lewat GET
+        asal = urlsplit(request.referrer or "").path
+        return redirect(url_for("masuk.halaman", berikut=asal if asal.startswith("/ui") else "/ui/"))
     return redirect(url_for("masuk.halaman", berikut=request.full_path.rstrip("?")))
 
 
