@@ -137,12 +137,19 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
 .rangka .tombol.abu { background: var(--panel); color: var(--teks); box-shadow: none; }
 .rangka .tombol.abu:hover { background: var(--garis); }
 .dompet { margin-top: 20px; padding: 14px; border-radius: 20px; background: var(--panel); }
-.dompet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.dompet-grid > div { padding: 10px 12px; border-radius: 14px; background: var(--kartu); }
+.dompet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
+.dompet-grid > div { padding: 12px; border-radius: 14px; background: var(--kartu); min-width: 0; }
+.dompet-grid span, .dompet-grid small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dompet-grid span { display: block; }
-.dompet-grid b { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+@media (min-width: 1361px) {
+  .dompet-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .dompet-grid > div { padding: 10px 8px; }
+  .dompet-grid span.kecil { font-size: 10.5px; letter-spacing: -0.01em; }
+  .dompet-grid small { font-size: 11px; }
+}
+.dompet-grid b { display: block; margin: 6px 0 2px; font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
 .dompet-grid small { color: var(--teks-3); font-size: 11.5px; }
-.kpi { position: relative; display: flex; flex-direction: column; min-height: 150px; padding: 16px 18px; border-radius: 20px; background: var(--panel); }
+.kpi { position: relative; display: flex; flex-direction: column; min-height: 124px; padding: 16px 18px; border-radius: 20px; background: var(--panel); }
 .kpi h3 { font-size: 13.5px; font-weight: 500; color: var(--teks-2); padding-right: 40px; }
 .kpi .buka {
   position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
@@ -150,7 +157,7 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
 }
 .kpi .buka:hover { background: var(--aksen-lembut); color: var(--aksen-tua); }
 .kpi .buka svg { width: 15px; height: 15px; }
-.kpi b { margin-top: auto; padding-top: 14px; font-size: 38px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+.kpi b { margin-top: auto; padding-top: 10px; font-size: 36px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
 .kpi small { margin-top: 6px; color: var(--teks-2); font-size: 12.5px; }
 .kpi.utama-angka { background: var(--aksen-tua); color: #f1f8f3; }
 .kpi.utama-angka h3 { color: #cfe6d8; }
@@ -180,7 +187,6 @@ svg.ik { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none
   .b-saldo, .b-kpi { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 640px) {
-  .dompet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aksi-besar { flex-direction: column; }
   .besar { font-size: 32px; }
 }

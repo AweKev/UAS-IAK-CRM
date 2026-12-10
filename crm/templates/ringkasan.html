@@ -22,10 +22,10 @@
       <a class="tombol abu besar" href="{{ url_for('web.halaman_pelanggan') }}">{{ ikon('pelanggan') }}Pelanggan</a>
     </div>
     <div class="dompet">
-      <p class="kecil"><b>Paket</b> &middot; {{ paket_tiles|length }} total</p>
+      <p class="kecil"><b>Langganan aktif per paket</b> &middot; {{ paket_tiles|length }} paket</p>
       <div class="dompet-grid">
         {% for pk in paket_tiles %}
-        <div><span class="kecil">{{ pk.nama }}</span><b>{{ pk.n }} aktif</b><small>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</small></div>
+        <div title="{{ pk.nama }}"><span class="kecil">{{ pk.nama|replace('Premium ', '') }}</span><b>{{ pk.n }}</b><small>{{ rupiah(pk.harga) if pk.harga else 'Gratis' }}</small></div>
         {% endfor %}
       </div>
     </div>
