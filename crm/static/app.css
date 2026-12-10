@@ -281,6 +281,43 @@ details summary::-webkit-details-marker { display: none; }
 details summary:hover { color: var(--aksen); }
 details ol { margin-top: 6px; padding-left: 0; color: var(--teks-2); font-size: 12.5px; line-height: 1.6; }
 
+/* ================= tata letak ala Siaga Udara (warna tetap) =================
+   Bilah samping rata setinggi layar dengan garis tepi, bilah atas menempel dan tembus pandang, kartu bergaris tipis
+   dengan sudut 12px, kontrol bersudut 8px. Hanya di dalam .rangka supaya halaman masuk tidak ikut berubah. */
+.rangka { --r-kartu: 12px; --r-panel: 0; --r-kontrol: 8px; gap: 0; padding: 0; }
+.kolom { gap: 0; }
+.sisi { top: 0; height: 100vh; padding: 16px 12px 14px; background: var(--panel); border-right: 1px solid var(--garis); }
+.merek { padding: 0 4px 14px; min-height: 0; gap: 10px; }
+.merek .logo { width: 34px; height: 34px; border-radius: 10px; }
+.merek .logo svg { width: 20px; height: 20px; }
+.merek b { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.merek small { font-size: 11.5px; }
+.lipat { border-radius: 8px; width: 30px; height: 30px; }
+.nav { margin-top: 10px; }
+.rel { display: none; }
+.grup + .grup { margin-top: 16px; }
+.grup > p { padding: 0 10px 6px; font-size: 12px; }
+.nav a { height: 37px; padding: 0 10px; gap: 10px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.nav a:hover { background: rgb(19 26 21 / 0.045); }
+.nav a[aria-current="page"] { background: var(--garis); font-weight: 600; }
+.nav a .hitung { border-radius: 6px; font-size: 11px; }
+.atas {
+  position: sticky; top: 0; z-index: 5; min-height: 56px; padding: 10px 24px; gap: 10px; flex-wrap: wrap;
+  border-radius: 0; background: rgb(255 255 255 / 0.82); border-bottom: 1px solid var(--garis);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.atas h1 { font-size: 14px; font-weight: 700; }
+.atas h1::before { content: "CRM / "; color: var(--teks-3); font-weight: 500; }
+.mitra-pil a { height: 34px; padding: 0 12px; border-radius: 8px; background: var(--kartu); box-shadow: inset 0 0 0 1px var(--garis); }
+.mitra-pil a:hover { box-shadow: inset 0 0 0 1px var(--teks-3); }
+.utama { background: var(--latar); padding: 24px 24px 40px; border-radius: 0; }
+.kepala { margin-bottom: 18px; }
+.kepala h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.kepala p { font-size: 14.5px; }
+.kartu { padding: 18px 20px; background: var(--kartu); border: 1px solid var(--garis); box-shadow: 0 1px 2px rgb(19 26 21 / 0.05); }
+.kartu > h3, .judul-kartu h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.grid { gap: 14px; }
+
 @media (max-width: 1200px) {
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g3, .g-lebar { grid-template-columns: minmax(0, 1fr); }
