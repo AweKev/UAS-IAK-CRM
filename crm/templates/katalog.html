@@ -4,7 +4,10 @@
 {% block isi %}
 <div class="kepala">
   <div><h2>Daftar Lagu</h2><p>{% if galat %}Katalog dari SCM tidak bisa diambil{% else %}{{ ringkas }}. Lagu dan lisensi milik SCM, CRM hanya meminta izin putar{% endif %}</p></div>
-  <form class="sebaris" method="post" action="{{ url_for('web.generate_dummy') }}"><button class="tombol kedua" type="submit" title="Tambahkan putaran acak untuk lagu yang tersedia" {{ 'disabled' if galat }}>{{ ikon('segar') }}Simulasikan putaran</button></form>
+  <div class="aksi sebaris">
+    <form class="sebaris" method="post" action="{{ url_for('web.generate_dummy') }}"><button class="tombol kedua" type="submit" title="Tambahkan putaran acak untuk lagu yang tersedia" {{ 'disabled' if galat }}>{{ ikon('segar') }}Simulasikan putaran</button></form>
+  <a class="tombol kedua" href="{{ url_for('web.royalti') }}">Ke Royalti{{ ikon('buka') }}</a>
+  </div>
 </div>
 <div class="grid g4 muncul">
   <article class="kartu angka utama-angka"><h3>Putaran periode ini</h3><b>{{ '{:,}'.format(rekap.total_putar).replace(',', '.') }}</b><small>dari {{ rekap['items']|length }} lagu</small></article>

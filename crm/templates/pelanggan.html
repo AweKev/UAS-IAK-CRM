@@ -4,6 +4,7 @@
 {% block isi %}
 <div class="kepala">
   <div><h2>Pelanggan</h2><p>{{ baris|length }} pelanggan terdaftar. Paket berbayar aktif setelah Keuangan mengonfirmasi pembayaran</p></div>
+  <a class="tombol kedua" href="{{ url_for('web.tagihan') }}">Ke Tagihan{{ ikon('buka') }}</a>
 </div>
 <section class="kartu muncul">
   <h3>Daftar langganan baru</h3>
