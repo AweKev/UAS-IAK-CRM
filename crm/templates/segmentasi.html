@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block judul %}Segmentasi{% endblock %}
-{% block h1 %}Segmentasi{% endblock %}
+{% block judul %}Pemasaran{% endblock %}
+{% block h1 %}Pemasaran{% endblock %}
 {% block isi %}
 {% set total = ringkas.values()|sum %}
 <div class="kepala">
-  <div><h2>Segmentasi</h2><p>Skor dari lama berlangganan, jumlah keluhan, dan harga paket. CRM tidak memakai data putar</p></div>
+  <div><h2>Pemasaran</h2><p>Skor dari lama berlangganan, jumlah keluhan, dan harga paket. CRM tidak memakai data putar</p></div>
 </div>
 <div class="grid g-lebar muncul">
   <section class="kartu">
@@ -91,6 +91,31 @@
     el.addEventListener('mouseenter', function () { sorot(el); });
     el.addEventListener('mouseleave', function () { sorot(null); });
   });
+  // Klik batang atau baris segmen: tabel Skor pelanggan disaring ke segmen itu, klik lagi untuk melepas
+  var pilihSegmen = document.querySelector('select[aria-label="Saring Segmen"]');
+  if (pilihSegmen) {
+    var tabel = pilihSegmen.closest('.kartu') || pilihSegmen;
+    function tandai() {
+      area.querySelectorAll('[data-sg]').forEach(function (x) {
+        var pilih = pilihSegmen.value && x.dataset.sg === pilihSegmen.value;
+        x.classList.toggle('dipilih', !!pilih); x.setAttribute('aria-pressed', pilih ? 'true' : 'false');
+      });
+    }
+    function saring(el) {
+      pilihSegmen.value = pilihSegmen.value === el.dataset.sg ? '' : el.dataset.sg;
+      pilihSegmen.dispatchEvent(new Event('change', { bubbles: true }));
+      tandai();
+      if (pilihSegmen.value) tabel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    area.querySelectorAll('[data-sg]').forEach(function (el) {
+      el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.style.cursor = 'pointer';
+      el.setAttribute('aria-label', 'Saring tabel ke segmen ' + el.dataset.sg);
+      el.addEventListener('click', function () { saring(el); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); saring(el); } });
+    });
+    pilihSegmen.addEventListener('change', tandai);
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.alat-tabel .hantu')) setTimeout(tandai, 0); });
+  }
 })();
 </script>
 {% endblock %}

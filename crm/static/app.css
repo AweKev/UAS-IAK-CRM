@@ -649,6 +649,10 @@ form.sebaris { display: inline-flex; margin: 0; }
 .legenda li.aktif { background: var(--aksen-lembut); }
 .legenda li.aktif span, .legenda li.aktif b { color: var(--aksen-tua); font-weight: 700; }
 .legenda li.aktif i { transform: scale(1.3); }
+.legenda li.dipilih { background: var(--aksen-lembut); box-shadow: inset 3px 0 0 var(--aksen-tua); }
+.legenda li.dipilih span, .legenda li.dipilih b { color: var(--aksen-tua); font-weight: 700; }
+.batang > span.dipilih { transform: scaleY(1.35); outline: 2px solid var(--aksen-tua); outline-offset: 1px; }
+.legenda li:focus-visible, .batang > span:focus-visible { outline: 2px solid var(--aksen-tua); outline-offset: 2px; }
 .legenda i { transition: transform 0.15s; }
 .legenda li { padding-left: 8px; padding-right: 8px; margin: 0 -8px; }
 #sg-info { transition: color 0.15s; }

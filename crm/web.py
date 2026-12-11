@@ -16,10 +16,10 @@ MENU = [
     ("Operasional", [
         ("ringkasan", "Ringkasan", "web.ringkasan"),
         ("pelanggan", "Pelanggan", "web.halaman_pelanggan"),
-        ("katalog", "Katalog", "web.halaman_katalog"),
-        ("tutup", "Tutup bulan", "web.tutup_bulan"),
-        ("tiket", "Tiket", "web.halaman_tiket"),
-        ("segmentasi", "Segmentasi", "web.segmentasi"),
+        ("katalog", "Konten Musik", "web.halaman_katalog"),
+        ("tutup", "Rekap Periode", "web.tutup_bulan"),
+        ("tiket", "Keluhan Pelanggan", "web.halaman_tiket"),
+        ("segmentasi", "Pemasaran", "web.segmentasi"),
     ]),
     ("Integrasi", [
         ("mitra", "Mitra terhubung", "web.halaman_mitra"),

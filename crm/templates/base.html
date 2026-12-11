@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block judul %}CRM{% endblock %}, CRM Musik</title>
+  <title>{% block judul %}CRM{% endblock %}, CRM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="{{ url_for('static', filename='app.css') }}" rel="stylesheet">
@@ -44,8 +44,8 @@
 {%- endmacro %}
 <div class="rangka brisk">
  <aside class="sisi" aria-label="Menu">
-  <a class="sisi-merek" href="{{ url_for('web.ringkasan') }}" aria-label="CRM Musik, Kelompok 9">
-    <span class="logo">{{ ikon('katalog') }}</span><span class="sisi-nama"><b>CRM Musik</b><small>Kelompok 9</small></span>
+  <a class="sisi-merek" href="{{ url_for('web.ringkasan') }}" aria-label="CRM">
+    <span class="logo">{{ ikon('katalog') }}</span><span class="sisi-nama"><b>CRM</b></span>
   </a>
   <button class="sisi-tutup" type="button" id="sisi-tutup" aria-label="Ciutkan menu" aria-expanded="true" title="Ciutkan menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
   {% for grup, isi in menu %}
@@ -75,7 +75,7 @@
  </aside>
  <div class="kolom">
   <header class="atas2">
-    <div class="jejak"><span>CRM Musik</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><h1>{% block h1 %}{% endblock %}</h1></div>
+    <div class="jejak"><span>CRM</span><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><h1>{% block h1 %}{% endblock %}</h1></div>
     <div class="atas2-kanan">
       <span class="segar" id="segar">{{ ikon('centang') }}<span>Dimuat <time id="jam-muat"></time></span></span>
       <button class="tombol kedua kecil" type="button" id="muat-ulang" title="Ambil data terbaru">{{ ikon('segar') }}Muat ulang</button>
