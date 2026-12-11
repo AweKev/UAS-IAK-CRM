@@ -17,7 +17,7 @@
     <a class="buka" href="{{ url_for('web.royalti') }}" aria-label="Buka halaman Royalti">{{ ikon('buka') }}</a>
     <b>{{ {'kosong': '0', 'draf': 'Siap', 'gagal': 'Gagal', 'terkirim': 'Terkirim'}[rekap.status] }}</b><small>dikirim di Royalti</small></article>
 </div>
-{% if galat %}<p class="kosong jarak"><b>Katalog SCM tidak bisa diambil</b>{{ galat }}. Periksa lampu koneksi SCM di bilah atas, lalu muat ulang halaman ini</p>{% endif %}
+{% if galat %}<p class="kosong jarak"><b>Katalog SCM tidak bisa diambil</b>{{ galat }}. Periksa lampu koneksi SCM di bilah atas, lalu klik Refresh</p>{% endif %}
 <section class="kartu tabel jarak muncul">
   <div class="judul-kartu"><h3>Daftar lagu</h3></div>
   <p class="ket">Tombol Putar menanyakan ketersediaan ke SCM dulu. Lagu yang ditolak tetap bisa dicoba untuk melihat alasannya</p>
