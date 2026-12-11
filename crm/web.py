@@ -16,9 +16,9 @@ MENU = [
     ("Operasional", [
         ("ringkasan", "Ringkasan", "web.ringkasan"),
         ("pelanggan", "Pelanggan", "web.halaman_pelanggan"),
+        ("tagihan", "Tagihan", "web.tagihan"),
         ("katalog", "Daftar Lagu", "web.halaman_katalog"),
         ("royalti", "Royalti", "web.royalti"),
-        ("tagihan", "Tagihan", "web.tagihan"),
         ("tiket", "Keluhan Pelanggan", "web.halaman_tiket"),
         ("segmentasi", "Pemasaran", "web.segmentasi"),
     ]),
