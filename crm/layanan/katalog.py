@@ -115,7 +115,7 @@ def generate_pemutaran_dummy(conn, cfg, negara="ID", acak=None):
 
 
 def rekap_putar(conn, cfg, negara="ID", periode=None):
-    """Isi halaman Tutup bulan: rekap terakhir periode ini (draf, gagal, atau terkirim)."""
+    """Isi halaman Royalti: rekap terakhir periode ini (draf, gagal, atau terkirim)."""
     periode = periode or periode_demo(cfg)
     row = conn.execute("SELECT id, isi_json, status, alasan_error, waktu_percobaan FROM panggilan_keluar "
                        "WHERE mitra='scm' AND ref=? ORDER BY (status='draf') DESC, id DESC LIMIT 1",

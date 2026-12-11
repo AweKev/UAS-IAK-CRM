@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block judul %}Konten Musik{% endblock %}
-{% block h1 %}Konten Musik{% endblock %}
+{% block judul %}Daftar Lagu{% endblock %}
+{% block h1 %}Daftar Lagu{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Konten Musik</h2><p>{% if galat %}Katalog dari SCM tidak bisa diambil{% else %}{{ ringkas }}. Lagu dan lisensi milik SCM, CRM hanya meminta izin putar{% endif %}</p></div>
+  <div><h2>Daftar Lagu</h2><p>{% if galat %}Katalog dari SCM tidak bisa diambil{% else %}{{ ringkas }}. Lagu dan lisensi milik SCM, CRM hanya meminta izin putar{% endif %}</p></div>
   <form class="sebaris" method="post" action="{{ url_for('web.generate_dummy') }}"><button class="tombol kedua" type="submit" title="Tambahkan putaran acak untuk lagu yang tersedia" {{ 'disabled' if galat }}>{{ ikon('segar') }}Simulasikan putaran</button></form>
 </div>
 <div class="grid g4 muncul">
@@ -11,8 +11,8 @@
   <article class="kartu angka"><h3>Lagu tersedia</h3><b>{{ lagu|selectattr('tersedia')|list|length }}</b><small>boleh diputar di Indonesia</small></article>
   <article class="kartu angka"><h3>Ditolak SCM</h3><b>{{ lagu|rejectattr('tersedia')|list|length }}</b><small>lisensi habis atau beda wilayah</small></article>
   <article class="kartu angka"><h3>Rekap ke SCM</h3>
-    <a class="buka" href="{{ url_for('web.tutup_bulan') }}" aria-label="Buka tutup bulan">{{ ikon('buka') }}</a>
-    <b>{{ {'kosong': '0', 'draf': 'Siap', 'gagal': 'Gagal', 'terkirim': 'Terkirim'}[rekap.status] }}</b><small>dikirim di Tutup bulan</small></article>
+    <a class="buka" href="{{ url_for('web.royalti') }}" aria-label="Buka halaman Royalti">{{ ikon('buka') }}</a>
+    <b>{{ {'kosong': '0', 'draf': 'Siap', 'gagal': 'Gagal', 'terkirim': 'Terkirim'}[rekap.status] }}</b><small>dikirim di Royalti</small></article>
 </div>
 {% if galat %}<p class="kosong jarak"><b>Katalog SCM tidak bisa diambil</b>{{ galat }}. Periksa lampu koneksi SCM di bilah atas, lalu muat ulang halaman ini</p>{% endif %}
 <section class="kartu tabel jarak muncul">

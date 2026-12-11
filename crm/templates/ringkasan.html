@@ -71,7 +71,7 @@
     <div class="batang-garis" role="img" aria-label="{{ tagihan.tertagih }} dari {{ tagihan.total }} langganan sudah ditagih" data-tip="{{ tagihan.tertagih }} sudah ditagih, {{ sisa_tagih }} belum&#10;{{ rupiah(tagihan.jumlah) }} dari {{ rupiah(tagihan.nilai) }}"><i style="width: {{ persen|round(1) }}%"></i></div>
     <p class="dua-ujung"><span><b>{{ tagihan.tertagih }}</b> dari {{ tagihan.total }} ditagih</span><span>{{ persen|round|int }}%</span></p>
     <div class="rk-aksi">
-      <a class="tombol gelap besar" href="{{ url_for('web.tutup_bulan') }}">{{ ikon('kirim') }}Tagih ke Keuangan</a>
+      <a class="tombol gelap besar" href="{{ url_for('web.tagihan') }}">{{ ikon('kirim') }}Tagih ke Keuangan</a>
     </div>
   </section>
   <section class="kartu">

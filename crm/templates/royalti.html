@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block judul %}Royalti{% endblock %}
+{% block h1 %}Royalti{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h2>Royalti {{ periode }}</h2><p>Rekap putar dikirim ke SCM untuk menghitung royalti pemasok lagu</p></div>
+</div>
+<div class="muncul">
+  <section class="kartu tabel">
+    <div class="judul-kartu">
+      <div><h3>Rekap putar ke SCM</h3>
+        <p class="ket">{{ '{:,}'.format(rekap.total_putar).replace(',', '.') }} putar dari {{ rekap['items']|length }} lagu</p></div>
+      {{ lencana({'kosong': 'Belum ada putaran', 'draf': 'Belum dikirim', 'gagal': 'Gagal terkirim', 'terkirim': 'Diterima SCM'}[rekap.status],
+                 {'draf': 'tunggu', 'gagal': 'gagal', 'terkirim': 'ok'}.get(rekap.status, '')) }}
+    </div>
+    {% if rekap.status == 'gagal' %}<p class="ket dalam">{{ rekap.alasan_error }}. Kirim ulang dari Log API</p>{% endif %}
+    <div class="tabel-gulir"><table data-saring="">
+      <thead><tr><th>Lagu</th><th class="kanan">Jumlah putar</th></tr></thead>
+      <tbody>
+      {% for i in rekap['items'] %}<tr><td class="kode">{{ i.konten_id }}</td><td class="angka-sel">{{ '{:,}'.format(i.jumlah_putar).replace(',', '.') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% if not rekap['items'] %}<p class="kosong"><b>Belum ada putaran periode ini</b>Putar lagu dari halaman Daftar Lagu, rekapnya terkumpul di sini</p>{% endif %}
+    <div class="kaki-kartu">
+      <span class="kecil kiri">Rekap dikirim sekali per periode</span>
+      <form class="sebaris" method="post" action="{{ url_for('web.kirim_rekap') }}"><button class="tombol" type="submit" {{ '' if rekap.status == 'draf' else 'disabled' }}>{{ ikon('kirim') }}Kirim rekap ke SCM</button></form>
+    </div>
+  </section>
+</div>
+{% endblock %}

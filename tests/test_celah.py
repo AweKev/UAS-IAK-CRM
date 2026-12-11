@@ -251,7 +251,7 @@ def test_tombol_dan_rute_pdf_invoice(tmp_path, monkeypatch):
     with k.session_transaction() as s:
         s["staf"] = "staf"
     url = "/ui/langganan/SUB-0001/invoice.pdf"
-    for hal in ("/ui/pelanggan", "/ui/tutup-bulan"):
+    for hal in ("/ui/pelanggan", "/ui/tagihan"):
         assert url.encode() in k.get(hal).data
     r = k.get(url)
     assert r.status_code == 200 and r.mimetype == "application/pdf" and r.data.startswith(b"%PDF")
@@ -300,12 +300,12 @@ def test_checklist_kirim_tagihan_terpilih(tmp_path, monkeypatch):
     k = create_app(cfg).test_client()
     with k.session_transaction() as s:
         s["staf"] = "staf"
-    assert b'name="pilih" value="SUB-0001"' in k.get("/ui/tutup-bulan").data
-    r = k.post("/ui/tutup-bulan/kirim", data={"pilihan": "1", "pilih": ["SUB-0001", "SUB-0003", "SUB-0002"]},
+    assert b'name="pilih" value="SUB-0001"' in k.get("/ui/tagihan").data
+    r = k.post("/ui/tagihan/kirim", data={"pilihan": "1", "pilih": ["SUB-0001", "SUB-0003", "SUB-0002"]},
                follow_redirects=True)  # SUB-0002 paket Free: diabaikan
     assert {p["json"]["langganan_id"] for p in m.panggilan} == {"SUB-0001", "SUB-0003"}
     assert b"2 terkirim" in r.data
-    r = k.post("/ui/tutup-bulan/kirim", data={"pilihan": "1"}, follow_redirects=True)
+    r = k.post("/ui/tagihan/kirim", data={"pilihan": "1"}, follow_redirects=True)
     assert b"Pilih minimal satu" in r.data and len(m.panggilan) == 2
 
 

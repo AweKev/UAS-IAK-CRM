@@ -5,7 +5,7 @@ from app import create_app
 
 CFG = {"port": 5101, "client_id_sendiri": "crm", "periode_demo": "2026-12", "timeout_detik": 1,
        "klien_masuk": {"keuangan": "s-keu", "demo": "s-demo"}, "mitra": {}}
-HALAMAN = ["/ui/", "/ui/pelanggan", "/ui/katalog", "/ui/tutup-bulan", "/ui/tiket", "/ui/segmentasi", "/ui/mitra", "/ui/log"]
+HALAMAN = ["/ui/", "/ui/pelanggan", "/ui/katalog", "/ui/royalti", "/ui/tagihan", "/ui/tiket", "/ui/segmentasi", "/ui/mitra", "/ui/log"]
 
 
 @pytest.fixture
@@ -115,7 +115,7 @@ def test_nama_karyawan_json_tanpa_hrm(klien):
 
 
 def test_tutup_bulan_rekap_kosong_ditolak_dengan_pesan(klien):
-    r = klien.post("/ui/tutup-bulan/rekap", follow_redirects=True)
+    r = klien.post("/ui/royalti/kirim", follow_redirects=True)
     assert "Belum ada putaran baru".encode() in r.data
 
 

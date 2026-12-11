@@ -16,8 +16,9 @@ MENU = [
     ("Operasional", [
         ("ringkasan", "Ringkasan", "web.ringkasan"),
         ("pelanggan", "Pelanggan", "web.halaman_pelanggan"),
-        ("katalog", "Konten Musik", "web.halaman_katalog"),
-        ("tutup", "Royalti & Tagihan", "web.tutup_bulan"),
+        ("katalog", "Daftar Lagu", "web.halaman_katalog"),
+        ("royalti", "Royalti", "web.royalti"),
+        ("tagihan", "Tagihan", "web.tagihan"),
         ("tiket", "Keluhan Pelanggan", "web.halaman_tiket"),
         ("segmentasi", "Pemasaran", "web.segmentasi"),
     ]),
@@ -186,28 +187,37 @@ def generate_dummy():
     return kembali("web.halaman_katalog")
 
 
-# ---- Tutup bulan: rekap putar ke SCM dan tagihan ke Keuangan ----
+# ---- Royalti (rekap putar ke SCM) dan Tagihan (invoice ke Keuangan) ----
 @bp.get("/tutup-bulan")
 def tutup_bulan():
-    c = ambil_db()
-    berbayar = [r for r in pelanggan.daftar_pelanggan(c)["data"]
-                if r["status"] == "aktif" and (r["harga"] or 0) > 0]
-    return tampil("tutup_bulan.html", "tutup", berbayar=berbayar, total=sum(r["harga"] for r in berbayar),
-                  rekap=katalog.rekap_putar(c, cfg())["data"])
+    """Alamat lama sebelum halaman dipisah."""
+    return redirect(url_for("web.royalti"))
 
 
-@bp.post("/tutup-bulan/rekap")
+@bp.get("/royalti")
+def royalti():
+    return tampil("royalti.html", "royalti", rekap=katalog.rekap_putar(ambil_db(), cfg())["data"])
+
+
+@bp.post("/royalti/kirim")
 def kirim_rekap():
     kabari(katalog.kirim_rekap(ambil_db(), cfg()))
-    return kembali("web.tutup_bulan")
+    return kembali("web.royalti")
 
 
-@bp.post("/tutup-bulan/kirim")
+@bp.get("/tagihan")
+def tagihan():
+    berbayar = [r for r in pelanggan.daftar_pelanggan(ambil_db())["data"]
+                if r["status"] == "aktif" and (r["harga"] or 0) > 0]
+    return tampil("tagihan.html", "tagihan", berbayar=berbayar, total=sum(r["harga"] for r in berbayar))
+
+
+@bp.post("/tagihan/kirim")
 def kirim_tagihan():
     # dari checklist: hanya yang dicentang; tanpa field "pilihan" (mis. tes lama) = semua
     ids = request.form.getlist("pilih") if request.form.get("pilihan") else None
     kabari(pelanggan.kirim_tagihan_bulanan(ambil_db(), cfg(), langganan_ids=ids))
-    return kembali("web.tutup_bulan")
+    return kembali("web.tagihan")
 
 
 # ---- Tiket (fitur B) ----
