@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block judul %}Tagihan{% endblock %}
-{% block h1 %}Tagihan{% endblock %}
+{% block judul %}Tagihan Pelanggan{% endblock %}
+{% block h1 %}Tagihan Pelanggan{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Tagihan</h2></div>
+  <div><h2>Tagihan Pelanggan</h2></div>
   <form class="sebaris pilih-bulan" method="get"><label>Bulan<select name="periode" onchange="this.form.submit()">{% for p in daftar_periode %}<option value="{{ p }}" {{ 'selected' if p == pilih_periode }}>{{ p }}</option>{% endfor %}</select></label></form>
 </div>
 <div class="muncul">
   <section class="kartu tabel">
     <div class="judul-kartu">
       <div><h3>Tagihan langganan ke Keuangan</h3>
-        <p class="ket">{{ berbayar|length }} langganan, {{ rupiah(total) }}</p></div>
+        <p class="ket">{{ berbayar|length }} pelanggan berbayar, total {{ rupiah(total) }}</p></div>
     </div>
     <form id="form-tagihan" method="post" action="{{ url_for('web.kirim_tagihan') }}"><input type="hidden" name="pilihan" value="1"><input type="hidden" name="periode" value="{{ pilih_periode }}">
     {% set daftar_paket = berbayar|map(attribute='nama_paket')|unique|list %}

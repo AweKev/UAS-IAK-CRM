@@ -97,7 +97,7 @@ def sasaran_kampanye(conn, kampanye_id, acuan=None):
     gratis atau paket kampanye (asumsi rancangan; ubah aturan di sini bila disepakati lain)."""
     k = conn.execute("SELECT * FROM kampanye WHERE kampanye_id=?", (kampanye_id,)).fetchone()
     if k is None:
-        return hasil(False, f"Kampanye {kampanye_id} tidak ditemukan")
+        return hasil(False, f"Promo {kampanye_id} tidak ditemukan")
     layak = {PAKET_GRATIS, k["paket_id"]}
     sasaran = [d for d in hitung_segmentasi(conn, acuan)["data"]
                if d["segmen"] in ("Baru", "Berpotensi naik paket") and d["paket_id"] in layak]

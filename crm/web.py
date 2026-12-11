@@ -21,7 +21,7 @@ MENU = [
         ("segmentasi", "Pemasaran", "web.segmentasi"),
     ]),
     ("Pembayaran", [
-        ("tagihan", "Tagihan", "web.tagihan"),
+        ("tagihan", "Tagihan Pelanggan", "web.tagihan"),
         ("royalti", "Royalti", "web.royalti"),
     ]),
     ("Integrasi", [
@@ -288,7 +288,9 @@ def segmentasi():
     c = ambil_db()
     return tampil("segmentasi.html", "segmentasi", ringkas=fitur_segmentasi.ringkasan_segmen(c)["data"],
                   baris=fitur_segmentasi.hitung_segmentasi(c)["data"], kampanye=kampanye.daftar_kampanye(c)["data"],
-                  warna=WARNA_SEGMEN, status_cek=session.get("status_kampanye") or {})
+                  warna=WARNA_SEGMEN, status_cek=session.get("status_kampanye") or {},
+                  sasaran={k["kampanye_id"]: fitur_segmentasi.sasaran_kampanye(c, k["kampanye_id"])["data"]
+                           for k in kampanye.daftar_kampanye(c)["data"] if k["jumlah_sasaran"] is not None})
 
 
 @bp.post("/kampanye/<kampanye_id>/hitung")

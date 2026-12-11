@@ -1164,3 +1164,8 @@ tr[hidden] { display: none; }
 .brisk .segar { height: 28px; padding: 0 10px; border-radius: 6px; background: var(--aksen-lembut); color: var(--aksen-tua); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pilih-bulan label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--teks-2); }
 .pilih-bulan select { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--garis); background: #fff; font: inherit; color: var(--teks); }
+.sasaran { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--garis); font-size: 13px; }
+.sasaran ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.sasaran li { display: flex; align-items: center; gap: 10px; }
+.sasaran li > span:first-child { font-weight: 500; }
+.sasaran li .lencana { margin-left: auto; }

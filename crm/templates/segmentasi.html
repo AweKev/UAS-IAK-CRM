@@ -20,14 +20,13 @@
   </section>
   <section class="kartu">
     <h3>Promo</h3>
-    <p class="ket">Sasaran dikirim ke HRM sebagai tugas Marketing</p>
+    <p class="ket">Hitung sasaran memilih pelanggan baru atau yang berpotensi naik paket. Kirim ke HRM membuat tugas untuk tim Marketing berisi jumlah sasaran</p>
     <div class="jarak">
       {% for k in kampanye %}
       <article class="kampanye-item">
         <div class="judul-kartu"><h4>{{ k.nama }}</h4>
           {% if k.tugas_id %}{{ lencana('Dikirim ke HRM', 'ok') }}{% elif k.jumlah_sasaran is not none %}{{ lencana('Siap dikirim', 'tunggu') }}{% else %}{{ lencana('Draf', '') }}{% endif %}</div>
         <div class="meta">
-          <span class="kecil">{{ k.kampanye_id }}, {{ k.mulai }} sampai {{ k.berakhir }}</span>
           <span class="kecil">{{ (k.jumlah_sasaran ~ ' pelanggan sasaran') if k.jumlah_sasaran is not none else 'Sasaran belum dihitung' }}{% if k.tugas_id %}, tugas {{ k.tugas_id }} di HRM{% endif %}</span>
         </div>
         <div class="aksi">
@@ -35,6 +34,13 @@
           <form class="sebaris" method="post" action="{{ url_for('web.kirim_kampanye', kampanye_id=k.kampanye_id) }}"><button id="btn-kirim-kampanye" class="tombol kecil" type="submit" {{ 'disabled' if k.tugas_id or k.jumlah_sasaran is none }}>{{ ikon('centang' if k.tugas_id else 'kirim') }}{{ 'Sudah dikirim ke HRM' if k.tugas_id else 'Kirim ke HRM' }}</button></form>
           {% if k.tugas_id %}<form class="sebaris" method="post" action="{{ url_for('web.status_kampanye', kampanye_id=k.kampanye_id) }}"><button class="tombol kedua kecil" type="submit">{{ ikon('segar') }}Cek status</button></form>{% endif %}
         </div>
+        {% set daftar = sasaran.get(k.kampanye_id) %}
+        {% if daftar is not none %}
+        <div class="sasaran"><b>Pelanggan sasaran ({{ daftar|length }})</b>
+          {% if daftar %}<ul>{% for d in daftar %}<li><span>{{ d.nama }}</span><span class="kecil">{{ d.pelanggan_id }}, {{ d.paket_id }}</span>{{ lencana(d.segmen, '') }}</li>{% endfor %}</ul>
+          {% else %}<p class="kecil">Tidak ada pelanggan yang cocok</p>{% endif %}
+        </div>
+        {% endif %}
         {% set st = status_cek.get(k.kampanye_id) %}
         {% if st and k.tugas_id %}
         <div class="status-tugas {{ 'ok' if st.ok else 'gagal' }}" role="status">
