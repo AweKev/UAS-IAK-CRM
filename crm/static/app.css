@@ -1161,3 +1161,4 @@ tr[hidden] { display: none; }
 .brisk .tombol[aria-disabled="true"]:not(.kedua):not(.abu):not(.hantu) { background: var(--aksen-tua); color: #fff; opacity: 0.5; box-shadow: none; cursor: not-allowed; }
 .brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled svg.ik { color: #fff; }
 .brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled, .brisk .tombol.gelap:disabled { opacity: 1; background: #6f9983; color: #fff; }
+.brisk .segar { height: 28px; padding: 0 10px; border-radius: 6px; background: var(--aksen-lembut); color: var(--aksen-tua); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
