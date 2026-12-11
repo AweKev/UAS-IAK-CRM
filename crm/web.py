@@ -20,7 +20,7 @@ MENU = [
         ("tiket", "Keluhan Pelanggan", "web.halaman_tiket"),
         ("segmentasi", "Pemasaran", "web.segmentasi"),
     ]),
-    ("Keuangan", [
+    ("Pembayaran", [
         ("tagihan", "Tagihan", "web.tagihan"),
         ("royalti", "Royalti", "web.royalti"),
     ]),
