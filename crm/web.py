@@ -17,7 +17,7 @@ MENU = [
         ("ringkasan", "Ringkasan", "web.ringkasan"),
         ("pelanggan", "Pelanggan", "web.halaman_pelanggan"),
         ("katalog", "Konten Musik", "web.halaman_katalog"),
-        ("tutup", "Rekap Periode", "web.tutup_bulan"),
+        ("tutup", "Royalti & Tagihan", "web.tutup_bulan"),
         ("tiket", "Keluhan Pelanggan", "web.halaman_tiket"),
         ("segmentasi", "Pemasaran", "web.segmentasi"),
     ]),
@@ -118,6 +118,8 @@ def halaman_mitra():
     terdaftar = [r[0] for r in c.execute("SELECT mitra_id FROM mitra ORDER BY mitra_id")]
     klien = []
     for mid in terdaftar:
+        if mid == "demo":  # klien alat reset bersama, bukan mitra; tidak perlu tampil
+            continue
         s = stat.get((mid, "masuk"))
         klien.append({"mitra_id": mid, "n": s["n"] if s else 0, "akhir": (akhir.get((mid, "masuk")) or {})})
     return tampil("mitra.html", "mitra", kartu=kartu, klien=klien)

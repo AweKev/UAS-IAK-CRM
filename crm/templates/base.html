@@ -126,6 +126,7 @@
 
   // Saring tabel: tabel ber-data-saring mendapat kotak cari dan pilihan kolom ("Nama:indeks,...")
   function nilaiSel(sel) {
+    if (sel.dataset.nilai !== undefined) return sel.dataset.nilai;
     var baris = (sel.innerText || '').split(/\r?\n/);
     for (var i = 0; i < baris.length; i++) if (baris[i].trim()) return baris[i].trim();
     return '';
@@ -140,14 +141,14 @@
     var pilih = [];
     (tb.dataset.saring || '').split(',').filter(Boolean).forEach(function (d) {
       var p = d.split(':'), kolom = +p[1], nilai = {}, tetap = p[2] ? p[2].split('|') : null;
-      baris.forEach(function (r) { var v = nilaiSel(r.cells[kolom] || r); if (v) nilai[v] = 1; });
+      baris.forEach(function (r) { var c = r.cells[kolom] || r, v = nilaiSel(c); c.dataset.nilai = v; if (v) nilai[v] = 1; });
       var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Saring ' + p[0]);
       sel.innerHTML = '<option value="">Semua ' + p[0].toLowerCase() + '</option>' + (tetap ? tetap.concat(Object.keys(nilai).filter(function (v) { return tetap.indexOf(v) < 0; })) : Object.keys(nilai).sort()).map(function (v) {
         return '<option>' + v.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }).join('');
       bar.appendChild(sel); pilih.push({ sel: sel, kolom: kolom });
     });
     var hasil = document.createElement('span'); hasil.className = 'hasil-tabel';
-    var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tombol hantu kecil'; reset.textContent = 'Atur ulang'; reset.hidden = true;
+    var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'tombol hantu kecil'; reset.textContent = 'Reset'; reset.hidden = true;
     bar.appendChild(hasil); bar.appendChild(reset);
     var kosong = document.createElement('p'); kosong.className = 'tabel-kosong'; kosong.textContent = 'Tidak ada baris yang cocok dengan saringan'; kosong.hidden = true;
     var kotak = tb.closest('.tabel-gulir') || tb;

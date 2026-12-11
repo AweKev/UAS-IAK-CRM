@@ -126,5 +126,5 @@ def test_ringkasan_tanpa_kartu_skenario_demo(klien):
 
 def test_halaman_mitra_menampilkan_tiga_mitra_dan_klien(klien):
     h = klien.get("/ui/mitra").data.decode()
-    for nama in ("Keuangan", "HRM", "SCM", "POST /v1/invoice", "keuangan", "demo"):
+    for nama in ("Keuangan", "HRM", "SCM", "POST /v1/invoice", "keuangan"):
         assert nama in h
