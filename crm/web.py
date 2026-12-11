@@ -196,30 +196,54 @@ def tutup_bulan():
     return redirect(url_for("web.royalti"))
 
 
+def daftar_periode():
+    """Periode berjalan dan 11 bulan sebelumnya, terbaru dulu (untuk pemilih bulan)."""
+    tahun, bulan = (int(x) for x in periode_demo(cfg()).split("-"))
+    hasil_ = []
+    for _ in range(12):
+        hasil_.append(f"{tahun:04d}-{bulan:02d}")
+        bulan -= 1
+        if bulan == 0:
+            tahun, bulan = tahun - 1, 12
+    return hasil_
+
+
+def periode_pilihan(sumber):
+    """Periode dari ?periode= atau isian form; di luar daftar kembali ke periode berjalan."""
+    p = sumber.get("periode", "")
+    return p if p in daftar_periode() else periode_demo(cfg())
+
+
 @bp.get("/royalti")
 def royalti():
-    return tampil("royalti.html", "royalti", rekap=katalog.rekap_putar(ambil_db(), cfg())["data"])
+    p = periode_pilihan(request.args)
+    return tampil("royalti.html", "royalti", pilih_periode=p, daftar_periode=daftar_periode(),
+                  rekap=katalog.rekap_putar(ambil_db(), cfg(), periode=p)["data"])
 
 
 @bp.post("/royalti/kirim")
 def kirim_rekap():
-    kabari(katalog.kirim_rekap(ambil_db(), cfg()))
-    return kembali("web.royalti")
+    p = periode_pilihan(request.form)
+    kabari(katalog.kirim_rekap(ambil_db(), cfg(), periode=p))
+    return redirect(url_for("web.royalti", periode=p))
 
 
 @bp.get("/tagihan")
 def tagihan():
+    p = periode_pilihan(request.args)
     berbayar = [r for r in pelanggan.daftar_pelanggan(ambil_db())["data"]
                 if r["status"] == "aktif" and (r["harga"] or 0) > 0]
-    return tampil("tagihan.html", "tagihan", berbayar=berbayar, total=sum(r["harga"] for r in berbayar))
+    return tampil("tagihan.html", "tagihan", berbayar=berbayar, total=sum(r["harga"] for r in berbayar),
+                  pilih_periode=p, daftar_periode=daftar_periode(), periode_ini=(p == periode_demo(cfg())))
 
 
 @bp.post("/tagihan/kirim")
 def kirim_tagihan():
     # dari checklist: hanya yang dicentang; tanpa field "pilihan" (mis. tes lama) = semua
     ids = request.form.getlist("pilih") if request.form.get("pilihan") else None
-    kabari(pelanggan.kirim_tagihan_bulanan(ambil_db(), cfg(), langganan_ids=ids))
-    return kembali("web.tagihan")
+    p = periode_pilihan(request.form)
+    kabari(pelanggan.kirim_tagihan_bulanan(ambil_db(), cfg(), periode=p, langganan_ids=ids))
+    return redirect(url_for("web.tagihan", periode=p))
 
 
 # ---- Tiket (fitur B) ----

@@ -6,7 +6,7 @@ from crm.layanan import hari_ini, hasil
 
 def daftar_kampanye(conn):
     rows = conn.execute("SELECT * FROM kampanye ORDER BY kampanye_id").fetchall()
-    return hasil(True, f"{len(rows)} kampanye", [dict(r) for r in rows])
+    return hasil(True, f"{len(rows)} promo", [dict(r) for r in rows])
 
 
 def terapkan_tugas(conn, kampanye_id, data):
@@ -24,7 +24,7 @@ def cek_status(conn, cfg, kampanye_id):
     Status tidak disimpan di CRM, selalu diminta ke HRM."""
     k = conn.execute("SELECT tugas_id, karyawan_id FROM kampanye WHERE kampanye_id=?", (kampanye_id,)).fetchone()
     if k is None or not k["tugas_id"]:
-        return hasil(False, f"Kampanye {kampanye_id} belum dikirim ke HRM")
+        return hasil(False, f"Promo {kampanye_id} belum dikirim ke HRM")
     tid = k["tugas_id"]
     h = klien_keluar.panggil(conn, cfg, "hrm", "GET", f"/v1/tugas/{tid}", antre=False)
     # HRM direset: tugas tidak ada lagi (404 dari HRM sendiri) atau nomornya sudah dipakai ref lain
@@ -34,7 +34,7 @@ def cek_status(conn, cfg, kampanye_id):
         with conn:
             conn.execute("UPDATE kampanye SET tugas_id=NULL WHERE kampanye_id=?", (kampanye_id,))
         return hasil(False, f"Tugas {tid} tidak ada lagi di HRM untuk {kampanye_id} (HRM direset?). "
-                            "Silakan kirim ulang kampanye ini.")
+                            "Silakan kirim ulang promo ini.")
     if not h.ok:
         return hasil(False, f"Status tugas tidak bisa diambil: {h.error}")
     d = h.data
@@ -52,9 +52,9 @@ def kirim_kampanye(conn, cfg, kampanye_id):
     """POST /v1/tugas ke HRM divisi MKT dengan ref = kampanye_id. Hanya sekali per kampanye."""
     k = conn.execute("SELECT * FROM kampanye WHERE kampanye_id=?", (kampanye_id,)).fetchone()
     if k is None:
-        return hasil(False, f"Kampanye {kampanye_id} tidak ditemukan")
+        return hasil(False, f"Promo {kampanye_id} tidak ditemukan")
     if k["tugas_id"]:
-        return hasil(False, f"Kampanye {kampanye_id} sudah dikirim ke HRM ({k['tugas_id']})")
+        return hasil(False, f"Promo {kampanye_id} sudah dikirim ke HRM ({k['tugas_id']})")
     if k["jumlah_sasaran"] is None:
         return hasil(False, "Jumlah sasaran belum dihitung (jalankan segmentasi dulu)")
     tenggat = k["berakhir"] if k["berakhir"] and k["berakhir"] >= hari_ini() else hari_ini()
@@ -66,8 +66,8 @@ def kirim_kampanye(conn, cfg, kampanye_id):
         if d is None:
             return hasil(False, f"HRM menjawab {h.status} tanpa tugas_id. Coba Kirim lagi (HRM akan menjawab 409 "
                                 "dengan tugas_id bila tugasnya sudah dibuat).")
-        awal = "Sudah tercatat di HRM" if h.duplikat else "Kampanye dikirim ke HRM"
+        awal = "Sudah tercatat di HRM" if h.duplikat else "Promo dikirim ke HRM"
         return hasil(True, f"{awal}: {d['tugas_id']}", d)
     if h.antre_id:
         return hasil(False, f"{h.error}. Masuk antrean Kirim ulang.", {"antre_id": h.antre_id})
-    return hasil(False, f"HRM menolak kampanye: {h.error}")
+    return hasil(False, f"HRM menolak promo: {h.error}")

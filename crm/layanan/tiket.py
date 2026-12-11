@@ -24,7 +24,7 @@ def daftar_tiket(conn):
         """SELECT t.*, p.nama AS nama_pelanggan FROM tiket t LEFT JOIN pelanggan p USING (pelanggan_id)
             ORDER BY t.tiket_id DESC""").fetchall()
     data = [{**dict(r), "tenggat_sla": tenggat_sla(r)} for r in rows]
-    return hasil(True, f"{len(data)} tiket", data)
+    return hasil(True, f"{len(data)} keluhan", data)
 
 
 def riwayat(conn, tiket_id):
@@ -36,7 +36,7 @@ def riwayat(conn, tiket_id):
 def buat_tiket(conn, pelanggan_id, judul, prioritas="normal"):
     judul = str(judul or "").strip()
     if not judul:
-        return hasil(False, "Judul tiket wajib diisi")
+        return hasil(False, "Judul keluhan wajib diisi")
     if prioritas not in SLA_HARI:
         return hasil(False, f"Prioritas harus salah satu dari: {', '.join(SLA_HARI)}")
     if not conn.execute("SELECT 1 FROM pelanggan WHERE pelanggan_id=?", (pelanggan_id,)).fetchone():
@@ -48,7 +48,7 @@ def buat_tiket(conn, pelanggan_id, judul, prioritas="normal"):
                      (tiket_id, pelanggan_id, judul, prioritas, datetime.now().isoformat(timespec="seconds")))
         conn.execute("INSERT INTO riwayat_tiket (tiket_id, status_lama, status_baru, waktu) VALUES (?,?,?,?)",
                      (tiket_id, None, "terbuka", datetime.now().isoformat(timespec="seconds")))
-    return hasil(True, f"Tiket {tiket_id} dibuat", {"tiket_id": tiket_id})
+    return hasil(True, f"Keluhan {tiket_id} dibuat", {"tiket_id": tiket_id})
 
 
 def terapkan_tugas(conn, cfg, tiket_id, data):
@@ -74,11 +74,11 @@ def eskalasi(conn, cfg, tiket_id):
     """Tombol Eskalasi ke support: POST /v1/tugas ke HRM divisi SUP, ref = nomor tiket. Hanya sekali per tiket."""
     t = conn.execute("SELECT * FROM tiket WHERE tiket_id=?", (tiket_id,)).fetchone()
     if t is None:
-        return hasil(False, f"Tiket {tiket_id} tidak ditemukan")
+        return hasil(False, f"Keluhan {tiket_id} tidak ditemukan")
     if t["tugas_id"]:
-        return hasil(False, f"Tiket {tiket_id} sudah dieskalasi ({t['tugas_id']})", {"tugas_id": t["tugas_id"]})
+        return hasil(False, f"Keluhan {tiket_id} sudah dieskalasi ({t['tugas_id']})", {"tugas_id": t["tugas_id"]})
     if t["status"] == "selesai":
-        return hasil(False, f"Tiket {tiket_id} sudah selesai")
+        return hasil(False, f"Keluhan {tiket_id} sudah selesai")
     isi = {"ref": tiket_id, "dari": cfg.get("client_id_sendiri", "crm"), "divisi": "SUP",
            "tenggat": tenggat_sla(t), "judul": f"Eskalasi tiket {tiket_id}: {t['judul']}"}
     h = klien_keluar.panggil(conn, cfg, "hrm", "POST", "/v1/tugas", isi, ref=tiket_id)
@@ -91,7 +91,7 @@ def eskalasi(conn, cfg, tiket_id):
         awal = "Sudah tercatat di HRM" if h.duplikat else "Tugas dibuat di HRM"
         return hasil(True, f"{awal}: {d['tugas_id']}, ditangani {nama}", d)
     if h.antre_id:
-        return hasil(False, f"{h.error}. Tiket tetap terbuka, eskalasi masuk antrean Kirim ulang.", {"antre_id": h.antre_id})
+        return hasil(False, f"{h.error}. Keluhan tetap terbuka, eskalasi masuk antrean Kirim ulang.", {"antre_id": h.antre_id})
     return hasil(False, f"HRM menolak eskalasi: {h.error}")
 
 
@@ -99,7 +99,7 @@ def refresh_status_tugas(conn, cfg, tiket_id):
     """GET /v1/tugas/{id} di HRM: status baru/dikerjakan/selesai dan nama karyawan yang menangani."""
     t = conn.execute("SELECT tugas_id, karyawan_id FROM tiket WHERE tiket_id=?", (tiket_id,)).fetchone()
     if t is None or not t["tugas_id"]:
-        return hasil(False, f"Tiket {tiket_id} belum dieskalasi")
+        return hasil(False, f"Keluhan {tiket_id} belum dieskalasi")
     tid = t["tugas_id"]
     h = klien_keluar.panggil(conn, cfg, "hrm", "GET", f"/v1/tugas/{tid}", antre=False)
     # HRM direset: tugas_id ini tidak ada lagi (404 dari HRM sendiri, bukan ngrok) atau sudah dipakai ref lain.
@@ -109,7 +109,7 @@ def refresh_status_tugas(conn, cfg, tiket_id):
         with conn:
             conn.execute("UPDATE tiket SET tugas_id=NULL, karyawan_id=NULL WHERE tiket_id=?", (tiket_id,))
         return hasil(False, f"Tugas {tid} tidak ada lagi di HRM untuk {tiket_id} (HRM direset?). "
-                            "Silakan eskalasi ulang tiket ini.")
+                            "Silakan eskalasi ulang keluhan ini.")
     if not h.ok:
         return hasil(False, f"Status tugas tidak bisa diambil: {h.error}")
     d = h.data
@@ -126,18 +126,18 @@ def tutup_tiket(conn, cfg, tiket_id):
     """Tiket yang dieskalasi hanya bisa ditutup setelah tugas HRM selesai."""
     t = conn.execute("SELECT status, tugas_id FROM tiket WHERE tiket_id=?", (tiket_id,)).fetchone()
     if t is None:
-        return hasil(False, f"Tiket {tiket_id} tidak ditemukan")
+        return hasil(False, f"Keluhan {tiket_id} tidak ditemukan")
     if t["status"] == "selesai":
-        return hasil(True, f"Tiket {tiket_id} sudah selesai")
+        return hasil(True, f"Keluhan {tiket_id} sudah selesai")
     if t["tugas_id"]:
         s = refresh_status_tugas(conn, cfg, tiket_id)
         if not s["ok"]:
             return s
         if s["data"]["status"] != "selesai":
-            return hasil(False, f"Tugas {t['tugas_id']} di HRM masih {s['data']['status']}, tiket belum bisa ditutup")
+            return hasil(False, f"Tugas {t['tugas_id']} di HRM masih {s['data']['status']}, keluhan belum bisa ditutup")
     with conn:
         _ubah_status(conn, tiket_id, t["status"], "selesai")
-    return hasil(True, f"Tiket {tiket_id} ditutup")
+    return hasil(True, f"Keluhan {tiket_id} ditutup")
 
 
 def nama_karyawan(conn, cfg, karyawan_id):

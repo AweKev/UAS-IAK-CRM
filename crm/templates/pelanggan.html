@@ -3,12 +3,11 @@
 {% block h1 %}Pelanggan{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Pelanggan</h2><p>{{ baris|length }} pelanggan terdaftar. Paket berbayar aktif setelah Keuangan mengonfirmasi pembayaran</p></div>
+  <div><h2>Pelanggan</h2></div>
   <a class="tombol kedua" href="{{ url_for('web.tagihan') }}">Ke Tagihan{{ ikon('buka') }}</a>
 </div>
 <section class="kartu muncul">
   <h3>Daftar langganan baru</h3>
-  <p class="ket">Paket Free langsung aktif. Paket berbayar dikirimi invoice ke Keuangan</p>
   <form method="post" action="{{ url_for('web.daftar_langganan') }}" class="formulir jarak">
     <label>Nama<input name="nama" required autocomplete="off" placeholder="Rina Ayu"></label>
     <label>Email<input name="email" type="email" required autocomplete="off" placeholder="rina.ayu@contoh.id"></label>

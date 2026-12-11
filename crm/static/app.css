@@ -1162,3 +1162,5 @@ tr[hidden] { display: none; }
 .brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled svg.ik { color: #fff; }
 .brisk .tombol:not(.kedua):not(.abu):not(.hantu):disabled, .brisk .tombol.gelap:disabled { opacity: 1; background: #6f9983; color: #fff; }
 .brisk .segar { height: 28px; padding: 0 10px; border-radius: 6px; background: var(--aksen-lembut); color: var(--aksen-tua); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pilih-bulan label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--teks-2); }
+.pilih-bulan select { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--garis); background: #fff; font: inherit; color: var(--teks); }

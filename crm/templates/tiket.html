@@ -3,11 +3,10 @@
 {% block h1 %}Keluhan Pelanggan{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>Keluhan Pelanggan</h2><p>Keluhan pelanggan dicatat di CRM, lalu dieskalasi ke HRM yang menunjuk karyawan support. Eskalasi hanya sekali per tiket</p></div>
+  <div><h2>Keluhan Pelanggan</h2><p>Eskalasi ke HRM sekali per keluhan</p></div>
 </div>
 <section class="kartu muncul">
-  <h3>Buat tiket</h3>
-  <p class="ket">Tenggat SLA dihitung dari prioritas: tinggi 1 hari, normal 3 hari, rendah 7 hari</p>
+  <h3>Catat keluhan</h3>
   <form method="post" action="{{ url_for('web.buat_tiket') }}" class="formulir jarak">
     <label>Pelanggan<select name="pelanggan_id">
       {% for p in pelanggan %}{% if p.langganan_id %}<option value="{{ p.pelanggan_id }}">{{ p.nama }} ({{ p.pelanggan_id }})</option>{% endif %}{% endfor %}
@@ -16,20 +15,17 @@
     <label>Prioritas<select name="prioritas">
       {% for k, h in sla_hari.items() %}<option value="{{ k }}" {{ 'selected' if k == 'normal' }}>{{ k|capitalize }}, {{ h }} hari</option>{% endfor %}
     </select></label>
-    <button class="tombol" type="submit">{{ ikon('tambah') }}Buat tiket</button>
+    <button class="tombol" type="submit">{{ ikon('tambah') }}Catat keluhan</button>
   </form>
 </section>
 <section class="kartu tabel jarak muncul">
-  <div class="judul-kartu"><h3>Semua tiket</h3><span class="kecil">{{ baris|selectattr('status', 'ne', 'selesai')|list|length }} belum selesai</span></div>
+  <div class="judul-kartu"><h3>Semua keluhan</h3><span class="kecil">{{ baris|selectattr('status', 'ne', 'selesai')|list|length }} belum selesai</span></div>
   <div class="tabel-gulir"><table data-saring="Prioritas:1:Rendah|Normal|Tinggi,Status:3:Terbuka|Ditangani|Selesai">
-    <thead><tr><th>Tiket</th><th>Prioritas</th><th>Tenggat SLA</th><th>Status</th><th>Ditangani</th><th class="kanan">Aksi</th></tr></thead>
+    <thead><tr><th>Keluhan</th><th>Prioritas</th><th>Tenggat SLA</th><th>Status</th><th>Ditangani</th><th class="kanan">Aksi</th></tr></thead>
     <tbody>
     {% for t in baris %}
     <tr class="{{ 'redup' if t.status == 'selesai' }}">
-      <td>{{ t.judul }}<span class="sub">{{ t.tiket_id }}, {{ t.nama_pelanggan }}</span>
-        {% if riwayat[t.tiket_id] %}<details><summary>Riwayat status</summary><ol>
-          {% for r in riwayat[t.tiket_id] %}<li>{{ r.waktu|replace('T', ' ') }}, {{ r.status_lama or 'dibuat' }} menjadi {{ r.status_baru }}</li>{% endfor %}
-        </ol></details>{% endif %}</td>
+      <td>{{ t.judul }}<span class="sub">{{ t.tiket_id }}, {{ t.nama_pelanggan }}</span></td>
       <td>{{ lencana((t.prioritas or 'normal')|capitalize, {'tinggi': 'gagal'}.get(t.prioritas, '')) }}</td>
       <td>{{ status(t.tenggat_sla, {'dalam_sla': 'ok', 'mendekati_tenggat': 'tunggu', 'terlambat': 'gagal'}.get(t.tanda_sla, '')) }}<span class="sub">{{ t.label_sla }}</span></td>
       <td>{{ lencana(t.status|capitalize, {'terbuka': 'tunggu', 'ditangani': 'ok'}.get(t.status, '')) }}</td>
@@ -40,7 +36,7 @@
         {% if t.status != 'selesai' %}<form class="sebaris" method="post" action="{{ url_for('web.aksi_tiket', tiket_id=t.tiket_id, aksi='tutup') }}"><button class="tombol kedua kecil" type="submit">{{ ikon('selesai') }}Tutup</button></form>{% endif %}
       </div></td>
     </tr>
-    {% else %}<tr><td colspan="6"><p class="kosong"><b>Belum ada tiket</b>Tiket yang dibuat lewat formulir di atas akan muncul di sini</p></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="6"><p class="kosong"><b>Belum ada keluhan</b></p></td></tr>{% endfor %}
     </tbody></table></div>
 </section>
 {% endblock %}

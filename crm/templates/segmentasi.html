@@ -4,7 +4,7 @@
 {% block isi %}
 {% set total = ringkas.values()|sum %}
 <div class="kepala">
-  <div><h2>Pemasaran</h2><p>Skor dari lama berlangganan, jumlah keluhan, dan harga paket. CRM tidak memakai data putar</p></div>
+  <div><h2>Pemasaran</h2></div>
 </div>
 <div class="grid g-lebar muncul">
   <section class="kartu">
@@ -19,8 +19,8 @@
     </ul>
   </section>
   <section class="kartu">
-    <h3>Kampanye</h3>
-    <p class="ket">Jumlah sasaran dikirim ke HRM sebagai tugas divisi Marketing. Insentifnya dihitung HRM</p>
+    <h3>Promo</h3>
+    <p class="ket">Sasaran dikirim ke HRM sebagai tugas Marketing</p>
     <div class="jarak">
       {% for k in kampanye %}
       <article class="kampanye-item">
@@ -52,14 +52,13 @@
         </div>
         {% endif %}
       </article>
-      {% else %}<p class="kosong"><b>Belum ada kampanye</b>Kampanye yang dibuat akan muncul di sini</p>
+      {% else %}<p class="kosong"><b>Belum ada promo</b></p>
       {% endfor %}
     </div>
   </section>
 </div>
 <section class="kartu tabel jarak muncul">
   <div class="judul-kartu"><h3>Skor pelanggan</h3></div>
-  <p class="ket">Tiap komponen bernilai 1 sampai 3 menurut sepertiga data, total 3 sampai 9</p>
   <div class="tabel-gulir"><table data-saring="Paket:1:PLAN-FREE|PLAN-STU|PLAN-IND|PLAN-DUO|PLAN-FAM,Segmen:6:Baru|Berisiko berhenti|Berpotensi naik paket|Setia|Reguler">
     <thead><tr><th>Pelanggan</th><th>Paket</th><th class="kanan">Hari berlangganan</th><th class="kanan">Keluhan</th><th>Komponen skor</th><th class="kanan">Total</th><th>Segmen</th></tr></thead>
     <tbody>

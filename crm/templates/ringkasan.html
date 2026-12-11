@@ -3,10 +3,10 @@
 {% block h1 %}Ringkasan{% endblock %}
 {% block isi %}
 <div class="kepala">
-  <div><h2>{{ sapaan }}, {{ (session.get('staf') or 'tim')|capitalize }}</h2><p>Ringkasan kondisi pelanggan, tagihan, dan tiket periode {{ periode }}</p></div>
+  <div><h2>{{ sapaan }}, {{ (session.get('staf') or 'tim')|capitalize }}</h2></div>
   <div class="aksi">
     <a class="tombol" href="{{ url_for('web.halaman_pelanggan') }}">{{ ikon('tambah') }}Daftarkan langganan</a>
-    <a class="tombol kedua" href="{{ url_for('web.halaman_tiket') }}">{{ ikon('tiket') }}Buat tiket</a>
+    <a class="tombol kedua" href="{{ url_for('web.halaman_tiket') }}">{{ ikon('tiket') }}Catat keluhan</a>
   </div>
 </div>
 
@@ -16,10 +16,10 @@
  <div class="rk-kiri">
   <section class="rk-kpi" aria-label="Angka utama">
     {% for judul, nilai, ket, url, ik, nada in [
-        ('Langganan aktif', kartu.langganan_aktif, 'dari ' ~ kartu.pelanggan_aktif ~ ' pelanggan aktif', url_for('web.halaman_pelanggan'), 'pelanggan', 'ok'),
-        ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu konfirmasi Keuangan', url_for('web.halaman_pelanggan'), 'keuangan', 'tunggu' if kartu.menunggu_bayar else 'ok'),
-        ('Tiket belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat SLA', url_for('web.halaman_tiket'), 'tiket', 'tunggu' if terlambat else 'ok'),
-        ('Gagal terkirim', kartu.antrean_gagal, 'Menunggu Kirim ulang' if kartu.antrean_gagal else 'Semua panggilan sampai', url_for('web.log_api'), 'kirim', 'gagal' if kartu.antrean_gagal else 'ok')] %}
+        ('Langganan aktif', kartu.langganan_aktif, 'dari ' ~ kartu.pelanggan_aktif ~ ' pelanggan', url_for('web.halaman_pelanggan'), 'pelanggan', 'ok'),
+        ('Menunggu bayar', kartu.menunggu_bayar, 'Menunggu Keuangan', url_for('web.halaman_pelanggan'), 'keuangan', 'tunggu' if kartu.menunggu_bayar else 'ok'),
+        ('Keluhan belum selesai', kartu.tiket_terbuka, (terlambat|length) ~ ' lewat tenggat', url_for('web.halaman_tiket'), 'tiket', 'tunggu' if terlambat else 'ok'),
+        ('Gagal terkirim', kartu.antrean_gagal, 'Perlu dikirim ulang' if kartu.antrean_gagal else 'Semua terkirim', url_for('web.log_api'), 'kirim', 'gagal' if kartu.antrean_gagal else 'ok')] %}
     <article class="kartu rk-k t{{ loop.index }} klik" data-href="{{ url }}" title="Buka {{ judul|lower }}">
       <small>{{ judul }}</small>
       <div class="rk-baris"><b {% if nilai is number %}data-hitung="{{ nilai }}"{% endif %}>{{ nilai }}</b><a class="rk-cek" href="{{ url }}">Lihat</a></div>
@@ -78,9 +78,9 @@
     <div class="judul-kartu"><h3>Perlu perhatian</h3></div>
     <ul class="baris-list">
       {% for tk in terlambat %}<li class="klik" data-href="{{ url_for('web.halaman_tiket') }}"><span class="tumbuh"><span>{{ tk.judul }}</span><span class="kecil">{{ tk.tiket_id }}, tenggat {{ tk.tenggat_sla }}</span></span>{{ lencana('Lewat tenggat', 'gagal') }}</li>{% endfor %}
-      {% for k in kampanye %}<li class="klik" data-href="{{ url_for('web.segmentasi') }}"><span class="tumbuh"><span>{{ k.nama }}</span><span class="kecil">{{ k.kampanye_id }}, berjalan sampai {{ k.berakhir }}</span></span>{{ lencana('Kampanye', 'ok') }}</li>{% endfor %}
+      {% for k in kampanye %}<li class="klik" data-href="{{ url_for('web.segmentasi') }}"><span class="tumbuh"><span>{{ k.nama }}</span><span class="kecil">{{ k.kampanye_id }}, berjalan sampai {{ k.berakhir }}</span></span>{{ lencana('Promo', 'ok') }}</li>{% endfor %}
     </ul>
-    {% if not terlambat and not kampanye %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua tiket masih dalam tenggat SLA</p>{% endif %}
+    {% if not terlambat and not kampanye %}<p class="kosong"><b>Tidak ada yang mendesak</b>Semua keluhan masih dalam tenggat</p>{% endif %}
   </section>
  </aside>
   <section class="kartu klik rk-penuh" data-href="{{ url_for('web.log_api') }}">
